@@ -60,6 +60,26 @@ A classificação distingue o que integra o **Produto mínimo** (os 5 módulos o
 
 *(Cada requisito indica o pedido ou proposta de origem e se integra o **MVP** ou uma fase **Pós-MVP**.)*
 
+## 4. Requisitos não funcionais
+## Requisitos não funcionais
+
+Os requisitos abaixo definem critérios de qualidade, acessibilidade, segurança e protecção de dados para a Caderneta Digital do Coordenador de Turno (produto mínimo e evoluções futuras).
+
+| ID | Categoria | Requisito | Critério de verificação |
+| :--- | :--- | :--- | :--- |
+| **RNF01** | Usabilidade (Nielsen) | **Visibilidade do estado do sistema:** o sistema deve dar retorno imediato após cada acção do utilizador (guardar, editar, eliminar ou pesquisar). | Exibição de mensagens claras de sucesso/erro e indicação visual de processamento durante o envio de formulários. |
+| **RNF02** | Usabilidade (Nielsen) | **Linguagem do domínio e consistência:** a interface deve usar termos familiares ao contexto escolar (turma, aluno, ocorrência, medida, turno) e manter padrões visuais e menus consistentes em todas as páginas. | Ausência de jargão técnico nas telas do utilizador final e reutilização dos mesmos rótulos e acções em todos os módulos. |
+| **RNF03** | Usabilidade (Nielsen) | **Prevenção de erros:** acções destrutivas ou sensíveis (como eliminar um registo ou alterar permissões) devem pedir confirmação antes de serem executadas, e os formulários devem validar campos obrigatórios antes do envio. | Diálogo de confirmação apresentado antes da eliminação e bloqueio de submissão quando faltam campos obrigatórios. |
+| **RNF04** | Acessibilidade | **Contraste de cores:** o texto e os botões devem ter contraste suficiente em relação ao fundo, e o estado de um elemento (erro, alerta, concluído) não deve depender apenas da cor. | Razão de contraste mínima de 4,5:1 para texto normal (3:1 para texto grande) e uso conjunto de texto ou ícone com a cor. |
+| **RNF05** | Acessibilidade | **Texto alternativo:** imagens informativas, logótipos e botões compostos apenas por ícones devem incluir descrição textual alternativa. | Presença do atributo `alt` adequado nas imagens e rótulos acessíveis (`aria-label` ou texto visível) nos botões de ícone. |
+| **RNF06** | Acessibilidade | **Utilização só por teclado:** todas as funcionalidades essenciais (iniciar sessão, navegar nos menus, preencher formulários e accionar botões) devem funcionar sem rato. | Navegação lógica através de `Tab` / `Shift+Tab`, activação com `Enter` ou `Espaço`, fecho de janelas com `Esc` e indicação visual de foco sempre visível. |
+| **RNF07** | Acessibilidade | **Etiquetas nos campos:** todos os campos de formulário devem ter uma etiqueta (`<label>`) visível e associada ao respectivo campo, sem depender apenas de texto de exemplo (*placeholder*). | Cada `input`, `select` e `textarea` está correctamente ligado à sua etiqueta e continua identificável mesmo após preenchido. |
+| **RNF08** | Acessibilidade | **Mensagens de erro que explicam como corrigir:** quando ocorrer um erro de preenchimento ou submissão, a mensagem deve identificar o campo em causa, explicar o problema e indicar como resolver. | Nenhum aviso genérico (ex.: «Erro inválido»); cada mensagem orienta claramente a acção correctiva (ex.: «A palavra-passe tem de ter pelo menos 8 caracteres»). |
+| **RNF09** | Acessibilidade | **Desenho responsivo:** a interface deve adaptar-se correctamente a ecrãs de computador e de telemóvel, sem texto cortado nem sobreposição de elementos. | Layout funcional e legível desde 360 px de largura (telemóvel) até ecrãs de secretária, sem rolagem horizontal desnecessária. |
+| **RNF10** | Segurança | **Protecção de palavras-passe:** as palavras-passe devem ser ocultadas ao digitar e armazenadas exclusivamente com algoritmo de *hash* seguro (ex.: bcrypt ou Argon2), nunca em texto simples no código ou na base de dados. | Campos do tipo `password` na interface e verificação na base de dados de que nenhuma palavra-passe real fica legível. |
+| **RNF11** | Segurança | **Controlo de acesso por perfil:** cada utilizador autenticado só pode ver e executar as acções permitidas ao seu perfil (Administrador, Coordenador de Turno e Direcção), validado no servidor em cada pedido. | Tentativa de aceder a uma rota ou operação sem sessão iniciada ou sem permissão devolve bloqueio/redireccionamento e não expõe dados. |
+| **RNF12** | Privacidade e Dados | **Dados fictícios (Lei n.º 22/11):** durante todo o desenvolvimento, testes, demonstrações e capturas de ecrã do relatório devem ser utilizados apenas nomes, turmas, ocorrências e contactos fictícios, em conformidade com a Lei n.º 22/11 (Lei da Protecção de Dados Pessoais de Angola). | Revisão do repositório e da base de dados de teste confirmando ausência de dados pessoais reais de alunos ou funcionários.
+
 ### Módulo 1 — Autenticação, utilizadores e permissões
 - **RF01 (MVP — Pedido 1):** O sistema deve permitir que os utilizadores se autentiquem com identificador/e-mail e palavra-passe.
 - **RF02 (MVP — Pedido 1):** O sistema deve permitir terminar sessão de forma segura.
