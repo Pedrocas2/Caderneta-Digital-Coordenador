@@ -61,6 +61,7 @@ Segundo o *Scrum Guide 2020*, para sprints mais curtas os eventos de Planeamento
 
 ---
 
+
 ## Objectivo do Produto e Definição de Pronto
 
 ### Objectivo do Produto
@@ -71,8 +72,6 @@ Disponibilizar aos coordenadores de turno de uma instituição de ensino médio 
 
 Estabelecer a base organizacional, documental e técnica do projecto (repositório e quadro Kanban configurados, acordo de trabalho completo em `docs/processo.md`, requisitos e diagrama de casos de uso definidos, e estrutura inicial da aplicação a executar localmente), preparando o arranque dos cinco módulos do produto mínimo obrigatório nas sprints seguintes.
 
-
-
 ### Definição de Pronto
 
 Uma issue só é movida para **Concluído** quando cumpre todas as condições seguintes:
@@ -80,7 +79,7 @@ Uma issue só é movida para **Concluído** quando cumpre todas as condições s
 - [ ] Os critérios de aceitação definidos na issue estão totalmente cumpridos.
 - [ ] O código, teste ou documentação foi desenvolvido num ramo próprio e integrado na `main` através de Pull Request ligado à issue (`Closes #n`).
 - [ ] O Pull Request foi revisto e aprovado por pelo menos outro membro da equipa.
-- [ ] A alteração executa localmente sem erros, seguindo as instruções do `README.md`.
+- [ ] Quando aplicável (alterações de código), a aplicação executa localmente sem erros, seguindo as instruções do `README.md`.
 - [ ] Funcionalidades com interface foram testadas no computador e no telemóvel (responsividade) e respeitam os requisitos mínimos de acessibilidade (contraste, etiquetas claras em formulários, navegação por teclado, texto alternativo em imagens informativas e mensagens de erro úteis).
 - [ ] Todos os dados utilizados nos testes e exemplos são exclusivamente fictícios, em cumprimento da Lei n.º 22/11 (Lei da Protecção de Dados Pessoais).
 
@@ -95,6 +94,8 @@ Segundo o *Scrum Guide 2020*, cada um dos três artefactos do Scrum contém um *
 Caso um item da Lista da Sprint **não cumpra a Definição de Pronto** no final da sprint, ele **não pode ser lançado nem sequer apresentado na Revisão da Sprint**: regressa à Lista do Produto para ser reavaliado e considerado numa sprint futura.
 
 *Fonte: Schwaber e Sutherland (2020), The Scrum Guide, secção «Scrum Artifacts» (scrumguides.org).*
+
+---
 
 ## Regras do quadro
 
