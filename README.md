@@ -16,10 +16,10 @@ O projecto pretende facilitar a gestão e organização das actividades do coord
 
 | Nome | Utilizador GitHub | Função |
 |---|---|---|
-| Enzo Adriano - 20240341 | Pedrocas2 | Scrum Master |
-| Dário Vicente - 20241281 | vicentedario156-cyber | Membro |
-| Silvio Silveiro - 20242220 | 20242220-cmd | Membro |
-| Aricleno Gaspar - 20231584 | ariclenenetog23@gmail.com | Membro |
+| Enzo Adriano - 20240341 | Pedrocas2 | Scrum Master / Developer |
+| Dário Vicente - 20241281 | vicentedario156-cyber | Product Owner / Developer |
+| Silvio Silveiro - 20242220 | 20242220-cmd | Developer |
+| Aricleno Gaspar - 20231584 | ariclenenetog23@gmail.com | Developer |
 
 ## 3. Organização do projecto
 
