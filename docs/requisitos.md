@@ -1,8 +1,6 @@
 # Documento de Requisitos — Caderneta Digital do Coordenador de Turno
 
-Este documento regista os actores e perfis de utilizador, a análise priorizada dos 15 pedidos do coordenador de turno (com propostas adicionais e exclusões justificadas) e os requisitos funcionais da **Caderneta Digital do Coordenador de Turno**.
-
-*(A secção «Requisitos não funcionais» e a secção «Justificação da ordem da Lista do Produto» serão acrescentadas nos Pull Requests seguintes da Sprint 1.)*
+Este documento regista os actores e perfis de utilizador, a análise priorizada dos 15 pedidos do coordenador de turno (com propostas adicionais e exclusões justificadas), os requisitos funcionais (`RF01`–`RF20`), os requisitos não funcionais (`RNF01`–`RNF12`) e a justificação da ordem da Lista do Produto da **Caderneta Digital do Coordenador de Turno**.
 
 ---
 
@@ -60,26 +58,6 @@ A classificação distingue o que integra o **Produto mínimo** (os 5 módulos o
 
 *(Cada requisito indica o pedido ou proposta de origem e se integra o **MVP** ou uma fase **Pós-MVP**.)*
 
-## 4. Requisitos não funcionais
-## Requisitos não funcionais
-
-Os requisitos abaixo definem critérios de qualidade, acessibilidade, segurança e protecção de dados para a Caderneta Digital do Coordenador de Turno (produto mínimo e evoluções futuras).
-
-| ID | Categoria | Requisito | Critério de verificação |
-| :--- | :--- | :--- | :--- |
-| **RNF01** | Usabilidade (Nielsen) | **Visibilidade do estado do sistema:** o sistema deve dar retorno imediato após cada acção do utilizador (guardar, editar, eliminar ou pesquisar). | Exibição de mensagens claras de sucesso/erro e indicação visual de processamento durante o envio de formulários. |
-| **RNF02** | Usabilidade (Nielsen) | **Linguagem do domínio e consistência:** a interface deve usar termos familiares ao contexto escolar (turma, aluno, ocorrência, medida, turno) e manter padrões visuais e menus consistentes em todas as páginas. | Ausência de jargão técnico nas telas do utilizador final e reutilização dos mesmos rótulos e acções em todos os módulos. |
-| **RNF03** | Usabilidade (Nielsen) | **Prevenção de erros:** acções destrutivas ou sensíveis (como eliminar um registo ou alterar permissões) devem pedir confirmação antes de serem executadas, e os formulários devem validar campos obrigatórios antes do envio. | Diálogo de confirmação apresentado antes da eliminação e bloqueio de submissão quando faltam campos obrigatórios. |
-| **RNF04** | Acessibilidade | **Contraste de cores:** o texto e os botões devem ter contraste suficiente em relação ao fundo, e o estado de um elemento (erro, alerta, concluído) não deve depender apenas da cor. | Razão de contraste mínima de 4,5:1 para texto normal (3:1 para texto grande) e uso conjunto de texto ou ícone com a cor. |
-| **RNF05** | Acessibilidade | **Texto alternativo:** imagens informativas, logótipos e botões compostos apenas por ícones devem incluir descrição textual alternativa. | Presença do atributo `alt` adequado nas imagens e rótulos acessíveis (`aria-label` ou texto visível) nos botões de ícone. |
-| **RNF06** | Acessibilidade | **Utilização só por teclado:** todas as funcionalidades essenciais (iniciar sessão, navegar nos menus, preencher formulários e accionar botões) devem funcionar sem rato. | Navegação lógica através de `Tab` / `Shift+Tab`, activação com `Enter` ou `Espaço`, fecho de janelas com `Esc` e indicação visual de foco sempre visível. |
-| **RNF07** | Acessibilidade | **Etiquetas nos campos:** todos os campos de formulário devem ter uma etiqueta (`<label>`) visível e associada ao respectivo campo, sem depender apenas de texto de exemplo (*placeholder*). | Cada `input`, `select` e `textarea` está correctamente ligado à sua etiqueta e continua identificável mesmo após preenchido. |
-| **RNF08** | Acessibilidade | **Mensagens de erro que explicam como corrigir:** quando ocorrer um erro de preenchimento ou submissão, a mensagem deve identificar o campo em causa, explicar o problema e indicar como resolver. | Nenhum aviso genérico (ex.: «Erro inválido»); cada mensagem orienta claramente a acção correctiva (ex.: «A palavra-passe tem de ter pelo menos 8 caracteres»). |
-| **RNF09** | Acessibilidade | **Desenho responsivo:** a interface deve adaptar-se correctamente a ecrãs de computador e de telemóvel, sem texto cortado nem sobreposição de elementos. | Layout funcional e legível desde 360 px de largura (telemóvel) até ecrãs de secretária, sem rolagem horizontal desnecessária. |
-| **RNF10** | Segurança | **Protecção de palavras-passe:** as palavras-passe devem ser ocultadas ao digitar e armazenadas exclusivamente com algoritmo de *hash* seguro (ex.: bcrypt ou Argon2), nunca em texto simples no código ou na base de dados. | Campos do tipo `password` na interface e verificação na base de dados de que nenhuma palavra-passe real fica legível. |
-| **RNF11** | Segurança | **Controlo de acesso por perfil:** cada utilizador autenticado só pode ver e executar as acções permitidas ao seu perfil (Administrador, Coordenador de Turno e Direcção), validado no servidor em cada pedido. | Tentativa de aceder a uma rota ou operação sem sessão iniciada ou sem permissão devolve bloqueio/redireccionamento e não expõe dados. |
-| **RNF12** | Privacidade e Dados | **Dados fictícios (Lei n.º 22/11):** durante todo o desenvolvimento, testes, demonstrações e capturas de ecrã do relatório devem ser utilizados apenas nomes, turmas, ocorrências e contactos fictícios, em conformidade com a Lei n.º 22/11 (Lei da Protecção de Dados Pessoais de Angola). | Revisão do repositório e da base de dados de teste confirmando ausência de dados pessoais reais de alunos ou funcionários.
-
 ### Módulo 1 — Autenticação, utilizadores e permissões
 - **RF01 (MVP — Pedido 1):** O sistema deve permitir que os utilizadores se autentiquem com identificador/e-mail e palavra-passe.
 - **RF02 (MVP — Pedido 1):** O sistema deve permitir terminar sessão de forma segura.
@@ -113,5 +91,50 @@ Os requisitos abaixo definem critérios de qualidade, acessibilidade, segurança
 - **RF20 (Pós-MVP — Pedido 13):** O sistema deve apresentar notificações e lembretes internos sobre reuniões agendadas e medidas pendentes ou próximas do prazo.
 
 *Nota de conformidade: todos os dados utilizados para demonstração, testes e povoamento inicial são exclusivamente fictícios, em cumprimento da Lei n.º 22/11, de 17 de Junho (Lei da Protecção de Dados Pessoais).*
-```[cite: 5, 6, 8, 17]
 
+---
+
+## 4. Requisitos não funcionais
+
+Os requisitos abaixo definem critérios de qualidade, acessibilidade, segurança e protecção de dados para a Caderneta Digital do Coordenador de Turno (produto mínimo e evoluções futuras).
+
+| ID | Categoria | Requisito | Critério de verificação |
+| :--- | :--- | :--- | :--- |
+| **RNF01** | Usabilidade (Nielsen) | **Visibilidade do estado do sistema:** o sistema deve dar retorno imediato após cada acção do utilizador (guardar, editar, eliminar ou pesquisar). | Exibição de mensagens claras de sucesso/erro e indicação visual de processamento durante o envio de formulários. |
+| **RNF02** | Usabilidade (Nielsen) | **Linguagem do domínio e consistência:** a interface deve usar termos familiares ao contexto escolar (turma, aluno, ocorrência, medida, turno) e manter padrões visuais e menus consistentes em todas as páginas. | Ausência de jargão técnico nas telas do utilizador final e reutilização dos mesmos rótulos e acções em todos os módulos. |
+| **RNF03** | Usabilidade (Nielsen) | **Prevenção de erros:** acções destrutivas ou sensíveis (como eliminar um registo ou alterar permissões) devem pedir confirmação antes de serem executadas, e os formulários devem validar campos obrigatórios antes do envio. | Diálogo de confirmação apresentado antes da eliminação e bloqueio de submissão quando faltam campos obrigatórios. |
+| **RNF04** | Acessibilidade | **Contraste de cores:** o texto e os botões devem ter contraste suficiente em relação ao fundo, e o estado de um elemento (erro, alerta, concluído) não deve depender apenas da cor. | Razão de contraste mínima de 4,5:1 para texto normal (3:1 para texto grande) e uso conjunto de texto ou ícone com a cor. |
+| **RNF05** | Acessibilidade | **Texto alternativo:** imagens informativas, logótipos e botões compostos apenas por ícones devem incluir descrição textual alternativa. | Presença do atributo `alt` adequado nas imagens e rótulos acessíveis (`aria-label` ou texto visível) nos botões de ícone. |
+| **RNF06** | Acessibilidade | **Utilização só por teclado:** todas as funcionalidades essenciais (iniciar sessão, navegar nos menus, preencher formulários e accionar botões) devem funcionar sem rato. | Navegação lógica através de `Tab` / `Shift+Tab`, activação com `Enter` ou `Espaço`, fecho de janelas com `Esc` e indicação visual de foco sempre visível. |
+| **RNF07** | Acessibilidade | **Etiquetas nos campos:** todos os campos de formulário devem ter uma etiqueta (`<label>`) visível e associada ao respectivo campo, sem depender apenas de texto de exemplo (*placeholder*). | Cada `input`, `select` e `textarea` está correctamente ligado à sua etiqueta e continua identificável mesmo após preenchido. |
+| **RNF08** | Acessibilidade | **Mensagens de erro que explicam como corrigir:** quando ocorrer um erro de preenchimento ou submissão, a mensagem deve identificar o campo em causa, explicar o problema e indicar como resolver. | Nenhum aviso genérico (ex.: «Erro inválido»); cada mensagem orienta claramente a acção correctiva (ex.: «A palavra-passe tem de ter pelo menos 8 caracteres»). |
+| **RNF09** | Acessibilidade | **Desenho responsivo:** a interface deve adaptar-se correctamente a ecrãs de computador e de telemóvel, sem texto cortado nem sobreposição de elementos. | Layout funcional e legível desde 360 px de largura (telemóvel) até ecrãs de secretária, sem rolagem horizontal desnecessária. |
+| **RNF10** | Segurança | **Protecção de palavras-passe:** as palavras-passe devem ser ocultadas ao digitar e armazenadas exclusivamente com algoritmo de *hash* seguro (ex.: bcrypt ou Argon2), nunca em texto simples no código ou na base de dados. | Campos do tipo `password` na interface e verificação na base de dados de que nenhuma palavra-passe real fica legível. |
+| **RNF11** | Segurança | **Controlo de acesso por perfil:** cada utilizador autenticado só pode ver e executar as acções permitidas ao seu perfil (Administrador, Coordenador de Turno e Direcção), validado no servidor em cada pedido. | Tentativa de aceder a uma rota ou operação sem sessão iniciada ou sem permissão devolve bloqueio/redireccionamento e não expõe dados. |
+| **RNF12** | Privacidade e Dados | **Dados fictícios (Lei n.º 22/11):** durante todo o desenvolvimento, testes, demonstrações e capturas de ecrã do relatório devem ser utilizados apenas nomes, turmas, ocorrências e contactos fictícios, em conformidade com a Lei n.º 22/11 (Lei da Protecção de Dados Pessoais de Angola). | Revisão do repositório e da base de dados de teste confirmando ausência de dados pessoais reais de alunos ou funcionários. |
+
+---
+
+## 5. Justificação da ordem da Lista do Produto
+
+A ordem das 18 histórias na vista **«Lista do Produto»** (`#10` a `#27`) foi validada pelo Product Owner seguindo três critérios combinados: **dependências técnicas entre módulos**, **entrega prioritária dos 5 módulos obrigatórios do Produto Mínimo (MVP)** e **redução de risco** em sprints de 1 dia real.
+
+### 5.1 Produto Mínimo (MVP) — Issues `#10` a `#21` (etiqueta `mvp`)
+
+1. **Sprint 2 — Módulo 1: Autenticação, perfis e utilizadores (`#10` HU01, `#11` HU02, `#12` HU03):** vem em primeiro lugar porque protege todas as rotas seguintes desde o arranque e estabelece o controlo de acesso por perfil (`Administrador`, `Coordenador de Turno` e `Direcção`) e a autoria automática dos registos (`RF01`–`RF04`, `RNF11`).
+2. **Sprint 3 — Módulo 2: Estrutura escolar e alunos (`#13` HU04, `#14` HU05, `#15` HU06):** depende da autenticação já funcional e é pré-requisito directo das ocorrências — não é possível registar incidentes nem histórico sem turnos, cursos, classes, turmas e fichas de alunos (com dados fictícios, Lei n.º 22/11).
+3. **Sprint 4 — Módulo 3: Ocorrências escolares (`#16` HU07, `#17` HU08, `#18` HU09):** constitui o núcleo operacional da Caderneta Digital, suportando a associação N:N de vários alunos à mesma ocorrência (inclusive de turmas distintas) e a pesquisa/filtragem rápida pelo Coordenador e pela Direcção.
+4. **Sprint 5 — Módulo 4: Medidas disciplinares e Módulo 5: Histórico individual (`#19` HU10, `#20` HU11, `#21` HU12):** fecha o ciclo completo de acompanhamento disciplinar. As medidas dependem das ocorrências já existentes (`#16`–`#17`), e o histórico individual cronológico do aluno (`#21`) consolida todos os módulos anteriores (ficha do aluno, ocorrências e medidas com estado actualizado).
+
+### 5.2 Funcionalidades Pós-MVP — Issues `#22` a `#27` (sem sprint atribuída)
+
+As histórias pós-MVP permanecem ordenadas abaixo do MVP (apenas com a etiqueta `historia`, sem etiqueta `mvp`) e só entram em sprint se houver capacidade após a conclusão dos 5 módulos obrigatórios:
+
+1. **`#22` (HU13 — Encarregados de educação):** primeira prioridade pós-MVP por ser pré-requisito para o registo de contactos e reuniões.
+2. **`#23` (HU14 — Testemunhas e intervenientes):** enriquece formalmente e operacionalmente o registo de ocorrências sem depender de novos fluxos de comunicação.
+3. **`#24` (HU15 — Contactos com encarregados):** depende de `#22` e acrescenta rastreabilidade directa ao acompanhamento familiar.
+4. **`#25` (HU16 — Relatórios e indicadores):** entrega valor directo à Direcção sobre os dados já consolidados nos módulos 2 a 4.
+5. **`#26` (HU17 — Reuniões):** depende dos encarregados (`#22`) e complementa os contactos com agendamento formal.
+6. **`#27` (HU18 — Notificações e lembretes internos):** fica por último por depender das datas de reuniões (`#26`) e dos estados de medidas (`#20`), acrescentando automação sobre processos já estáveis.
+
+*Nota de planeamento Scrum:* a atribuição das Sprints 2 a 5 no campo `Iteration` representa uma previsão inicial equilibrada (3 histórias por sprint) e será confirmada ou ajustada no Planeamento de cada sprint de acordo com o débito real da equipa.
