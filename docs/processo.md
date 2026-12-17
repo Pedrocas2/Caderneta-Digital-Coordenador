@@ -69,28 +69,105 @@ Segundo o *Scrum Guide 2020*, para sprints mais curtas os eventos de Planeamento
 
 ## Regras do quadro
 
-*(Secção a preencher no Pull Request da Actividade 5 — três práticas do Kanban, colunas do quadro, limite WIP e regra para puxar issues.)*
+O nosso quadro Kanban no GitHub Projects implementa as **três práticas do Kanban** definidas no *The Kanban Guide (2020)*:
+1. **Definir e visualizar o fluxo de trabalho:** Todas as tarefas são representadas por issues no quadro, distribuídas por cinco colunas claras que reflectem o estado real do trabalho.
+2. **Gerir activamente os itens no fluxo:** Controlamos o limite de trabalho em curso (WIP), acompanhamos itens bloqueados na Reunião Diária e priorizamos concluir o que já começou antes de puxar novas tarefas.
+3. **Melhorar o fluxo:** No fim de cada sprint, calculamos as quatro medidas de fluxo (WIP máximo, débito, idade do item mais antigo e tempo de ciclo) para identificar gargalos e ajustar o processo na Retrospectiva.
+
+### Colunas do fluxo de trabalho
+
+| Coluna | Significado (quando um item está nesta coluna) | Limite WIP |
+| :--- | :--- | :--- |
+| **Lista do produto** | Todas as issues identificadas e ordenadas por prioridade pelo Product Owner, ainda não seleccionadas para a sprint actual. | Sem limite |
+| **A fazer** | Issues seleccionadas no Planeamento da Sprint para serem executadas na sprint em curso, prontas a serem iniciadas. | Sem limite |
+| **Em curso** | Issues em desenvolvimento activo por um membro do grupo, com ramo criado no GitHub. | **Máximo: 4 itens** |
+| **Em revisão** | Issues cujo Pull Request já foi aberto e aguarda revisão de código e aprovação por outro membro. | **Máximo: 3 itens** |
+| **Concluído** | Issues cujo Pull Request foi aprovado, integrado na `main` e que cumprem integralmente a Definição de Pronto. | Sem limite |
+
+**O que conta como trabalho em curso (WIP):** um item está em curso desde que é iniciado até ser concluído. Por isso, o WIP do grupo é a soma dos itens em «Em curso» e em «Em revisão» (no máximo 7 em simultâneo), e é esta soma que usamos para medir o «WIP máximo atingido» no fim de cada sprint.
+
+**Justificação dos limites:**  
+O limite de **4 itens** em «Em curso» equivale a 1 item por membro do grupo. Evita a troca constante de contexto (*multitasking*), reduz o tempo de ciclo e impede que acumulemos tarefas inacabadas no fim da sprint. O limite de **3 itens** em «Em revisão» impede que os Pull Requests fiquem à espera: uma revisão parada atrasa o item e bloqueia quem o escreveu.
+
+**Regra para puxar uma nova issue (única, válida em todo o documento):**  
+Antes de puxar uma nova issue de «A fazer», o membro (1) confirma que não tem outra issue em «Em curso» e que o limite de 4 não está cheio; e (2) olha para «Em revisão» e, se houver um Pull Request à espera, revê-o primeiro. Se o limite de «Em revisão» estiver cheio, ninguém puxa novas issues até que um Pull Request seja revisto.
+
+*Fontes: Vacanti e Coleman (2020), The Kanban Guide (kanbanguides.org); GitHub Docs.*
+
 
 ---
 
 ## Desafio a vigiar
 
-*(Secção a preencher no Pull Request da Actividade 6 — benefícios e desafios de Ahmad, Markkula e Oivo (2013), desafio escolhido, plano para o reduzir e espaço para actualizações das retrospectivas.)*
+Com base na revisão sistemática da literatura de **Ahmad, Markkula e Oivo (2013)** sobre o uso do Kanban no desenvolvimento de software, destacam-se:
+- **Dois benefícios relatados:** (1) menor tempo de entrega do software (*lead time*); (2) melhor comunicação e coordenação da equipa. O estudo refere ainda melhor qualidade do software e maior consistência nas entregas.
+- **Dois desafios relatados:** (1) falta de conhecimento e de formação especializada; (2) dificuldades de natureza organizacional, como mudar a cultura da organização.
+
+**Desafio escolhido para vigiar no nosso projecto:**  
+O desafio que esperamos enfrentar com maior probabilidade é a **falta de conhecimento e de experiência com o Kanban**, pois é a primeira vez que o grupo aplica o método num projecto, em sprints curtas de 4 dias. Na prática, isto pode levar a um quadro desactualizado ou ao incumprimento dos limites de WIP.
+
+**Como vamos reduzir este risco:**
+- Todos os membros lêem o *The Kanban Guide* antes da Sprint 1 e consultam-no sempre que houver dúvidas sobre as regras do quadro.
+- O Scrum Master verifica o estado do quadro todos os dias na Reunião Diária, com atenção à idade dos itens em «Em curso» e «Em revisão».
+- Aplicamos a regra única para puxar issues descrita na secção 5.
+- Revemos esta secção em **todas as Retrospectivas da Sprint** para avaliar se o desafio se manifestou e ajustar as nossas regras se necessário.
+
+*Fonte: Ahmad, M. O.; Markkula, J.; Oivo, M. «Kanban in software development: A systematic literature review», SEAA 2013.*
 
 ---
 
 ## Como combinamos o Scrum e o Kanban
 
-*(Secção a preencher no Pull Request da Actividade 7 — comparação entre Scrum e Kanban e como as medidas de fluxo apoiam os eventos.)*
+### Comparação entre Scrum e Kanban
+
+| Dimensão | Scrum | Kanban |
+| :--- | :--- | :--- |
+| **Ritmo das entregas** | Iterativo em ciclos de duração fixa (Sprints). | Fluxo contínuo, com entregas assim que os itens ficam prontos. |
+| **Responsabilidades** | Define três responsabilidades claras: Product Owner, Scrum Master e Developers. | Não prescreve papéis ou responsabilidades específicas. |
+| **Mudanças a meio do ciclo** | Não se fazem mudanças que coloquem em risco o Objectivo da Sprint. | Permite alterações a qualquer momento, desde que respeitem o limite WIP. |
+| **Medidas usadas** | Centra-se no Objectivo da Sprint, no Incremento e na Definição de Pronto; o Guia não prescreve medidas numéricas. | Quatro medidas de fluxo: Trabalho em Curso (WIP), Débito (*Throughput*), Idade do Item (*Work Item Age*) e Tempo de Ciclo (*Cycle Time*). |
+
+### A nossa combinação no projecto
+Seguindo o *The Kanban Guide for Scrum Teams*, adoptamos o **Scrum como estrutura base** (sprints de 4 dias, responsabilidades definidas, artefactos e os cinco eventos) e integramos o **Kanban para gerir o fluxo dentro de cada sprint** (quadro visual no GitHub Projects, limites de WIP em «Em curso» e «Em revisão» e políticas explícitas por coluna).
+
+As medidas de fluxo do Kanban apoiam directamente os eventos do Scrum:
+- Na **Reunião Diária**, observamos a *idade dos itens* em «Em curso» e «Em revisão» para detectar rapidamente tarefas paradas ou bloqueadas.
+- No **Planeamento da Sprint**, usamos o *débito* (número de issues concluídas nas sprints anteriores) para escolher uma quantidade realista de trabalho.
+- Na **Retrospectiva da Sprint**, analisamos o *WIP máximo* e o *tempo de ciclo* de três issues concluídas para identificar onde perdemos tempo e melhorar o processo na sprint seguinte.
+
+*Fontes: Scrum.org (2021), The Kanban Guide for Scrum Teams; The Scrum Guide (2020); The Kanban Guide (2020).*
 
 ---
 
 ## Ferramentas
 
-*(Secção a preencher no Pull Request da Actividade 7 — ferramentas utilizadas pelo grupo, finalidade e justificação, incluindo eventuais ferramentas de testes.)*
+Para aplicar o processo na plenitude, o grupo utiliza as seguintes ferramentas (todas funcionais, usadas pelos quatro membros e com evidência no relatório):
+
+| Ferramenta | Finalidade | Justificação |
+| :--- | :--- | :--- |
+| **Git e GitHub** | Controlo de versões, ramos, Pull Requests, revisões de código e registo das sprints. | Obrigatório; garante histórico verificável, colaboração segura e rastreabilidade. |
+| **GitHub Projects** | Quadro Kanban, vistas «Lista do produto» e «Sprint actual», e campo de iteração. | Obrigatório; integra-se nativamente com as issues e PRs do repositório. |
+| **WhatsApp** | Comunicação rápida diária e envio de demonstrações/dúvidas ao coordenador de turno. | Permite coordenação ágil entre os membros e contacto directo com o coordenador de turno. |
+| **Visual Studio Code** | Editor de código e escrita de ficheiros Markdown (incluindo o `processo.md` e os ficheiros das sprints). | Leve, multiplataforma e com integração nativa com Git. |
+| **Ferramentas de IA ( ChatGPT)** | Apoio à explicação de conceitos, revisão de texto e sugestões de código. | Acelera a aprendizagem e o desenvolvimento, sempre sujeita a verificação nas fontes oficiais (ver secção 9). |
+
 
 ---
 
 ## Regras de uso da IA
 
-*(Secção a preencher no Pull Request da Actividade 8 — regras de verificação da IA e exercício comparativo com o Scrum Guide 2020.)*
+O grupo utiliza ferramentas de inteligência artificial apenas como **apoio** ao estudo, à revisão de texto e à programação, respeitando rigorosamente as seguintes regras de verificação:
+1. **Confirmar nas fontes oficiais:** Toda a informação teórica ou técnica gerada pela IA (especialmente sobre Scrum, Kanban, Git ou acessibilidade) é validada nos guias oficiais (*Scrum Guide 2020*, *Kanban Guide*, *GitHub Docs*, *WCAG 2.2*) antes de ser usada.
+2. **Registar o uso no relatório:** Sempre que a IA for utilizada, registamos no relatório a ferramenta, a finalidade e a parte do trabalho onde serviu de apoio.
+3. **Domínio individual obrigatório:** Nenhum código ou texto sugerido pela IA é aceite sem que o autor do PR (e quem o revê) compreenda integralmente o que faz e seja capaz de o explicar sozinho na defesa.
+4. **Processo humano e autêntico:** As issues, os ramos, os commits, as revisões de código e os registos das sprints são realizados pelos membros do grupo.
+
+### Exercício de verificação da IA
+
+- **Ferramenta utilizada:** ChatGPT (OpenAI)
+- **Data da consulta:** 17/12/2026
+- **Pergunta exacta feita:** «Quais são os papéis do Scrum e os seus eventos?»
+- **Resumo da resposta obtida:** *O Scrum é um framework ágil que organiza o trabalho em equipa através de três responsabilidades: Product Owner, Scrum Master e Developers. Possui cinco eventos principais: Sprint, Sprint Planning, Daily Scrum, Sprint Review e Sprint Retrospective, que permitem planear, acompanhar e avaliar o trabalho. O seu objetivo é melhorar a colaboração, a qualidade e a entrega de valor no desenvolvimento do produto.*
+- **Análise crítica face ao *Scrum Guide 2020*:*Ao analisar a resposta da IA com o Scrum Guide 2020, verificou-se que existe uma pequena diferença na terminologia, pois a IA utilizou a palavra «papéis» em vez de «responsabilidades» (*accountabilities*), como aparece no Guia, na secção «Scrum Team». A IA utilizou corretamente o termo «Developers», em vez do antigo «Development Team». Também apresentou os cinco eventos do Scrum, incluindo a Sprint, não deixando nenhum de fora. No geral, a resposta está correta, mas poderia ser mais precisa na utilização dos termos oficiais do Scrum Guide 2020.*
+
+*Fonte: Schwaber e Sutherland (2020), The Scrum Guide (scrumguides.org).*
