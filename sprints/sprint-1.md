@@ -60,7 +60,7 @@
 | Membro | Contribuição na Sprint 1 (código, testes ou documentação) | Revisão feita a um colega |
 | :--- | :--- | :--- |
 | Dário Vicente | Documentação da Actividade 4 (`docs/processo.md`, PR #3), histórias de utilizador e organização da Sprint 1. | Pendente de registo. |
-| Enzo Adriano | Criação das etiquetas, 18 Issues (HU01–HU18), organização do Product Backlog e planeamento das Sprints. | Pendente de registo. |
+| Enzo Adriano | Criação das etiquetas, 18 Issues (HU01–HU18), organização do Product Backlog e planeamento das Sprints. | Comentou e aprovou o PR #5 de Dário. |
 | Sílvio Silveiro | Documentação da equipa e eventos (`processo.md`, PR #1); requisitos não funcionais e modelo de dados (`PR #6`). | Comentou e aprovou o PR #5 de Dário. |
 | Ariclene Gaspar | Actualização de `docs/processo.md`, incluindo os valores do grupo e a utilização de Inteligência Artificial. | Pendente de registo. |
 
