@@ -9,4 +9,4 @@
 - Criar e atribuir as Issues mais cedo, garantindo que cada tarefa tenha responsável, critérios de aceitação e Sprint definidos.
 
 ### Desafio a vigiar
-- [Confirmar se ocorreram atrasos ou bloqueios devido à indisponibilidade de membros e à revisão dos PRs.]
+- Adaptarmo-nos ao GitHub
