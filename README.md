@@ -9,17 +9,17 @@ O projecto pretende facilitar a gestão e organização das actividades do coord
 
 ## 2. Identificação da equipa
 
-- Turma: [Indicar turma]
+- Turma: M2.
 - Grupo: [Indicar número]
 
 ### Membros
 
 | Nome | Utilizador GitHub | Função |
 |---|---|---|
-| Enzo Adriano - 20240341 | [GitHub] | Scrum Master |
-| Dário Vicente - 20241281 | [GitHub] | Membro |
-| Silvio Silveiro - 20242220 | [GitHub] | Membro |
-| Aricleno Gaspar - 20231584 | [GitHub] | Membro |
+| Enzo Adriano - 20240341 | Pedrocas2 | Scrum Master |
+| Dário Vicente - 20241281 | vicentedario156-cyber | Membro |
+| Silvio Silveiro - 20242220 | 20242220-cmd | Membro |
+| Aricleno Gaspar - 20231584 | ariclenenetog23@gmail.com | Membro |
 
 ## 3. Organização do projecto
 
