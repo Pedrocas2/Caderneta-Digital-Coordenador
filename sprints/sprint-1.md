@@ -18,8 +18,8 @@
 - **Ariclene Gaspar (Developer):** [preencher: o que vou fazer e impedimentos]
 
 ### Actualização (transição / fim da sprint)
-- **Dário Vicente (Product Owner / Developer):** [a preencher no fim do dia]
 - **Enzo Adriano (Scrum Master / Developer):** [a preencher no fim do dia]
+- **Dário Vicente (Product Owner / Developer):** [a preencher no fim do dia]
 - **Sílvio Silveiro (Developer):** [a preencher no fim do dia]
 - **Ariclene Gaspar (Developer):** [a preencher no fim do dia]
 
