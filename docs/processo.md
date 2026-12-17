@@ -6,7 +6,18 @@ Este documento define o acordo de trabalho do grupo para o desenvolvimento da **
 
 ## Valores do grupo
 
-*(Secção a preencher no Pull Request da Actividade 1 — tabela com os 4 valores do Manifesto Ágil, decisões do grupo, o que continua a ter valor e parágrafo explicativo.)*
+Seguindo o *Manifesto para Desenvolvimento Ágil de Software* (2001), o grupo adopta os quatro valores ágeis nas decisões do projecto:
+
+| Valor do Manifesto Ágil | Decisão concreta na Caderneta Digital | O que continua a ter valor |
+| :--- | :--- | :--- |
+| **Indivíduos e interacções** mais que processos e ferramentas | Resolvemos bloqueios directamente na Reunião Diária e no WhatsApp (como redistribuir tarefas quando um colega está indisponível), em vez de ficarmos parados à espera do quadro. | O GitHub, o quadro Kanban e as regras de `processo.md` continuam essenciais para rastreabilidade e organização. |
+| **Software em funcionamento** mais que documentação abrangente | Priorizamos entregar os 5 módulos do MVP a correr localmente e testáveis no computador e no telemóvel logo a partir da Sprint 2. | `docs/requisitos.md`, `docs/modelo-dados.md` e `docs/casos-de-uso.md` continuam necessários para alinhar a equipa e sustentar a defesa. |
+| **Colaboração com o cliente** mais que negociação de contratos | Enviamos capturas ou demonstrações curtas ao coordenador de turno no final de cada sprint e ajustamos a Lista do Produto com base no retorno recebido. | O enunciado, os 15 pedidos iniciais e a análise priorizada continuam a servir de referência de âmbito e prazos. |
+| **Responder à mudança** mais que seguir um plano | Adaptámos o cronograma para 5 sprints de 1 dia real quando o prazo mudou e reavaliamos prioridades a cada Planeamento e Retrospectiva. | O planeamento inicial das 5 sprints e o Objectivo do Produto continuam a dar direcção à equipa. |
+
+A expressão **«mais que»** não significa **«em vez de»**: o Manifesto Ágil reconhece explicitamente que os elementos do lado direito (processos, ferramentas, documentação, contratos e planos) continuam a ter valor e são necessários num projecto real. O que muda é a **prioridade** quando há tensão entre os dois lados — privilegiamos comunicação humana, produto funcional, diálogo com o utilizador e adaptação rápida, sem abdicar da disciplina documental e técnica.
+
+*Fonte: Beck et al. (2001), Manifesto for Agile Software Development (agilemanifesto.org).*
 
 ---
 
@@ -69,9 +80,7 @@ Disponibilizar aos coordenadores de turno de uma instituição de ensino médio 
 
 ### Objectivo da Sprint 1
 
-Estabelecer a base organizacional, documental e técnica do projecto (repositório e quadro Kanban configurados, acordo de trabalho completo em `docs/processo.md`, requisitos e diagrama de casos de uso definidos, e estrutura inicial da aplicação a executar localmente), preparando o arranque dos cinco módulos do produto mínimo obrigatório nas sprints seguintes.
-
-
+Estabelecer a base organizacional e documental do projecto (repositório e quadro Kanban configurados, acordo de trabalho completo em `docs/processo.md`, requisitos completos com actores e perfis, modelo de dados inicial, histórias do produto mínimo criadas como issues com sprint atribuída e ordem justificada, e diagrama de casos de uso na `main`), preparando o arranque do desenvolvimento dos cinco módulos obrigatórios na Sprint 2.
 
 ### Definição de Pronto
 
@@ -80,7 +89,7 @@ Uma issue só é movida para **Concluído** quando cumpre todas as condições s
 - [ ] Os critérios de aceitação definidos na issue estão totalmente cumpridos.
 - [ ] O código, teste ou documentação foi desenvolvido num ramo próprio e integrado na `main` através de Pull Request ligado à issue (`Closes #n`).
 - [ ] O Pull Request foi revisto e aprovado por pelo menos outro membro da equipa.
-- [ ] A alteração executa localmente sem erros, seguindo as instruções do `README.md`.
+- [ ] Quando aplicável (alterações de código), a aplicação executa localmente sem erros, seguindo as instruções do `README.md`.
 - [ ] Funcionalidades com interface foram testadas no computador e no telemóvel (responsividade) e respeitam os requisitos mínimos de acessibilidade (contraste, etiquetas claras em formulários, navegação por teclado, texto alternativo em imagens informativas e mensagens de erro úteis).
 - [ ] Todos os dados utilizados nos testes e exemplos são exclusivamente fictícios, em cumprimento da Lei n.º 22/11 (Lei da Protecção de Dados Pessoais).
 
@@ -95,6 +104,8 @@ Segundo o *Scrum Guide 2020*, cada um dos três artefactos do Scrum contém um *
 Caso um item da Lista da Sprint **não cumpra a Definição de Pronto** no final da sprint, ele **não pode ser lançado nem sequer apresentado na Revisão da Sprint**: regressa à Lista do Produto para ser reavaliado e considerado numa sprint futura.
 
 *Fonte: Schwaber e Sutherland (2020), The Scrum Guide, secção «Scrum Artifacts» (scrumguides.org).*
+
+---
 
 ## Regras do quadro
 
@@ -123,7 +134,6 @@ Antes de puxar uma nova issue de «A fazer», o membro (1) confirma que não tem
 
 *Fontes: Vacanti e Coleman (2020), The Kanban Guide (kanbanguides.org); GitHub Docs.*
 
-
 ---
 
 ## Desafio a vigiar
@@ -133,12 +143,12 @@ Com base na revisão sistemática da literatura de **Ahmad, Markkula e Oivo (201
 - **Dois desafios relatados:** (1) falta de conhecimento e de formação especializada; (2) dificuldades de natureza organizacional, como mudar a cultura da organização.
 
 **Desafio escolhido para vigiar no nosso projecto:**  
-O desafio que esperamos enfrentar com maior probabilidade é a **falta de conhecimento e de experiência com o Kanban**, pois é a primeira vez que o grupo aplica o método num projecto, em sprints curtas de 4 dias. Na prática, isto pode levar a um quadro desactualizado ou ao incumprimento dos limites de WIP.
+O desafio que esperamos enfrentar com maior probabilidade é a **falta de conhecimento e de experiência com o Kanban**, pois é a primeira vez que o grupo aplica o método num projecto, em sprints curtas de 1 dia real. Na prática, isto pode levar a um quadro desactualizado ou ao incumprimento dos limites de WIP.
 
 **Como vamos reduzir este risco:**
 - Todos os membros lêem o *The Kanban Guide* antes da Sprint 1 e consultam-no sempre que houver dúvidas sobre as regras do quadro.
 - O Scrum Master verifica o estado do quadro todos os dias na Reunião Diária, com atenção à idade dos itens em «Em curso» e «Em revisão».
-- Aplicamos a regra única para puxar issues descrita na secção 5.
+- Aplicamos a regra única para puxar issues descrita na secção «Regras do quadro».
 - Revemos esta secção em **todas as Retrospectivas da Sprint** para avaliar se o desafio se manifestou e ajustar as nossas regras se necessário.
 
 *Fonte: Ahmad, M. O.; Markkula, J.; Oivo, M. «Kanban in software development: A systematic literature review», SEAA 2013.*
@@ -157,7 +167,7 @@ O desafio que esperamos enfrentar com maior probabilidade é a **falta de conhec
 | **Medidas usadas** | Centra-se no Objectivo da Sprint, no Incremento e na Definição de Pronto; o Guia não prescreve medidas numéricas. | Quatro medidas de fluxo: Trabalho em Curso (WIP), Débito (*Throughput*), Idade do Item (*Work Item Age*) e Tempo de Ciclo (*Cycle Time*). |
 
 ### A nossa combinação no projecto
-Seguindo o *The Kanban Guide for Scrum Teams*, adoptamos o **Scrum como estrutura base** (sprints de 4 dias, responsabilidades definidas, artefactos e os cinco eventos) e integramos o **Kanban para gerir o fluxo dentro de cada sprint** (quadro visual no GitHub Projects, limites de WIP em «Em curso» e «Em revisão» e políticas explícitas por coluna).
+Seguindo o *The Kanban Guide for Scrum Teams*, adoptamos o **Scrum como estrutura base** (sprints de 1 dia real, responsabilidades definidas, artefactos e os cinco eventos) e integramos o **Kanban para gerir o fluxo dentro de cada sprint** (quadro visual no GitHub Projects, limites de WIP em «Em curso» e «Em revisão» e políticas explícitas por coluna).
 
 As medidas de fluxo do Kanban apoiam directamente os eventos do Scrum:
 - Na **Reunião Diária**, observamos a *idade dos itens* em «Em curso» e «Em revisão» para detectar rapidamente tarefas paradas ou bloqueadas.
@@ -178,8 +188,7 @@ Para aplicar o processo na plenitude, o grupo utiliza as seguintes ferramentas (
 | **GitHub Projects** | Quadro Kanban, vistas «Lista do produto» e «Sprint actual», e campo de iteração. | Obrigatório; integra-se nativamente com as issues e PRs do repositório. |
 | **WhatsApp** | Comunicação rápida diária e envio de demonstrações/dúvidas ao coordenador de turno. | Permite coordenação ágil entre os membros e contacto directo com o coordenador de turno. |
 | **Visual Studio Code** | Editor de código e escrita de ficheiros Markdown (incluindo o `processo.md` e os ficheiros das sprints). | Leve, multiplataforma e com integração nativa com Git. |
-| **Ferramentas de IA ( ChatGPT)** | Apoio à explicação de conceitos, revisão de texto e sugestões de código. | Acelera a aprendizagem e o desenvolvimento, sempre sujeita a verificação nas fontes oficiais (ver secção 9). |
-
+| **Ferramentas de IA (ChatGPT e Gemini)** | Apoio à explicação de conceitos, revisão de texto e sugestões de código. | Acelera a aprendizagem e o desenvolvimento, sempre sujeita a verificação nas fontes oficiais (ver secção «Regras de uso da IA»). |
 
 ---
 
@@ -197,6 +206,6 @@ O grupo utiliza ferramentas de inteligência artificial apenas como **apoio** ao
 - **Data da consulta:** 17/12/2026
 - **Pergunta exacta feita:** «Quais são os papéis do Scrum e os seus eventos?»
 - **Resumo da resposta obtida:** *O Scrum é um framework ágil que organiza o trabalho em equipa através de três responsabilidades: Product Owner, Scrum Master e Developers. Possui cinco eventos principais: Sprint, Sprint Planning, Daily Scrum, Sprint Review e Sprint Retrospective, que permitem planear, acompanhar e avaliar o trabalho. O seu objetivo é melhorar a colaboração, a qualidade e a entrega de valor no desenvolvimento do produto.*
-- **Análise crítica face ao *Scrum Guide 2020*:*Ao analisar a resposta da IA com o Scrum Guide 2020, verificou-se que existe uma pequena diferença na terminologia, pois a IA utilizou a palavra «papéis» em vez de «responsabilidades» (*accountabilities*), como aparece no Guia, na secção «Scrum Team». A IA utilizou corretamente o termo «Developers», em vez do antigo «Development Team». Também apresentou os cinco eventos do Scrum, incluindo a Sprint, não deixando nenhum de fora. No geral, a resposta está correta, mas poderia ser mais precisa na utilização dos termos oficiais do Scrum Guide 2020.*
+- **Análise crítica face ao *Scrum Guide 2020*:** Ao analisar a resposta da IA com o *Scrum Guide 2020*, verificou-se que existe uma pequena diferença na terminologia, pois a IA utilizou a palavra «papéis» em vez de «responsabilidades» (*accountabilities*), como aparece no Guia, na secção «Scrum Team». A IA utilizou corretamente o termo «Developers», em vez do antigo «Development Team». Também apresentou os cinco eventos do Scrum, incluindo a Sprint, não deixando nenhum de fora. No geral, a resposta está correta, mas poderia ser mais precisa na utilização dos termos oficiais do *Scrum Guide 2020*.
 
 *Fonte: Schwaber e Sutherland (2020), The Scrum Guide (scrumguides.org).*
