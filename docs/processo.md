@@ -10,10 +10,10 @@ Seguindo o *Manifesto para Desenvolvimento Ágil de Software* (2001), o grupo ad
 
 | Valor do Manifesto Ágil | Decisão concreta na Caderneta Digital | O que continua a ter valor |
 | :--- | :--- | :--- |
-| **Indivíduos e interacções** mais que processos e ferramentas | Resolvemos bloqueios directamente na Reunião Diária e no WhatsApp (como redistribuir tarefas quando um colega está indisponível), em vez de ficarmos parados à espera do quadro. | O GitHub, o quadro Kanban e as regras de `processo.md` continuam essenciais para rastreabilidade e organização. |
+| **Indivíduos e interacções** mais que processos e ferramentas | Resolvemos bloqueios directamente na Reunião Diária e no WhatsApp (como redistribuir tarefas quando um colega está indisponível ou sem energia), em vez de ficarmos parados à espera do quadro. | O GitHub, o quadro Kanban e as regras de `processo.md` continuam essenciais para rastreabilidade e organização. |
 | **Software em funcionamento** mais que documentação abrangente | Priorizamos entregar os 5 módulos do MVP a correr localmente e testáveis no computador e no telemóvel logo a partir da Sprint 2. | `docs/requisitos.md`, `docs/modelo-dados.md` e `docs/casos-de-uso.md` continuam necessários para alinhar a equipa e sustentar a defesa. |
 | **Colaboração com o cliente** mais que negociação de contratos | Enviamos capturas ou demonstrações curtas ao coordenador de turno no final de cada sprint e ajustamos a Lista do Produto com base no retorno recebido. | O enunciado, os 15 pedidos iniciais e a análise priorizada continuam a servir de referência de âmbito e prazos. |
-| **Responder à mudança** mais que seguir um plano | Adaptámos o cronograma para 5 sprints de 1 dia real quando o prazo mudou e reavaliamos prioridades a cada Planeamento e Retrospectiva. | O planeamento inicial das 5 sprints e o Objectivo do Produto continuam a dar direcção à equipa. |
+| **Responder à mudança** mais que seguir um plano | Reajustámos a cadência de 1 para 2 dias reais por sprint (17 a 26 de Dezembro) quando surgiram imprevistos de disponibilidade e energia eléctrica na Sprint 1, preservando a participação de toda a equipa. | O planeamento das 5 sprints e o Objectivo do Produto continuam a dar direcção à equipa. |
 
 A expressão **«mais que»** não significa **«em vez de»**: o Manifesto Ágil reconhece explicitamente que os elementos do lado direito (processos, ferramentas, documentação, contratos e planos) continuam a ter valor e são necessários num projecto real. O que muda é a **prioridade** quando há tensão entre os dois lados — privilegiamos comunicação humana, produto funcional, diálogo com o utilizador e adaptação rápida, sem abdicar da disciplina documental e técnica.
 
@@ -41,34 +41,32 @@ Na edição de 2020 do *Scrum Guide*, o termo «papéis» (*roles*) foi substitu
 
 ## Eventos
 
-Com a alteração do prazo de entrega, o grupo organiza o trabalho em **5 sprints de 1 dia real cada** (de **17 a 21 de Dezembro de 2026**), sincronizadas com o campo de iteração do GitHub Projects:
+Após avaliar os constrangimentos iniciais da Sprint 1 (indisponibilidade pontual de membros e falhas de energia eléctrica), o grupo ajustou o ritmo inicial de 1 dia para **5 sprints consecutivas de 2 dias reais cada** (de **17 a 26 de Dezembro de 2026**), sincronizadas com o campo de iteração do GitHub Projects:
 
-| Sprint | Data real (2026) | Blocos / Semanas simuladas | Etiqueta Git |
+| Sprint | Datas reais (2026) | Semanas simuladas | Etiqueta Git |
 | :--- | :--- | :--- | :--- |
-| **Sprint 1** | 17 de Dezembro (quinta-feira) | Semanas 1 (manhã) e 2 (tarde) | `sprint-1` |
-| **Sprint 2** | 18 de Dezembro (sexta-feira) | Semanas 3 (manhã) e 4 (tarde) | `sprint-2` |
-| **Sprint 3** | 19 de Dezembro (sábado) | Semanas 5 (manhã) e 6 (tarde) | `sprint-3` |
-| **Sprint 4** | 20 de Dezembro (domingo) | Semanas 7 (manhã) e 8 (tarde) | `sprint-4` |
-| **Sprint 5** | 21 de Dezembro (segunda-feira) | Semanas 9 (manhã) e 10 (tarde) | `sprint-5` |
+| **Sprint 1** | 17 e 18 de Dezembro (quinta e sexta-feira) | Semanas 1 (dia 1) e 2 (dia 2) | `sprint-1` |
+| **Sprint 2** | 19 e 20 de Dezembro (sábado e domingo) | Semanas 3 (dia 1) e 4 (dia 2) | `sprint-2` |
+| **Sprint 3** | 21 e 22 de Dezembro (segunda e terça-feira) | Semanas 5 (dia 1) e 6 (dia 2) | `sprint-3` |
+| **Sprint 4** | 23 e 24 de Dezembro (quarta e quinta-feira) | Semanas 7 (dia 1) e 8 (dia 2) | `sprint-4` |
+| **Sprint 5** | 25 e 26 de Dezembro (sexta-feira e sábado) | Semanas 9 (dia 1) e 10 (dia 2) | `sprint-5` |
 
-Os cinco eventos do Scrum foram adaptados a sprints de **1 dia real**:
+Os cinco eventos do Scrum foram adaptados a sprints de **2 dias reais**:
 
-| Evento | Propósito | Quem participa | Duração máxima no Guia (sprint de 1 mês) | Duração escolhida pelo grupo (sprint de 1 dia) | O que sai do evento |
+| Evento | Propósito | Quem participa | Duração máxima no Guia (sprint de 1 mês) | Duração escolhida pelo grupo (sprint de 2 dias) | O que sai do evento |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Sprint** | Contentor de todos os outros eventos; transformar ideias em valor num ciclo de duração fixa. | Toda a Equipa Scrum | 1 mês (ou menos) | 1 dia real (2 blocos / 2 semanas simuladas) | Um Incremento utilizável marcado com a etiqueta Git `sprint-N`. |
-| **Planeamento da Sprint** | Definir o que pode ser entregue na Sprint, porque é valioso e como o trabalho será feito. | Toda a Equipa Scrum | 8 horas | 15 a 20 minutos (no arranque da sprint) | Objectivo da Sprint e Lista da Sprint registados em `sprints/sprint-N.md` e na vista «Sprint actual». |
-| **Reunião Diária (Daily Scrum)** | Inspeccionar o progresso em direcção ao Objectivo da Sprint e adaptar o plano de trabalho. | Developers (no nosso grupo, todos os 4 membros) | 15 minutos *(duração fixa no Guia)* | 5 a 10 minutos (ou formato escrito: 3 linhas por membro na transição manhã/tarde) | Plano ajustado para o restante do dia e impedimentos registados em `sprints/sprint-N.md`. |
-| **Revisão da Sprint** | Inspeccionar o resultado da Sprint (Incremento) e determinar adaptações futuras com o cliente. | Equipa Scrum e Coordenador de Turno (ou PO a representá-lo) | 4 horas | 15 a 20 minutos (no final do dia da sprint) | Demonstração enviada, retorno registado em `sprints/sprint-N.md` e Lista do Produto actualizada. |
-| **Retrospectiva da Sprint** | Planear formas de aumentar a qualidade e a eficácia do processo da equipa. | Toda a Equipa Scrum | 3 horas | 10 a 15 minutos (logo após a Revisão, ainda no mesmo dia) | Pelo menos uma melhoria concreta para a sprint seguinte e actualização da secção «Desafio a vigiar». |
- **Acompanhamento na Sprint 1 (17/12/2026):**  
-O desafio manifestou-se parcialmente: na primeira utilização do quadro, o trabalho documental foi entregue maioritariamente por Pull Requests antes de existirem issues em fluxo, faltaram datas de início/conclusão para calcular o *Cycle Time* e foi necessário corrigir a atribuição inicial da `HU01` (Sprint 1 → Sprint 2) e a etiqueta `mvp` da `HU13` (`#22`). Para a Sprint 2, a equipa acordou mover cada issue por todas as colunas em tempo real e exigir revisão formal em «Files changed» antes de qualquer merge.
+| **Sprint** | Contentor de todos os outros eventos; transformar ideias em valor num ciclo de duração fixa. | Toda a Equipa Scrum | 1 mês (ou menos) | 2 dias reais (2 semanas simuladas — 1 semana simulada por dia) | Um Incremento utilizável marcado com a etiqueta Git `sprint-N`. |
+| **Planeamento da Sprint** | Definir o que pode ser entregue na Sprint, porque é valioso e como o trabalho será feito. | Toda a Equipa Scrum | 8 horas | 20 a 30 minutos (no arranque do 1.º dia da sprint) | Objectivo da Sprint e Lista da Sprint registados em `sprints/sprint-N.md` e na vista «Sprint actual». |
+| **Reunião Diária (Daily Scrum)** | Inspeccionar o progresso em direcção ao Objectivo da Sprint e adaptar o plano de trabalho. | Developers (no nosso grupo, todos os 4 membros) | 15 minutos *(duração fixa no Guia)* | 10 a 15 minutos por dia (no 1.º e no 2.º dia da sprint, ou formato escrito em `sprints/sprint-N.md`) | Plano ajustado para as próximas 24 horas e impedimentos registados em `sprints/sprint-N.md`. |
+| **Revisão da Sprint** | Inspeccionar o resultado da Sprint (Incremento) e determinar adaptações futuras com o cliente. | Equipa Scrum e Coordenador de Turno (ou PO a representá-lo) | 4 horas | 20 a 30 minutos (no final do 2.º dia da sprint) | Demonstração enviada, retorno registado em `sprints/sprint-N.md` e Lista do Produto actualizada. |
+| **Retrospectiva da Sprint** | Planear formas de aumentar a qualidade e a eficácia do processo da equipa. | Toda a Equipa Scrum | 3 horas | 15 a 20 minutos (logo após a Revisão, no final do 2.º dia) | Pelo menos uma melhoria concreta para a sprint seguinte e actualização da secção «Desafio a vigiar». |
 
 **Justificação das durações e adaptações:**  
-Segundo o *Scrum Guide 2020*, para sprints mais curtas os eventos de Planeamento, Revisão e Retrospectiva são habitualmente mais curtos. Como cada sprint dura apenas **1 dia real**, adoptámos eventos breves e objectivos, mantendo intacto o propósito de cada um:
-- **Planeamento curto (15 a 20 min):** Possível porque a Lista do Produto é mantida priorizada e com critérios de aceitação claros antes do arranque de cada sprint.
-- **Reunião Diária na transição manhã/tarde (5 a 10 min ou escrita):** Embora o *Scrum Guide 2020* fixe os 15 minutos da Reunião Diária para qualquer tamanho de sprint (não sendo proporcional a 1 mês), reduzimos a nossa sessão para 5 a 10 minutos a meio do dia (passagem do 1.º para o 2.º bloco da sprint), podendo ser escrita em `sprints/sprint-N.md` (o que fiz, o que vou fazer e impedimentos). Isto permite ajustar o trabalho para o restante do dia sem bloquear o desenvolvimento.
-- **Revisão e Retrospectiva no final do dia (em sequência, com propósitos separados):** Realizam-se logo após o fecho dos Pull Requests da sprint. Primeiro inspecciona-se o **produto** (enviando captura ou vídeo curto ao coordenador de turno; caso não haja resposta no próprio dia, o Product Owner representa-o e regista esse facto em `sprints/sprint-N.md`). Em seguida, inspecciona-se o **processo** na Retrospectiva.
-- **Rastreabilidade:** Todos os eventos são registados no próprio dia em `sprints/sprint-N.md` através de Pull Requests, e o fim de cada sprint é marcado com a etiqueta Git `sprint-N`.
+Segundo o *Scrum Guide 2020*, para sprints mais curtas os eventos de Planeamento, Revisão e Retrospectiva são habitualmente mais curtos. A mudança de 1 para **2 dias reais por sprint** foi decidida durante a Sprint 1 porque, em ciclos de apenas 1 dia, qualquer imprevisto (como cortes de energia eléctrica ou indisponibilidade temporária) deixava um membro completamente fora da sprint. Com 2 dias fixos por sprint:
+- **Planeamento objectivo (20 a 30 min no 1.º dia):** Possível porque a Lista do Produto é mantida priorizada e com critérios de aceitação claros antes do arranque de cada sprint.
+- **Reunião Diária (10 a 15 min nos dias 1 e 2):** O *Scrum Guide 2020* fixa o limite máximo de 15 minutos para a Reunião Diária independentemente da duração da sprint. Realizamos uma sessão breve por dia (presencial/WhatsApp ou escrita em `sprints/sprint-N.md` com o que cada membro fez, vai fazer e impedimentos), permitindo ajustar rapidamente a distribuição do trabalho entre o 1.º e o 2.º dia.
+- **Revisão e Retrospectiva no final do 2.º dia (em sequência, com propósitos separados):** Realizam-se após a integração dos Pull Requests da sprint. Primeiro inspecciona-se o **produto** (enviando captura ou demonstração curta ao coordenador de turno; caso não haja resposta no próprio dia, o Product Owner representa-o e regista esse facto em `sprints/sprint-N.md`). Em seguida, inspecciona-se o **processo** na Retrospectiva.
+- **Rastreabilidade:** Todos os eventos são registados em `sprints/sprint-N.md` através de Pull Requests, e o encerramento de cada sprint é marcado com a etiqueta Git `sprint-N`.
 
 *Fonte: Schwaber e Sutherland (2020), The Scrum Guide, secção «Scrum Events» (scrumguides.org).*
 
@@ -145,13 +143,16 @@ Com base na revisão sistemática da literatura de **Ahmad, Markkula e Oivo (201
 - **Dois desafios relatados:** (1) falta de conhecimento e de formação especializada; (2) dificuldades de natureza organizacional, como mudar a cultura da organização.
 
 **Desafio escolhido para vigiar no nosso projecto:**  
-O desafio que esperamos enfrentar com maior probabilidade é a **falta de conhecimento e de experiência com o Kanban**, pois é a primeira vez que o grupo aplica o método num projecto, em sprints curtas de 1 dia real. Na prática, isto pode levar a um quadro desactualizado ou ao incumprimento dos limites de WIP.
+O desafio que esperamos enfrentar com maior probabilidade é a **falta de conhecimento e de experiência com o Kanban**, pois é a primeira vez que o grupo aplica o método num projecto, em sprints curtas de 2 dias reais. Na prática, isto pode levar a um quadro desactualizado ou ao incumprimento dos limites de WIP.
 
 **Como vamos reduzir este risco:**
 - Todos os membros lêem o *The Kanban Guide* antes da Sprint 1 e consultam-no sempre que houver dúvidas sobre as regras do quadro.
 - O Scrum Master verifica o estado do quadro todos os dias na Reunião Diária, com atenção à idade dos itens em «Em curso» e «Em revisão».
 - Aplicamos a regra única para puxar issues descrita na secção «Regras do quadro».
 - Revemos esta secção em **todas as Retrospectivas da Sprint** para avaliar se o desafio se manifestou e ajustar as nossas regras se necessário.
+
+**Acompanhamento na Sprint 1 (17–18/12/2026):**  
+O desafio manifestou-se parcialmente: na primeira utilização do quadro, o trabalho documental foi entregue maioritariamente por Pull Requests antes de existirem issues em fluxo, faltaram datas de início/conclusão para calcular o *Cycle Time* e foi necessário corrigir a atribuição inicial das histórias (`HU01`–`HU03` movidas da Sprint 1 para a Sprint 2, removendo também a etiqueta `mvp` da `HU13` / `#22`). Além disso, a duração da sprint foi alargada de 1 para 2 dias reais para absorver imprevistos de energia e disponibilidade. Para a Sprint 2, a equipa acordou mover cada issue por todas as colunas em tempo real e exigir revisão formal em «Files changed» antes de qualquer merge.
 
 *Fonte: Ahmad, M. O.; Markkula, J.; Oivo, M. «Kanban in software development: A systematic literature review», SEAA 2013.*
 
@@ -169,7 +170,7 @@ O desafio que esperamos enfrentar com maior probabilidade é a **falta de conhec
 | **Medidas usadas** | Centra-se no Objectivo da Sprint, no Incremento e na Definição de Pronto; o Guia não prescreve medidas numéricas. | Quatro medidas de fluxo: Trabalho em Curso (WIP), Débito (*Throughput*), Idade do Item (*Work Item Age*) e Tempo de Ciclo (*Cycle Time*). |
 
 ### A nossa combinação no projecto
-Seguindo o *The Kanban Guide for Scrum Teams*, adoptamos o **Scrum como estrutura base** (sprints de 1 dia real, responsabilidades definidas, artefactos e os cinco eventos) e integramos o **Kanban para gerir o fluxo dentro de cada sprint** (quadro visual no GitHub Projects, limites de WIP em «Em curso» e «Em revisão» e políticas explícitas por coluna).
+Seguindo o *The Kanban Guide for Scrum Teams*, adoptamos o **Scrum como estrutura base** (sprints de 2 dias reais, responsabilidades definidas, artefactos e os cinco eventos) e integramos o **Kanban para gerir o fluxo dentro de cada sprint** (quadro visual no GitHub Projects, limites de WIP em «Em curso» e «Em revisão» e políticas explícitas por coluna).
 
 As medidas de fluxo do Kanban apoiam directamente os eventos do Scrum:
 - Na **Reunião Diária**, observamos a *idade dos itens* em «Em curso» e «Em revisão» para detectar rapidamente tarefas paradas ou bloqueadas.
@@ -207,7 +208,7 @@ O grupo utiliza ferramentas de inteligência artificial apenas como **apoio** ao
 - **Ferramenta utilizada:** ChatGPT (OpenAI)
 - **Data da consulta:** 17/12/2026
 - **Pergunta exacta feita:** «Quais são os papéis do Scrum e os seus eventos?»
-- **Resumo da resposta obtida:** *O Scrum é um framework ágil que organiza o trabalho em equipa através de três responsabilidades: Product Owner, Scrum Master e Developers. Possui cinco eventos principais: Sprint, Sprint Planning, Daily Scrum, Sprint Review e Sprint Retrospective, que permitem planear, acompanhar e avaliar o trabalho. O seu objetivo é melhorar a colaboração, a qualidade e a entrega de valor no desenvolvimento do produto.*
-- **Análise crítica face ao *Scrum Guide 2020*:** Ao analisar a resposta da IA com o *Scrum Guide 2020*, verificou-se que existe uma pequena diferença na terminologia, pois a IA utilizou a palavra «papéis» em vez de «responsabilidades» (*accountabilities*), como aparece no Guia, na secção «Scrum Team». A IA utilizou corretamente o termo «Developers», em vez do antigo «Development Team». Também apresentou os cinco eventos do Scrum, incluindo a Sprint, não deixando nenhum de fora. No geral, a resposta está correta, mas poderia ser mais precisa na utilização dos termos oficiais do *Scrum Guide 2020*.
+- **Resumo da resposta obtida:** *O Scrum é um framework ágil que organiza o trabalho em equipa através de três papéis: Product Owner, Scrum Master e Developers. Possui cinco eventos principais: Sprint, Sprint Planning, Daily Scrum, Sprint Review e Sprint Retrospective, que permitem planear, acompanhar e avaliar o trabalho. O seu objectivo é melhorar a colaboração, a qualidade e a entrega de valor no desenvolvimento do produto.*
+- **Análise crítica face ao *Scrum Guide 2020*:** Ao analisar a resposta da IA com o *Scrum Guide 2020*, verificou-se que existe uma pequena diferença na terminologia, pois a IA utilizou a palavra «papéis» em vez de «responsabilidades» (*accountabilities*), como aparece no Guia, na secção «Scrum Team». A IA utilizou correctamente o termo «Developers», em vez do antigo «Development Team». Também apresentou os cinco eventos do Scrum, incluindo a Sprint, não deixando nenhum de fora. No geral, a resposta está correcta, mas poderia ser mais precisa na utilização dos termos oficiais do *Scrum Guide 2020*.
 
 *Fonte: Schwaber e Sutherland (2020), The Scrum Guide (scrumguides.org).*

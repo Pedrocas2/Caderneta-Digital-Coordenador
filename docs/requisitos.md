@@ -117,24 +117,24 @@ Os requisitos abaixo definem critérios de qualidade, acessibilidade, segurança
 
 ## 5. Justificação da ordem da Lista do Produto
 
-A ordem das 18 histórias na vista **«Lista do Produto»** (`#10` a `#27`) foi validada pelo Product Owner seguindo três critérios combinados: **dependências técnicas entre módulos**, **entrega prioritária dos 5 módulos obrigatórios do Produto Mínimo (MVP)** e **redução de risco** em sprints de 1 dia real.
+A ordem das 18 histórias na vista **«Lista do produto»** (`#10` a `#27`) foi validada pelo Product Owner seguindo três critérios combinados: **dependências técnicas entre módulos**, **entrega prioritária dos 5 módulos obrigatórios do Produto Mínimo (MVP)** e **redução de risco** em sprints de 2 dias reais.
 
 ### 5.1 Produto Mínimo (MVP) — Issues `#10` a `#21` (etiqueta `mvp`)
 
-1. **Sprint 2 — Módulo 1: Autenticação, perfis e utilizadores (`#10` HU01, `#11` HU02, `#12` HU03):** vem em primeiro lugar porque protege todas as rotas seguintes desde o arranque e estabelece o controlo de acesso por perfil (`Administrador`, `Coordenador de Turno` e `Direcção`) e a autoria automática dos registos (`RF01`–`RF04`, `RNF11`).
-2. **Sprint 3 — Módulo 2: Estrutura escolar e alunos (`#13` HU04, `#14` HU05, `#15` HU06):** depende da autenticação já funcional e é pré-requisito directo das ocorrências — não é possível registar incidentes nem histórico sem turnos, cursos, classes, turmas e fichas de alunos (com dados fictícios, Lei n.º 22/11).
-3. **Sprint 4 — Módulo 3: Ocorrências escolares (`#16` HU07, `#17` HU08, `#18` HU09):** constitui o núcleo operacional da Caderneta Digital, suportando a associação N:N de vários alunos à mesma ocorrência (inclusive de turmas distintas) e a pesquisa/filtragem rápida pelo Coordenador e pela Direcção.
-4. **Sprint 5 — Módulo 4: Medidas disciplinares e Módulo 5: Histórico individual (`#19` HU10, `#20` HU11, `#21` HU12):** fecha o ciclo completo de acompanhamento disciplinar. As medidas dependem das ocorrências já existentes (`#16`–`#17`), e o histórico individual cronológico do aluno (`#21`) consolida todos os módulos anteriores (ficha do aluno, ocorrências e medidas com estado actualizado).
+1. **Sprint 2 (19–20/12) — Módulo 1: Autenticação, perfis e utilizadores (`#10` HU01, `#11` HU02, `#12` HU03):** vem em primeiro lugar porque protege todas as rotas seguintes desde o arranque e estabelece o controlo de acesso por perfil (`Administrador`, `Coordenador de Turno` e `Direcção`) e a autoria automática dos registos (`RF01`–`RF04`, `RNF11`).
+2. **Sprint 3 (21–22/12) — Módulo 2: Estrutura escolar e alunos (`#13` HU04, `#14` HU05, `#15` HU06):** depende da autenticação já funcional e é pré-requisito directo das ocorrências — não é possível registar incidentes nem histórico sem turnos, cursos, classes, turmas e fichas de alunos (com dados fictícios, Lei n.º 22/11).
+3. **Sprint 4 (23–24/12) — Módulo 3: Ocorrências escolares (`#16` HU07, `#17` HU08, `#18` HU09):** constitui o núcleo operacional da Caderneta Digital, suportando a associação N:N de vários alunos à mesma ocorrência (inclusive de turmas distintas) e a pesquisa/filtragem rápida pelo Coordenador e pela Direcção.
+4. **Sprint 5 (25–26/12) — Módulo 4: Medidas disciplinares e Módulo 5: Histórico individual (`#19` HU10, `#20` HU11, `#21` HU12):** fecha o ciclo completo de acompanhamento disciplinar. As medidas dependem das ocorrências já existentes (`#16`–`#17`), e o histórico individual cronológico do aluno (`#21`) consolida todos os módulos anteriores (ficha do aluno, ocorrências e medidas com estado actualizado).
 
 ### 5.2 Funcionalidades Pós-MVP — Issues `#22` a `#27` (sem sprint atribuída)
 
 As histórias pós-MVP permanecem ordenadas abaixo do MVP (apenas com a etiqueta `historia`, sem etiqueta `mvp`) e só entram em sprint se houver capacidade após a conclusão dos 5 módulos obrigatórios:
 
 1. **`#22` (HU13 — Encarregados de educação):** primeira prioridade pós-MVP por ser pré-requisito para o registo de contactos e reuniões.
-2. **`#23` (HU14 — Testemunhas e intervenientes):** enriquece formalmente e operacionalmente o registo de ocorrências sem depender de novos fluxos de comunicação.
+2. **`#23` (HU14 — Testemunhas e intervenientes):** enriquece formal e operacionalmente o registo de ocorrências sem depender de novos fluxos de comunicação.
 3. **`#24` (HU15 — Contactos com encarregados):** depende de `#22` e acrescenta rastreabilidade directa ao acompanhamento familiar.
 4. **`#25` (HU16 — Relatórios e indicadores):** entrega valor directo à Direcção sobre os dados já consolidados nos módulos 2 a 4.
 5. **`#26` (HU17 — Reuniões):** depende dos encarregados (`#22`) e complementa os contactos com agendamento formal.
 6. **`#27` (HU18 — Notificações e lembretes internos):** fica por último por depender das datas de reuniões (`#26`) e dos estados de medidas (`#20`), acrescentando automação sobre processos já estáveis.
 
-*Nota de planeamento Scrum:* a atribuição das Sprints 2 a 5 no campo `Iteration` representa uma previsão inicial equilibrada (3 histórias por sprint) e será confirmada ou ajustada no Planeamento de cada sprint de acordo com o débito real da equipa.
+*Nota de planeamento Scrum:* a atribuição das Sprints 2 a 5 no campo de iteração do GitHub Projects representa uma previsão inicial equilibrada (3 histórias por sprint) e será confirmada ou ajustada no Planeamento de cada sprint de acordo com o débito real da equipa.
