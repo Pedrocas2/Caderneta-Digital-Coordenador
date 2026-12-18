@@ -1,44 +1,75 @@
-
 # Caderneta Digital do Coordenador de Turno
 
 ## 1. Sobre o projecto
 
-O Caderneta Digital do Coordenador de Turno é um projecto desenvolvido no âmbito da disciplina de Engenharia de Software.
+A **Caderneta Digital do Coordenador de Turno** é uma aplicação web desenvolvida no âmbito da disciplina de **Engenharia de Software I** (ISPTEC — 2026/2027).
 
-O projecto pretende facilitar a gestão e organização das actividades do coordenador de turno.
+O sistema substitui registos dispersos por uma plataforma centralizada, responsiva e segura para apoiar o coordenador de turno na gestão de turnos, cursos, classes, turmas, alunos, ocorrências escolares (com vários alunos associados), medidas disciplinares e consulta do histórico individual dos alunos.
+
+> **Privacidade e protecção de dados:** todos os dados utilizados durante o desenvolvimento, testes, demonstrações e capturas de ecrã são exclusivamente fictícios, em cumprimento da **Lei n.º 22/11** (Lei da Protecção de Dados Pessoais de Angola).
+
+---
 
 ## 2. Identificação da equipa
 
-- Turma: M2.
-- Grupo: [Indicar número]
+- **Turma:** M2
+- **Grupo:** sera preenchido depois
 
-### Membros
+### Membros e responsabilidades (*Scrum Guide 2020*)
 
-| Nome | Utilizador GitHub | Função |
-|---|---|---|
-| Enzo Adriano - 20240341 | Pedrocas2 | Scrum Master / Developer |
-| Dário Vicente - 20241281 | vicentedario156-cyber | Product Owner / Developer |
-| Silvio Silveiro - 20242220 | 20242220-cmd | Developer |
-| Aricleno Gaspar - 20231584 | ariclenenetog23@gmail.com | Developer |
+| Nome e N.º de Estudante | Utilizador GitHub | Responsabilidade |
+| :--- | :--- | :--- |
+| **Dário Vicente** — 20241281 | `vicentedario156-cyber` | Product Owner / Developer |
+| **Enzo Adriano** — 20240341 | `Pedrocas2` | Scrum Master / Developer |
+| **Sílvio Silveiro** — 20242220 | `20242220-cmd` | Developer |
+| **Ariclene Gaspar** — 20231584 | `[ariclenenetog23@gmail.com]` | Developer |
 
-## 3. Organização do projecto
+---
 
-- `docs/` - Documentação.
-- `src/` - Código-fonte.
-- `tests/` - Testes da aplicação.
+## 3. Organização do repositório
 
-## 4. Gestão do projecto
+- `docs/` — Documentação do processo, análise e desenho do sistema:
+  - `docs/processo.md` — Acordo de trabalho (valores ágeis, equipa, eventos, Definição de Pronto, regras Kanban, ferramentas e regras de uso da IA).
+  - `docs/requisitos.md` — Actores e perfis, análise dos 15 pedidos, `RF01`–`RF20`, `RNF01`–`RNF12` e justificação da ordem da Lista do Produto.
+  - `docs/modelo-dados.md` — Modelo relacional inicial e diagrama ER.
+  - `docs/historias.md` — Histórias de utilizador (`HU01`–`HU18`) e critérios de aceitação.
+  - `docs/casos-de-uso.md` — Diagrama de casos de uso em Mermaid.
+- `sprints/` — Registo de Planeamento, Reuniões Diárias, Revisão, Retrospectiva, medidas de fluxo e contribuições por sprint (`sprint-1.md` a `sprint-5.md`).
+- `src/` e `tests/` — Código-fonte da aplicação e testes automatizados *(a inicializar no arranque da Sprint 2)*.
 
-Metodologia: Scrum
+---
 
-Quadro Scrum: 
+## 4. Gestão do projecto (Scrum + Kanban)
 
-Repositório: https://github.com/Pedrocas2/Caderneta-Digital-Coordenador.git
+- **Metodologia:** Scrum (estrutura iterativa e eventos) combinado com Kanban (fluxo visual, limites WIP e medidas de fluxo).
+- **Repositório:** https://github.com/Pedrocas2/Caderneta-Digital-Coordenador
+- **Quadro Kanban (GitHub Projects):**(https://github.com/users/Pedrocas2/projects/2)
 
-## 5. Aplicação
+### Calendário das sprints (5 sprints de 2 dias reais)
 
-Link da aplicação: [Inserir link quando disponível]
+| Sprint | Datas (2026) | Foco principal | Etiqueta Git |
+| :--- | :--- | :--- | :--- |
+| **Sprint 1** | 17 e 18 de Dezembro | Documentação, requisitos, modelo de dados, casos de uso e backlog | `sprint-1` |
+| **Sprint 2** | 19 e 20 de Dezembro | Setup técnico + Módulo 1: Autenticação, perfis e utilizadores (`#10`–`#12`) | `sprint-2` |
+| **Sprint 3** | 21 e 22 de Dezembro | Módulo 2: Estrutura escolar e alunos (`#13`–`#15`) | `sprint-3` |
+| **Sprint 4** | 23 e 24 de Dezembro | Módulo 3: Ocorrências escolares (`#16`–`#18`) | `sprint-4` |
+| **Sprint 5** | 25 e 26 de Dezembro | Módulos 4 e 5: Medidas disciplinares e histórico individual (`#19`–`#21`) | `sprint-5` |
+
+---
+
+## 5. Stack técnica e aplicação
+
+- **Frontend e Backend/API:** Next.js
+- **Base de dados:** PostgreSQL
+- **Publicação / Alojamento:** Vercel
+- **Link da aplicação:** [Inserir URL da Vercel a partir da Sprint 2]
+
+### Como executar localmente
+
+*(As instruções completas de instalação, variáveis de ambiente `.env.example`, migrações da base de dados e execução de testes serão adicionadas no arranque da Sprint 2 com a inicialização do projecto Next.js + PostgreSQL.)*
+
+---
 
 ## 6. Controlo de versões
 
-O projecto utiliza Git e GitHub para controlo de versões e colaboração entre os membros da equipa.
+O projecto utiliza **Git** e **GitHub** com trabalho em ramos dedicados por issue/tarefa, integração na `main` exclusivamente através de Pull Requests revistos formalmente por outro membro da equipa e marcação do fecho de cada sprint com etiquetas Git (`sprint-1` a `sprint-5`).
