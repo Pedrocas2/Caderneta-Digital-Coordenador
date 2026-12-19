@@ -66,7 +66,38 @@ O sistema substitui registos dispersos por uma plataforma centralizada, responsi
 
 ### Como executar localmente
 
-*(As instruções completas de instalação, variáveis de ambiente `.env.example`, migrações da base de dados e execução de testes serão adicionadas no arranque da Sprint 2 com a inicialização do projecto Next.js + PostgreSQL.)*
+PASSO 1 - Pre-requisitos e dependencias
+npm install
+
+PASSO 2 - Variaveis de ambiente (.env e .env.example, sem .env no Git)
+# Confirmar que .env esta no .gitignore e criar .env.example com:
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/caderneta_digital?schema=public"
+
+PASSO 3 - Criar base de dados no PostgreSQL 18
+$env:PGPASSWORD = "postgres"
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -c "CREATE DATABASE caderneta_digital;"
+
+PASSO 4 - Prisma 8 (schema em UTF-8 sem BOM com "// use prisma-8" na 1.a linha)
+npx prisma contract emit
+npx prisma migration plan --from '@empty' --name init_caderneta_digital
+npx prisma db migrate
+
+PASSO 5 - Confirmar as 6 tabelas (utilizador, turma, aluno, ocorrencia, ocorrencia_aluno, medida)
+$env:PGPASSWORD = "postgres"
+& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -d caderneta_digital -c "\dt"
+
+PASSO 6 - Seed idempotente (dados ficticios v1.1 - Lei n.o 22/11, hashes bcrypt)
+npx tsx prisma\seed.ts
+
+Contas locais de teste:
+- Administrador: admin@caderneta.test / Admin@2026
+- Coordenador de Turno: coordenador@caderneta.test / Coord@2026
+- Direccao: direccao@caderneta.test / Direccao@2026
+- Conta inactiva (RN02): inactivo@caderneta.test / Teste@2026
+
+PASSO 7 - Arrancar a aplicacao Next.js
+npm run dev
+# Aceder a http://localhost:3000
 
 ---
 

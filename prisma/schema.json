@@ -1,0 +1,1923 @@
+{
+  "formatVersion": 1,
+  "targetFamily": "sql",
+  "target": "postgres",
+  "profileHash": "acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310",
+  "roots": {
+    "aluno": {
+      "model": "Student",
+      "namespace": "public"
+    },
+    "medida": {
+      "model": "Measure",
+      "namespace": "public"
+    },
+    "ocorrencia": {
+      "model": "Occurrence",
+      "namespace": "public"
+    },
+    "ocorrencia_aluno": {
+      "model": "OccurrenceStudent",
+      "namespace": "public"
+    },
+    "turma": {
+      "model": "Class",
+      "namespace": "public"
+    },
+    "utilizador": {
+      "model": "User",
+      "namespace": "public"
+    }
+  },
+  "domain": {
+    "namespaces": {
+      "public": {
+        "enum": {
+          "EstadoAluno": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "ACTIVO",
+                "value": "ACTIVO"
+              },
+              {
+                "name": "INACTIVO",
+                "value": "INACTIVO"
+              }
+            ]
+          },
+          "EstadoMedida": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "PENDENTE",
+                "value": "PENDENTE"
+              },
+              {
+                "name": "EM_CUMPRIMENTO",
+                "value": "EM_CUMPRIMENTO"
+              },
+              {
+                "name": "CUMPRIDA",
+                "value": "CUMPRIDA"
+              }
+            ]
+          },
+          "EstadoOcorrencia": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "ABERTA",
+                "value": "ABERTA"
+              },
+              {
+                "name": "EM_ACOMPANHAMENTO",
+                "value": "EM_ACOMPANHAMENTO"
+              },
+              {
+                "name": "RESOLVIDA",
+                "value": "RESOLVIDA"
+              }
+            ]
+          },
+          "PerfilUtilizador": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "ADMINISTRADOR",
+                "value": "ADMINISTRADOR"
+              },
+              {
+                "name": "COORDENADOR_DE_TURNO",
+                "value": "COORDENADOR_DE_TURNO"
+              },
+              {
+                "name": "DIRECCAO",
+                "value": "DIRECCAO"
+              }
+            ]
+          },
+          "TurnoAula": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "MANHA",
+                "value": "MANHA"
+              },
+              {
+                "name": "TARDE",
+                "value": "TARDE"
+              },
+              {
+                "name": "NOITE",
+                "value": "NOITE"
+              }
+            ]
+          }
+        },
+        "models": {
+          "Class": {
+            "fields": {
+              "activa": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "anoLectivo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "classe": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "curso": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "designacao": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "turno": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "TurnoAula",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "students": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "turmaId"
+                  ]
+                },
+                "to": {
+                  "model": "Student",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "activa": {
+                  "column": "activa"
+                },
+                "anoLectivo": {
+                  "column": "ano_lectivo"
+                },
+                "classe": {
+                  "column": "classe"
+                },
+                "createdAt": {
+                  "column": "criado_em"
+                },
+                "curso": {
+                  "column": "curso"
+                },
+                "designacao": {
+                  "column": "designacao"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "turno": {
+                  "column": "turno"
+                },
+                "updatedAt": {
+                  "column": "actualizado_em"
+                }
+              },
+              "namespaceId": "public",
+              "table": "turma"
+            }
+          },
+          "Measure": {
+            "fields": {
+              "alunoId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "dataAplicacao": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "descricao": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "estado": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "EstadoMedida",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "ocorrenciaId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "tipo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "utilizadorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "aluno": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "alunoId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Student",
+                  "namespace": "public"
+                }
+              },
+              "autor": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "utilizadorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "ocorrencia": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "ocorrenciaId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Occurrence",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "alunoId": {
+                  "column": "aluno_id"
+                },
+                "createdAt": {
+                  "column": "criado_em"
+                },
+                "dataAplicacao": {
+                  "column": "data_aplicacao"
+                },
+                "descricao": {
+                  "column": "descricao"
+                },
+                "estado": {
+                  "column": "estado"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "ocorrenciaId": {
+                  "column": "ocorrencia_id"
+                },
+                "tipo": {
+                  "column": "tipo"
+                },
+                "updatedAt": {
+                  "column": "actualizado_em"
+                },
+                "utilizadorId": {
+                  "column": "utilizador_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "medida"
+            }
+          },
+          "Occurrence": {
+            "fields": {
+              "categoria": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "dataHora": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "descricao": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "estado": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "EstadoOcorrencia",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "local": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "titulo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "utilizadorId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "autor": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "utilizadorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "measures": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "ocorrenciaId"
+                  ]
+                },
+                "to": {
+                  "model": "Measure",
+                  "namespace": "public"
+                }
+              },
+              "students": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "ocorrenciaId"
+                  ]
+                },
+                "to": {
+                  "model": "OccurrenceStudent",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "categoria": {
+                  "column": "categoria"
+                },
+                "createdAt": {
+                  "column": "criado_em"
+                },
+                "dataHora": {
+                  "column": "data_hora"
+                },
+                "descricao": {
+                  "column": "descricao"
+                },
+                "estado": {
+                  "column": "estado"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "local": {
+                  "column": "local"
+                },
+                "titulo": {
+                  "column": "titulo"
+                },
+                "updatedAt": {
+                  "column": "actualizado_em"
+                },
+                "utilizadorId": {
+                  "column": "utilizador_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ocorrencia"
+            }
+          },
+          "OccurrenceStudent": {
+            "fields": {
+              "alunoId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "observacao": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "ocorrenciaId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "aluno": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "alunoId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Student",
+                  "namespace": "public"
+                }
+              },
+              "ocorrencia": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "ocorrenciaId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Occurrence",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "alunoId": {
+                  "column": "aluno_id"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "observacao": {
+                  "column": "observacao"
+                },
+                "ocorrenciaId": {
+                  "column": "ocorrencia_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ocorrencia_aluno"
+            }
+          },
+          "Student": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "estado": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "EstadoAluno",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "nomeCompleto": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "numeroProcesso": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "turmaId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "measures": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "alunoId"
+                  ]
+                },
+                "to": {
+                  "model": "Measure",
+                  "namespace": "public"
+                }
+              },
+              "occurrences": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "alunoId"
+                  ]
+                },
+                "to": {
+                  "model": "OccurrenceStudent",
+                  "namespace": "public"
+                }
+              },
+              "turma": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "turmaId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Class",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "criado_em"
+                },
+                "estado": {
+                  "column": "estado"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "nomeCompleto": {
+                  "column": "nome_completo"
+                },
+                "numeroProcesso": {
+                  "column": "numero_processo"
+                },
+                "turmaId": {
+                  "column": "turma_id"
+                },
+                "updatedAt": {
+                  "column": "actualizado_em"
+                }
+              },
+              "namespaceId": "public",
+              "table": "aluno"
+            }
+          },
+          "User": {
+            "fields": {
+              "activo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "email": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "nome": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "palavraPasseHash": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "perfil": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "PerfilUtilizador",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "measures": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "utilizadorId"
+                  ]
+                },
+                "to": {
+                  "model": "Measure",
+                  "namespace": "public"
+                }
+              },
+              "occurrences": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "utilizadorId"
+                  ]
+                },
+                "to": {
+                  "model": "Occurrence",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "activo": {
+                  "column": "activo"
+                },
+                "createdAt": {
+                  "column": "criado_em"
+                },
+                "email": {
+                  "column": "email"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "nome": {
+                  "column": "nome"
+                },
+                "palavraPasseHash": {
+                  "column": "palavra_passe_hash"
+                },
+                "perfil": {
+                  "column": "perfil"
+                },
+                "updatedAt": {
+                  "column": "actualizado_em"
+                }
+              },
+              "namespaceId": "public",
+              "table": "utilizador"
+            }
+          }
+        }
+      }
+    }
+  },
+  "storage": {
+    "namespaces": {
+      "public": {
+        "entries": {
+          "table": {
+            "aluno": {
+              "checks": [
+                {
+                  "expression": "\"estado\" IN ('ACTIVO', 'INACTIVO')",
+                  "name": "aluno_estado_check_a4def358",
+                  "prefix": "aluno_estado_check"
+                }
+              ],
+              "columns": {
+                "actualizado_em": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "criado_em": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "estado": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "ACTIVO"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "EstadoAluno",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "nome_completo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "numero_processo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "turma_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "aluno_turma_id_idx_10ed794f"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "turma_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "aluno"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "turma"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "turma_id"
+                  ],
+                  "name": "aluno_turma_id_idx_10ed794f",
+                  "prefix": "aluno_turma_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "numero_processo"
+                  ]
+                }
+              ]
+            },
+            "medida": {
+              "checks": [
+                {
+                  "expression": "\"estado\" IN ('PENDENTE', 'EM_CUMPRIMENTO', 'CUMPRIDA')",
+                  "name": "medida_estado_check_7e1b9463",
+                  "prefix": "medida_estado_check"
+                }
+              ],
+              "columns": {
+                "actualizado_em": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "aluno_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "criado_em": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "data_aplicacao": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "descricao": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "estado": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "PENDENTE"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "EstadoMedida",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "ocorrencia_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "tipo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "utilizador_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "medida_aluno_id_idx_69a6b26d"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "aluno_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "medida"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "aluno"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "medida_ocorrencia_id_idx_00a68817"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "ocorrencia_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "medida"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ocorrencia"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "medida_utilizador_id_idx_843836ba"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "utilizador_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "medida"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "utilizador"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "aluno_id"
+                  ],
+                  "name": "medida_aluno_id_idx_69a6b26d",
+                  "prefix": "medida_aluno_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "ocorrencia_id"
+                  ],
+                  "name": "medida_ocorrencia_id_idx_00a68817",
+                  "prefix": "medida_ocorrencia_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "utilizador_id"
+                  ],
+                  "name": "medida_utilizador_id_idx_843836ba",
+                  "prefix": "medida_utilizador_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "ocorrencia": {
+              "checks": [
+                {
+                  "expression": "\"estado\" IN ('ABERTA', 'EM_ACOMPANHAMENTO', 'RESOLVIDA')",
+                  "name": "ocorrencia_estado_check_b4d396e3",
+                  "prefix": "ocorrencia_estado_check"
+                }
+              ],
+              "columns": {
+                "actualizado_em": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "categoria": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "criado_em": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "data_hora": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "descricao": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "estado": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "ABERTA"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "EstadoOcorrencia",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "local": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "titulo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "utilizador_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ocorrencia_utilizador_id_idx_843836ba"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "utilizador_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ocorrencia"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "utilizador"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "utilizador_id"
+                  ],
+                  "name": "ocorrencia_utilizador_id_idx_843836ba",
+                  "prefix": "ocorrencia_utilizador_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "ocorrencia_aluno": {
+              "columns": {
+                "aluno_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "observacao": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "ocorrencia_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "ocorrencia_aluno_aluno_id_idx_69a6b26d"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "aluno_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ocorrencia_aluno"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "aluno"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "ocorrencia_aluno_ocorrencia_id_idx_00a68817"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "ocorrencia_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ocorrencia_aluno"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ocorrencia"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "aluno_id"
+                  ],
+                  "name": "ocorrencia_aluno_aluno_id_idx_69a6b26d",
+                  "prefix": "ocorrencia_aluno_aluno_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "ocorrencia_id"
+                  ],
+                  "name": "ocorrencia_aluno_ocorrencia_id_idx_00a68817",
+                  "prefix": "ocorrencia_aluno_ocorrencia_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "ocorrencia_id",
+                    "aluno_id"
+                  ]
+                }
+              ]
+            },
+            "turma": {
+              "checks": [
+                {
+                  "expression": "\"turno\" IN ('MANHA', 'TARDE', 'NOITE')",
+                  "name": "turma_turno_check_12b726a6",
+                  "prefix": "turma_turno_check"
+                }
+              ],
+              "columns": {
+                "activa": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "actualizado_em": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "ano_lectivo": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "classe": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "criado_em": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "curso": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "designacao": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "turno": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "TurnoAula",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "utilizador": {
+              "checks": [
+                {
+                  "expression": "\"perfil\" IN ('ADMINISTRADOR', 'COORDENADOR_DE_TURNO', 'DIRECCAO')",
+                  "name": "utilizador_perfil_check_150b899e",
+                  "prefix": "utilizador_perfil_check"
+                }
+              ],
+              "columns": {
+                "activo": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "actualizado_em": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "criado_em": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "email": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "nome": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "palavra_passe_hash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "perfil": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "PerfilUtilizador",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "email"
+                  ]
+                }
+              ]
+            }
+          },
+          "valueSet": {
+            "EstadoAluno": {
+              "kind": "valueSet",
+              "values": [
+                "ACTIVO",
+                "INACTIVO"
+              ]
+            },
+            "EstadoMedida": {
+              "kind": "valueSet",
+              "values": [
+                "PENDENTE",
+                "EM_CUMPRIMENTO",
+                "CUMPRIDA"
+              ]
+            },
+            "EstadoOcorrencia": {
+              "kind": "valueSet",
+              "values": [
+                "ABERTA",
+                "EM_ACOMPANHAMENTO",
+                "RESOLVIDA"
+              ]
+            },
+            "PerfilUtilizador": {
+              "kind": "valueSet",
+              "values": [
+                "ADMINISTRADOR",
+                "COORDENADOR_DE_TURNO",
+                "DIRECCAO"
+              ]
+            },
+            "TurnoAula": {
+              "kind": "valueSet",
+              "values": [
+                "MANHA",
+                "TARDE",
+                "NOITE"
+              ]
+            }
+          }
+        },
+        "id": "public",
+        "kind": "postgres-schema"
+      }
+    },
+    "storageHash": "dde49b9bbcd9941a72d2dafaaaef1f2f2aac97926a51f2614521d5d17a704b65"
+  },
+  "execution": {
+    "executionHash": "a9a6ec49d99329cea0220cbc6fc54c5614c05087c49dc3f38715dc00289a8971",
+    "mutations": {
+      "defaults": [
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "aluno",
+            "field": "actualizado_em",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "aluno",
+            "field": "criado_em",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "medida",
+            "field": "actualizado_em",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "medida",
+            "field": "criado_em",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "ocorrencia",
+            "field": "actualizado_em",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "ocorrencia",
+            "field": "criado_em",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "turma",
+            "field": "actualizado_em",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "turma",
+            "field": "criado_em",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "utilizador",
+            "field": "actualizado_em",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "utilizador",
+            "field": "criado_em",
+            "namespace": "public"
+          }
+        }
+      ]
+    }
+  },
+  "requiredCapabilities": [
+    "conn.interactiveTransactions",
+    "db.checkConstraint",
+    "db.defaultInInsert",
+    "db.distinctOn",
+    "db.forKeyShare",
+    "db.forNoKeyUpdate",
+    "db.forShare",
+    "db.forUpdate",
+    "db.insertOnConflictSkip",
+    "db.insertOnConflictTarget",
+    "db.insertOnConflictWithoutTarget",
+    "db.jsonAgg",
+    "db.jsonAggWithoutTruncation",
+    "db.lateral",
+    "db.lockNowait",
+    "db.lockOf",
+    "db.lockSkipLocked",
+    "db.outerReferencesInDerivedTables",
+    "db.returning",
+    "db.scalarList"
+  ],
+  "extensions": {},
+  "meta": {},
+  "_generated": {
+    "warning": "⚠️  GENERATED FILE - DO NOT EDIT",
+    "message": "This file is automatically generated by \"prisma contract emit\".",
+    "regenerate": "To regenerate, run: prisma contract emit"
+  }
+}

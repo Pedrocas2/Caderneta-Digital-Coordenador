@@ -1,0 +1,1164 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.aluno",
+    "label": "Create table \"aluno\"",
+    "summary": "Creates table \"aluno\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "aluno"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"aluno\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"aluno\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"aluno\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"aluno\"",
+        "sql": "CREATE TABLE \"public\".\"aluno\" (\n  \"actualizado_em\" timestamptz(3) NOT NULL,\n  \"criado_em\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"estado\" text DEFAULT 'ACTIVO' NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"nome_completo\" text NOT NULL,\n  \"numero_processo\" text NOT NULL,\n  \"turma_id\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"aluno_estado_check_a4def358\" CHECK (\"estado\" IN ('ACTIVO', 'INACTIVO'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"aluno\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"aluno\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"aluno\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.medida",
+    "label": "Create table \"medida\"",
+    "summary": "Creates table \"medida\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "medida"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"medida\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"medida\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"medida\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"medida\"",
+        "sql": "CREATE TABLE \"public\".\"medida\" (\n  \"actualizado_em\" timestamptz(3) NOT NULL,\n  \"aluno_id\" int4,\n  \"criado_em\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"data_aplicacao\" timestamptz(3) NOT NULL,\n  \"descricao\" text NOT NULL,\n  \"estado\" text DEFAULT 'PENDENTE' NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"ocorrencia_id\" int4 NOT NULL,\n  \"tipo\" text NOT NULL,\n  \"utilizador_id\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"medida_estado_check_7e1b9463\" CHECK (\"estado\" IN ('PENDENTE', 'EM_CUMPRIMENTO', 'CUMPRIDA'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"medida\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"medida\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"medida\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ocorrencia",
+    "label": "Create table \"ocorrencia\"",
+    "summary": "Creates table \"ocorrencia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ocorrencia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ocorrencia\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ocorrencia\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ocorrencia\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ocorrencia\"",
+        "sql": "CREATE TABLE \"public\".\"ocorrencia\" (\n  \"actualizado_em\" timestamptz(3) NOT NULL,\n  \"categoria\" text NOT NULL,\n  \"criado_em\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"data_hora\" timestamptz(3) NOT NULL,\n  \"descricao\" text NOT NULL,\n  \"estado\" text DEFAULT 'ABERTA' NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"local\" text NOT NULL,\n  \"titulo\" text NOT NULL,\n  \"utilizador_id\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"ocorrencia_estado_check_b4d396e3\" CHECK (\"estado\" IN ('ABERTA', 'EM_ACOMPANHAMENTO', 'RESOLVIDA'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ocorrencia\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ocorrencia\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ocorrencia\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ocorrencia_aluno",
+    "label": "Create table \"ocorrencia_aluno\"",
+    "summary": "Creates table \"ocorrencia_aluno\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ocorrencia_aluno"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ocorrencia_aluno\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ocorrencia_aluno\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ocorrencia_aluno\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ocorrencia_aluno\"",
+        "sql": "CREATE TABLE \"public\".\"ocorrencia_aluno\" (\n  \"aluno_id\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"observacao\" text,\n  \"ocorrencia_id\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ocorrencia_aluno\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ocorrencia_aluno\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ocorrencia_aluno\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.turma",
+    "label": "Create table \"turma\"",
+    "summary": "Creates table \"turma\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "turma"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"turma\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"turma\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"turma\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"turma\"",
+        "sql": "CREATE TABLE \"public\".\"turma\" (\n  \"activa\" bool DEFAULT true NOT NULL,\n  \"actualizado_em\" timestamptz(3) NOT NULL,\n  \"ano_lectivo\" text NOT NULL,\n  \"classe\" text NOT NULL,\n  \"criado_em\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"curso\" text NOT NULL,\n  \"designacao\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"turno\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"turma_turno_check_12b726a6\" CHECK (\"turno\" IN ('MANHA', 'TARDE', 'NOITE'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"turma\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"turma\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"turma\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.utilizador",
+    "label": "Create table \"utilizador\"",
+    "summary": "Creates table \"utilizador\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "utilizador"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"utilizador\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"utilizador\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"utilizador\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"utilizador\"",
+        "sql": "CREATE TABLE \"public\".\"utilizador\" (\n  \"activo\" bool DEFAULT true NOT NULL,\n  \"actualizado_em\" timestamptz(3) NOT NULL,\n  \"criado_em\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"email\" text NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"nome\" text NOT NULL,\n  \"palavra_passe_hash\" text NOT NULL,\n  \"perfil\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"utilizador_perfil_check_150b899e\" CHECK (\"perfil\" IN ('ADMINISTRADOR', 'COORDENADOR_DE_TURNO', 'DIRECCAO'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"utilizador\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"utilizador\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"utilizador\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.aluno.aluno_numero_processo_key",
+    "label": "Add unique constraint on \"aluno\" (numero_processo)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "aluno_numero_processo_key",
+        "table": "aluno"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"aluno_numero_processo_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "aluno_numero_processo_key",
+          "public",
+          "\"public\".\"aluno\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"aluno_numero_processo_key\" on \"aluno\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"aluno_numero_processo_key\"",
+        "sql": "ALTER TABLE \"public\".\"aluno\" ADD CONSTRAINT \"aluno_numero_processo_key\" UNIQUE (\"numero_processo\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"aluno_numero_processo_key\" exists on (numero_processo)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "aluno_numero_processo_key",
+          "public",
+          "\"public\".\"aluno\"",
+          "u",
+          "[\"numero_processo\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.ocorrencia_aluno.ocorrencia_aluno_ocorrencia_id_aluno_id_key",
+    "label": "Add unique constraint on \"ocorrencia_aluno\" (ocorrencia_id, aluno_id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ocorrencia_aluno_ocorrencia_id_aluno_id_key",
+        "table": "ocorrencia_aluno"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ocorrencia_aluno_ocorrencia_id_aluno_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ocorrencia_aluno_ocorrencia_id_aluno_id_key",
+          "public",
+          "\"public\".\"ocorrencia_aluno\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ocorrencia_aluno_ocorrencia_id_aluno_id_key\" on \"ocorrencia_aluno\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ocorrencia_aluno_ocorrencia_id_aluno_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"ocorrencia_aluno\" ADD CONSTRAINT \"ocorrencia_aluno_ocorrencia_id_aluno_id_key\" UNIQUE (\"ocorrencia_id\", \"aluno_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ocorrencia_aluno_ocorrencia_id_aluno_id_key\" exists on (ocorrencia_id, aluno_id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ocorrencia_aluno_ocorrencia_id_aluno_id_key",
+          "public",
+          "\"public\".\"ocorrencia_aluno\"",
+          "u",
+          "[\"ocorrencia_id\",\"aluno_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.utilizador.utilizador_email_key",
+    "label": "Add unique constraint on \"utilizador\" (email)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "utilizador_email_key",
+        "table": "utilizador"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"utilizador_email_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "utilizador_email_key",
+          "public",
+          "\"public\".\"utilizador\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"utilizador_email_key\" on \"utilizador\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"utilizador_email_key\"",
+        "sql": "ALTER TABLE \"public\".\"utilizador\" ADD CONSTRAINT \"utilizador_email_key\" UNIQUE (\"email\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"utilizador_email_key\" exists on (email)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "utilizador_email_key",
+          "public",
+          "\"public\".\"utilizador\"",
+          "u",
+          "[\"email\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.aluno.aluno_turma_id_idx_10ed794f",
+    "label": "Create index \"aluno_turma_id_idx_10ed794f\" on \"aluno\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "aluno_turma_id_idx_10ed794f",
+        "table": "aluno"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"aluno_turma_id_idx_10ed794f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"aluno_turma_id_idx_10ed794f\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"aluno_turma_id_idx_10ed794f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"aluno_turma_id_idx_10ed794f\"",
+        "sql": "CREATE INDEX \"aluno_turma_id_idx_10ed794f\" ON \"public\".\"aluno\" (\"turma_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"aluno_turma_id_idx_10ed794f\" exists on \"aluno\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"aluno_turma_id_idx_10ed794f\"",
+          "i",
+          "I",
+          "\"public\".\"aluno\"",
+          "btree",
+          "[\"turma_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.medida.medida_aluno_id_idx_69a6b26d",
+    "label": "Create index \"medida_aluno_id_idx_69a6b26d\" on \"medida\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "medida_aluno_id_idx_69a6b26d",
+        "table": "medida"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"medida_aluno_id_idx_69a6b26d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"medida_aluno_id_idx_69a6b26d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"medida_aluno_id_idx_69a6b26d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"medida_aluno_id_idx_69a6b26d\"",
+        "sql": "CREATE INDEX \"medida_aluno_id_idx_69a6b26d\" ON \"public\".\"medida\" (\"aluno_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"medida_aluno_id_idx_69a6b26d\" exists on \"medida\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"medida_aluno_id_idx_69a6b26d\"",
+          "i",
+          "I",
+          "\"public\".\"medida\"",
+          "btree",
+          "[\"aluno_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.medida.medida_ocorrencia_id_idx_00a68817",
+    "label": "Create index \"medida_ocorrencia_id_idx_00a68817\" on \"medida\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "medida_ocorrencia_id_idx_00a68817",
+        "table": "medida"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"medida_ocorrencia_id_idx_00a68817\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"medida_ocorrencia_id_idx_00a68817\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"medida_ocorrencia_id_idx_00a68817\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"medida_ocorrencia_id_idx_00a68817\"",
+        "sql": "CREATE INDEX \"medida_ocorrencia_id_idx_00a68817\" ON \"public\".\"medida\" (\"ocorrencia_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"medida_ocorrencia_id_idx_00a68817\" exists on \"medida\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"medida_ocorrencia_id_idx_00a68817\"",
+          "i",
+          "I",
+          "\"public\".\"medida\"",
+          "btree",
+          "[\"ocorrencia_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.medida.medida_utilizador_id_idx_843836ba",
+    "label": "Create index \"medida_utilizador_id_idx_843836ba\" on \"medida\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "medida_utilizador_id_idx_843836ba",
+        "table": "medida"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"medida_utilizador_id_idx_843836ba\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"medida_utilizador_id_idx_843836ba\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"medida_utilizador_id_idx_843836ba\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"medida_utilizador_id_idx_843836ba\"",
+        "sql": "CREATE INDEX \"medida_utilizador_id_idx_843836ba\" ON \"public\".\"medida\" (\"utilizador_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"medida_utilizador_id_idx_843836ba\" exists on \"medida\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"medida_utilizador_id_idx_843836ba\"",
+          "i",
+          "I",
+          "\"public\".\"medida\"",
+          "btree",
+          "[\"utilizador_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ocorrencia.ocorrencia_utilizador_id_idx_843836ba",
+    "label": "Create index \"ocorrencia_utilizador_id_idx_843836ba\" on \"ocorrencia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ocorrencia_utilizador_id_idx_843836ba",
+        "table": "ocorrencia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ocorrencia_utilizador_id_idx_843836ba\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ocorrencia_utilizador_id_idx_843836ba\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ocorrencia_utilizador_id_idx_843836ba\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ocorrencia_utilizador_id_idx_843836ba\"",
+        "sql": "CREATE INDEX \"ocorrencia_utilizador_id_idx_843836ba\" ON \"public\".\"ocorrencia\" (\"utilizador_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ocorrencia_utilizador_id_idx_843836ba\" exists on \"ocorrencia\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ocorrencia_utilizador_id_idx_843836ba\"",
+          "i",
+          "I",
+          "\"public\".\"ocorrencia\"",
+          "btree",
+          "[\"utilizador_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ocorrencia_aluno.ocorrencia_aluno_aluno_id_idx_69a6b26d",
+    "label": "Create index \"ocorrencia_aluno_aluno_id_idx_69a6b26d\" on \"ocorrencia_aluno\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ocorrencia_aluno_aluno_id_idx_69a6b26d",
+        "table": "ocorrencia_aluno"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ocorrencia_aluno_aluno_id_idx_69a6b26d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ocorrencia_aluno_aluno_id_idx_69a6b26d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ocorrencia_aluno_aluno_id_idx_69a6b26d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ocorrencia_aluno_aluno_id_idx_69a6b26d\"",
+        "sql": "CREATE INDEX \"ocorrencia_aluno_aluno_id_idx_69a6b26d\" ON \"public\".\"ocorrencia_aluno\" (\"aluno_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ocorrencia_aluno_aluno_id_idx_69a6b26d\" exists on \"ocorrencia_aluno\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ocorrencia_aluno_aluno_id_idx_69a6b26d\"",
+          "i",
+          "I",
+          "\"public\".\"ocorrencia_aluno\"",
+          "btree",
+          "[\"aluno_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ocorrencia_aluno.ocorrencia_aluno_ocorrencia_id_idx_00a68817",
+    "label": "Create index \"ocorrencia_aluno_ocorrencia_id_idx_00a68817\" on \"ocorrencia_aluno\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ocorrencia_aluno_ocorrencia_id_idx_00a68817",
+        "table": "ocorrencia_aluno"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ocorrencia_aluno_ocorrencia_id_idx_00a68817\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ocorrencia_aluno_ocorrencia_id_idx_00a68817\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ocorrencia_aluno_ocorrencia_id_idx_00a68817\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ocorrencia_aluno_ocorrencia_id_idx_00a68817\"",
+        "sql": "CREATE INDEX \"ocorrencia_aluno_ocorrencia_id_idx_00a68817\" ON \"public\".\"ocorrencia_aluno\" (\"ocorrencia_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ocorrencia_aluno_ocorrencia_id_idx_00a68817\" exists on \"ocorrencia_aluno\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ocorrencia_aluno_ocorrencia_id_idx_00a68817\"",
+          "i",
+          "I",
+          "\"public\".\"ocorrencia_aluno\"",
+          "btree",
+          "[\"ocorrencia_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.aluno.aluno_turma_id_fkey",
+    "label": "Add foreign key \"aluno_turma_id_fkey\" on \"aluno\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "aluno_turma_id_fkey",
+        "table": "aluno"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"aluno_turma_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "aluno_turma_id_fkey",
+          "public",
+          "\"public\".\"aluno\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"aluno_turma_id_fkey\" on \"aluno\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"aluno_turma_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"aluno\"\nADD CONSTRAINT \"aluno_turma_id_fkey\"\nFOREIGN KEY (\"turma_id\")\nREFERENCES \"public\".\"turma\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"aluno_turma_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "aluno_turma_id_fkey",
+          "public",
+          "\"public\".\"aluno\"",
+          "f",
+          "[\"turma_id\"]",
+          "\"public\".\"turma\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.medida.medida_aluno_id_fkey",
+    "label": "Add foreign key \"medida_aluno_id_fkey\" on \"medida\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "medida_aluno_id_fkey",
+        "table": "medida"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"medida_aluno_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "medida_aluno_id_fkey",
+          "public",
+          "\"public\".\"medida\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"medida_aluno_id_fkey\" on \"medida\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"medida_aluno_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"medida\"\nADD CONSTRAINT \"medida_aluno_id_fkey\"\nFOREIGN KEY (\"aluno_id\")\nREFERENCES \"public\".\"aluno\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"medida_aluno_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "medida_aluno_id_fkey",
+          "public",
+          "\"public\".\"medida\"",
+          "f",
+          "[\"aluno_id\"]",
+          "\"public\".\"aluno\"",
+          "[\"id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.medida.medida_ocorrencia_id_fkey",
+    "label": "Add foreign key \"medida_ocorrencia_id_fkey\" on \"medida\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "medida_ocorrencia_id_fkey",
+        "table": "medida"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"medida_ocorrencia_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "medida_ocorrencia_id_fkey",
+          "public",
+          "\"public\".\"medida\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"medida_ocorrencia_id_fkey\" on \"medida\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"medida_ocorrencia_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"medida\"\nADD CONSTRAINT \"medida_ocorrencia_id_fkey\"\nFOREIGN KEY (\"ocorrencia_id\")\nREFERENCES \"public\".\"ocorrencia\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"medida_ocorrencia_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "medida_ocorrencia_id_fkey",
+          "public",
+          "\"public\".\"medida\"",
+          "f",
+          "[\"ocorrencia_id\"]",
+          "\"public\".\"ocorrencia\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.medida.medida_utilizador_id_fkey",
+    "label": "Add foreign key \"medida_utilizador_id_fkey\" on \"medida\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "medida_utilizador_id_fkey",
+        "table": "medida"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"medida_utilizador_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "medida_utilizador_id_fkey",
+          "public",
+          "\"public\".\"medida\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"medida_utilizador_id_fkey\" on \"medida\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"medida_utilizador_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"medida\"\nADD CONSTRAINT \"medida_utilizador_id_fkey\"\nFOREIGN KEY (\"utilizador_id\")\nREFERENCES \"public\".\"utilizador\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"medida_utilizador_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "medida_utilizador_id_fkey",
+          "public",
+          "\"public\".\"medida\"",
+          "f",
+          "[\"utilizador_id\"]",
+          "\"public\".\"utilizador\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ocorrencia.ocorrencia_utilizador_id_fkey",
+    "label": "Add foreign key \"ocorrencia_utilizador_id_fkey\" on \"ocorrencia\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ocorrencia_utilizador_id_fkey",
+        "table": "ocorrencia"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ocorrencia_utilizador_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ocorrencia_utilizador_id_fkey",
+          "public",
+          "\"public\".\"ocorrencia\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ocorrencia_utilizador_id_fkey\" on \"ocorrencia\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ocorrencia_utilizador_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ocorrencia\"\nADD CONSTRAINT \"ocorrencia_utilizador_id_fkey\"\nFOREIGN KEY (\"utilizador_id\")\nREFERENCES \"public\".\"utilizador\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ocorrencia_utilizador_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ocorrencia_utilizador_id_fkey",
+          "public",
+          "\"public\".\"ocorrencia\"",
+          "f",
+          "[\"utilizador_id\"]",
+          "\"public\".\"utilizador\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ocorrencia_aluno.ocorrencia_aluno_aluno_id_fkey",
+    "label": "Add foreign key \"ocorrencia_aluno_aluno_id_fkey\" on \"ocorrencia_aluno\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ocorrencia_aluno_aluno_id_fkey",
+        "table": "ocorrencia_aluno"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ocorrencia_aluno_aluno_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ocorrencia_aluno_aluno_id_fkey",
+          "public",
+          "\"public\".\"ocorrencia_aluno\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ocorrencia_aluno_aluno_id_fkey\" on \"ocorrencia_aluno\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ocorrencia_aluno_aluno_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ocorrencia_aluno\"\nADD CONSTRAINT \"ocorrencia_aluno_aluno_id_fkey\"\nFOREIGN KEY (\"aluno_id\")\nREFERENCES \"public\".\"aluno\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ocorrencia_aluno_aluno_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ocorrencia_aluno_aluno_id_fkey",
+          "public",
+          "\"public\".\"ocorrencia_aluno\"",
+          "f",
+          "[\"aluno_id\"]",
+          "\"public\".\"aluno\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ocorrencia_aluno.ocorrencia_aluno_ocorrencia_id_fkey",
+    "label": "Add foreign key \"ocorrencia_aluno_ocorrencia_id_fkey\" on \"ocorrencia_aluno\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ocorrencia_aluno_ocorrencia_id_fkey",
+        "table": "ocorrencia_aluno"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ocorrencia_aluno_ocorrencia_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ocorrencia_aluno_ocorrencia_id_fkey",
+          "public",
+          "\"public\".\"ocorrencia_aluno\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ocorrencia_aluno_ocorrencia_id_fkey\" on \"ocorrencia_aluno\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ocorrencia_aluno_ocorrencia_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ocorrencia_aluno\"\nADD CONSTRAINT \"ocorrencia_aluno_ocorrencia_id_fkey\"\nFOREIGN KEY (\"ocorrencia_id\")\nREFERENCES \"public\".\"ocorrencia\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ocorrencia_aluno_ocorrencia_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ocorrencia_aluno_ocorrencia_id_fkey",
+          "public",
+          "\"public\".\"ocorrencia_aluno\"",
+          "f",
+          "[\"ocorrencia_id\"]",
+          "\"public\".\"ocorrencia\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]
