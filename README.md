@@ -64,7 +64,7 @@ O sistema substitui registos dispersos por uma plataforma centralizada, responsi
 - **Publicação / Alojamento:** Vercel
 - **Link da aplicação:** [Inserir URL da Vercel a partir da Sprint 2]
 
-### Como executar localmente
+## 6. Como executar localmente
 
 PASSO 1 - Pre-requisitos e dependencias
 npm install
@@ -99,8 +99,28 @@ PASSO 7 - Arrancar a aplicacao Next.js
 npm run dev
 # Aceder a http://localhost:3000
 
----
+## 7. Convenções Técnicas e Checklist de PR (Caderneta Digital)
 
-## 6. Controlo de versões
+### Ambiente local
 
-O projecto utiliza **Git** e **GitHub** com trabalho em ramos dedicados por issue/tarefa, integração na `main` exclusivamente através de Pull Requests revistos formalmente por outro membro da equipa e marcação do fecho de cada sprint com etiquetas Git (`sprint-1` a `sprint-5`).
+- Copiar `.env.example` para `.env` e definir `DATABASE_URL` e `AUTH_SECRET` (mínimo 16 caracteres; nunca commitar `.env`).
+- Correr `npx prisma db migrate` e `npx tsx prisma/seed.ts` para garantir dados limpos.
+- Usar `npm run dev` para testes locais (evita bloqueios de cookie `secure: true` em HTTP). Reservar `npm run build && npm run start` para a validação final.
+
+### Regras aprendidas na Sprint 2
+
+- Next.js 16.5.3 com `cacheComponents: true`: rotas dinâmicas que lêem sessão ou `searchParams` devem exportar `export const instant = false`.
+- Segurança: respostas de erro em rotas de auth não devem revelar se um e-mail existe ou está inactivo (401 uniforme). Em erros 500, registar detalhes apenas no servidor (`console.error` sem palavras-passe nem tokens) e devolver mensagem genérica ao cliente.
+- Fronteira de BD: não alterar `prisma/schema.prisma`, migrações nem `prisma/db.ts` dentro de PRs de UI ou funcionalidades sem tarefa própria alinhada com a equipa de BD.
+- Dívida técnica em PRs separados (não misturar em PRs de feature): `prisma/db.ts` (Prisma 8) e migração `middleware` → `proxy`.
+
+### Antes de abrir Pull Request
+
+- [ ] `npx tsc --noEmit`, `npx eslint app components lib middleware.ts` e `npm run build` sem erros.
+- [ ] `git status` limpo de ficheiros extra (ex.: `migrations/app/refs/db.json` ou notas locais).
+- [ ] Testado com os perfis aplicáveis e em largura móvel (`360 px`).
+- [ ] Se mexeste em contas/dados durante testes manuais, correste `npx tsx prisma/seed.ts` no fim.
+
+## 8. Controlo de versões
+
+O projecto utiliza Git e GitHub com trabalho em ramos dedicados por issue/tarefa, integração na `main` exclusivamente através de Pull Requests revistos formalmente por outro membro da equipa e marcação do fecho de cada sprint com etiquetas Git (`sprint-1` a `sprint-5`).
