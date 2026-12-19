@@ -52,7 +52,7 @@ export async function POST(req: Request) {
     const valid = await bcrypt.compare(password, user.palavra_passe_hash);
     if (!valid) {
       return NextResponse.json(
-        { error: "Credenciais inválidas." },
+        { error: "Não foi possível iniciar sessão. Verifique o e-mail e a palavra-passe." },
         { status: 401 }
       );
     }

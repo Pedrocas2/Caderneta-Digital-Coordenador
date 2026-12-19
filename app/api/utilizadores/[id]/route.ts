@@ -1,126 +1,142 @@
-import { NextRequest, NextResponse } from "next/server";
-import bcrypt from "bcryptjs";
+import { hash } from "bcryptjs";
+import { NextResponse } from "next/server";
+import type { PerfilUtilizador } from "@/lib/auth";
 import { getPgPool } from "@/lib/pg";
-import { requireRole } from "@/lib/rbac";
+import { requireRole, respostaSemAcesso } from "@/lib/rbac";
+import {
+  MENSAGEM_EMAIL_DUPLICADO,
+  MENSAGEM_PEDIDO_INVALIDO,
+  lerCorpoJson,
+  normalizarEmail,
+  respostaCampos,
+  validarEmail,
+  validarNome,
+  validarPalavraPasse,
+  validarPerfil,
+} from "@/lib/validacao-utilizadores";
 
-const PERFIS_VALIDOS = [
-  "ADMINISTRADOR",
-  "COORDENADOR_DE_TURNO",
-  "DIRECCAO",
-] as const;
+const CUSTO_BCRYPT = 10;
+const CODIGO_UNICIDADE_PG = "23505";
 
-type Perfil = (typeof PERFIS_VALIDOS)[number];
+type UtilizadorActual = {
+  id: number;
+  nome: string;
+  email: string;
+  perfil: PerfilUtilizador;
+  activo: boolean;
+};
 
-function isPerfilValido(valor: unknown): valor is Perfil {
-  return typeof valor === "string" && (PERFIS_VALIDOS as readonly string[]).includes(valor);
-}
+export async function PATCH(request: Request, contexto: { params: Promise<{ id: string }> }) {
+  const auth = await requireRole(["ADMINISTRADOR"]);
+  if (!auth.ok) return respostaSemAcesso(auth.status);
 
-function extrairErroAuth(err: unknown): { status: number; message: string } | null {
-  if (!err || typeof err !== "object") return null;
-  const e = err as { status?: number; statusCode?: number; message?: string };
-  const status = e.status ?? e.statusCode;
-  if (status === 401) return { status: 401, message: "Não autenticado." };
-  if (status === 403) return { status: 403, message: "Acesso negado." };
-  return null;
-}
+  const { id: idTexto } = await contexto.params;
+  const id = Number(idTexto);
+  if (!Number.isInteger(id) || id <= 0) {
+    return NextResponse.json({ error: "Utilizador não encontrado." }, { status: 404 });
+  }
 
-export async function PATCH(
-  request: NextRequest,
-  context: { params: Promise<{ id: string }> }
-) {
-  try {
-    const auth = await requireRole(["ADMINISTRADOR"]);
-    if (!auth.ok) {
-      return NextResponse.json(
-        { error: auth.status === 401 ? "Não autenticado." : "Acesso negado." },
-        { status: auth.status }
+  const corpo = await lerCorpoJson(request);
+  if (!corpo) {
+    return NextResponse.json({ error: MENSAGEM_PEDIDO_INVALIDO }, { status: 400 });
+  }
+
+  const pool = getPgPool();
+  const { rows } = await pool.query<UtilizadorActual>(
+    "SELECT id, nome, email, perfil, activo FROM public.utilizador WHERE id = $1",
+    [id],
+  );
+  const alvo = rows[0];
+  if (!alvo) {
+    return NextResponse.json({ error: "Utilizador não encontrado." }, { status: 404 });
+  }
+
+  const propriaConta = auth.session.userId === id;
+  const campos: Record<string, string> = {};
+  const colunas: string[] = [];
+  const valores: unknown[] = [];
+  const definir = (coluna: string, valor: unknown) => {
+    valores.push(valor);
+    colunas.push(`${coluna} = $${valores.length}`);
+  };
+
+  if (corpo.nome !== undefined) {
+    const nome = typeof corpo.nome === "string" ? corpo.nome.trim() : "";
+    const erro = validarNome(nome);
+    if (erro) campos.nome = erro;
+    else definir("nome", nome);
+  }
+
+  if (corpo.email !== undefined) {
+    const email = typeof corpo.email === "string" ? normalizarEmail(corpo.email) : "";
+    const erro = validarEmail(email);
+    if (erro) {
+      campos.email = erro;
+    } else {
+      const duplicado = await pool.query(
+        "SELECT 1 FROM public.utilizador WHERE email = $1 AND id <> $2",
+        [email, id],
       );
-    }
-
-    const { id: rawId } = await context.params;
-    const id = Number(rawId);
-    if (!Number.isInteger(id) || id <= 0) {
-      return NextResponse.json({ error: "ID inválido." }, { status: 400 });
-    }
-
-    const body = await request.json().catch(() => null);
-    if (!body || typeof body !== "object") {
-      return NextResponse.json({ error: "Corpo JSON inválido." }, { status: 400 });
-    }
-
-    const sets: string[] = [];
-    const values: unknown[] = [];
-    let idx = 1;
-
-    if (typeof body.nome === "string") {
-      const nome = body.nome.trim();
-      if (!nome) {
-        return NextResponse.json({ error: "Nome não pode estar vazio." }, { status: 400 });
+      if (duplicado.rowCount) {
+        return respostaCampos({ email: MENSAGEM_EMAIL_DUPLICADO }, 409);
       }
-      sets.push(`nome = $${idx++}`);
-      values.push(nome);
+      definir("email", email);
     }
+  }
 
-    if (body.perfil !== undefined) {
-      if (!isPerfilValido(body.perfil)) {
-        return NextResponse.json({ error: "Perfil inválido." }, { status: 400 });
-      }
-      sets.push(`perfil = $${idx++}`);
-      values.push(body.perfil);
+  if (corpo.perfil !== undefined) {
+    const erro = validarPerfil(corpo.perfil);
+    if (erro) {
+      campos.perfil = erro;
+    } else if (propriaConta && corpo.perfil !== alvo.perfil) {
+      // RN09/D17: só bloqueia se o perfil realmente muda; guardar o próprio nome com o mesmo perfil é permitido.
+      return respostaCampos({ perfil: "Não pode alterar o seu próprio perfil." }, 409);
+    } else {
+      definir("perfil", corpo.perfil);
     }
+  }
 
-    if (typeof body.activo === "boolean") {
-      const sessionObj = auth.session as { id?: number; userId?: number; sub?: string | number };
-      const currentUserId = Number(sessionObj?.id ?? sessionObj?.userId ?? sessionObj?.sub);
-      if (body.activo === false && Number.isInteger(currentUserId) && currentUserId === id) {
-        return NextResponse.json(
-          { error: "Não podes desativar a tua própria conta." },
-          { status: 400 }
-        );
-      }
-      sets.push(`activo = $${idx++}`);
-      values.push(body.activo);
+  if (corpo.activo !== undefined) {
+    if (typeof corpo.activo !== "boolean") {
+      campos.activo = "Indique se a conta fica activa ou inactiva.";
+    } else if (propriaConta && corpo.activo === false) {
+      return respostaCampos({ activo: "Não pode desactivar a sua própria conta." }, 409);
+    } else {
+      definir("activo", corpo.activo);
     }
+  }
 
-    if (typeof body.password === "string" && body.password.length > 0) {
-      if (body.password.length < 6) {
-        return NextResponse.json(
-          { error: "A palavra-passe deve ter pelo menos 6 caracteres." },
-          { status: 400 }
-        );
-      }
-      const hash = await bcrypt.hash(body.password, 10);
-      sets.push(`palavra_passe_hash = $${idx++}`);
-      values.push(hash);
-    }
+  // Palavra-passe vazia significa "não redefinir" (o modal de edição envia o campo em branco).
+  if (corpo.palavraPasse !== undefined && corpo.palavraPasse !== "") {
+    const palavraPasse = typeof corpo.palavraPasse === "string" ? corpo.palavraPasse : "";
+    const erro = validarPalavraPasse(palavraPasse);
+    if (erro) campos.palavraPasse = erro;
+    else definir("palavra_passe_hash", await hash(palavraPasse, CUSTO_BCRYPT));
+  }
 
-    if (sets.length === 0) {
-      return NextResponse.json({ error: "Nenhum campo válido para atualizar." }, { status: 400 });
-    }
+  if (Object.keys(campos).length > 0) return respostaCampos(campos);
 
-    sets.push("actualizado_em = NOW()");
-    values.push(id);
-
-    const pool = getPgPool();
-    const { rows } = await pool.query(
-      `UPDATE public.utilizador
-       SET ${sets.join(", ")}
-       WHERE id = $${idx}
-       RETURNING id, nome, email, perfil, activo, criado_em, actualizado_em`,
-      values
+  if (colunas.length === 0) {
+    return NextResponse.json(
+      { error: "Indique pelo menos um campo para actualizar." },
+      { status: 400 },
     );
+  }
 
-    if (rows.length === 0) {
-      return NextResponse.json({ error: "Utilizador não encontrado." }, { status: 404 });
+  valores.push(id);
+  try {
+    const resultado = await pool.query(
+      `UPDATE public.utilizador
+          SET ${colunas.join(", ")}, actualizado_em = NOW()
+        WHERE id = $${valores.length}
+        RETURNING id, nome, email, perfil, activo`,
+      valores,
+    );
+    return NextResponse.json({ utilizador: resultado.rows[0] });
+  } catch (e) {
+    if ((e as { code?: string }).code === CODIGO_UNICIDADE_PG) {
+      return respostaCampos({ email: MENSAGEM_EMAIL_DUPLICADO }, 409);
     }
-
-    return NextResponse.json({ utilizador: rows[0] });
-  } catch (err) {
-    const authErr = extrairErroAuth(err);
-    if (authErr) {
-      return NextResponse.json({ error: authErr.message }, { status: authErr.status });
-    }
-    console.error("PATCH /api/utilizadores/[id]:", err);
-    return NextResponse.json({ error: "Erro ao atualizar utilizador." }, { status: 500 });
+    throw e;
   }
 }
