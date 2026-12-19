@@ -1,0 +1,128 @@
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+enum PerfilUtilizador {
+  ADMINISTRADOR
+  COORDENADOR_DE_TURNO
+  DIRECCAO
+}
+
+enum TurnoAula {
+  MANHA
+  TARDE
+  NOITE
+}
+
+enum EstadoAluno {
+  ACTIVO
+  INACTIVO
+}
+
+enum EstadoOcorrencia {
+  ABERTA
+  EM_ACOMPANHAMENTO
+  RESOLVIDA
+}
+
+enum EstadoMedida {
+  PENDENTE
+  EM_CUMPRIMENTO
+  CUMPRIDA
+}
+
+model User {
+  id               Int                @id @default(autoincrement())
+  nome             String
+  email            String             @unique
+  palavraPasseHash String             @map("palavra_passe_hash")
+  perfil           PerfilUtilizador
+  activo           Boolean            @default(true)
+  occurrences      Occurrence[]       @relation("OccurrenceAuthor")
+  measures         Measure[]          @relation("MeasureAuthor")
+  createdAt        DateTime           @default(now()) @onCreate(now()) @map("criado_em")
+  updatedAt        temporal.UpdatedAt @map("actualizado_em")
+
+  @@map("utilizador")
+}
+
+model Class {
+  id         Int                @id @default(autoincrement())
+  designacao String
+  turno      TurnoAula
+  curso      String
+  classe     String
+  anoLectivo String             @map("ano_lectivo")
+  activa     Boolean            @default(true)
+  students   Student[]
+  createdAt  DateTime           @default(now()) @onCreate(now()) @map("criado_em")
+  updatedAt  temporal.UpdatedAt @map("actualizado_em")
+
+  @@map("turma")
+}
+
+model Student {
+  id             Int                 @id @default(autoincrement())
+  nomeCompleto   String              @map("nome_completo")
+  numeroProcesso String              @unique @map("numero_processo")
+  turmaId        Int                 @map("turma_id")
+  turma          Class               @relation(fields: [turmaId], references: [id], onDelete: Restrict)
+  estado         EstadoAluno         @default(ACTIVO)
+  occurrences    OccurrenceStudent[]
+  measures       Measure[]
+  createdAt      DateTime            @default(now()) @onCreate(now()) @map("criado_em")
+  updatedAt      temporal.UpdatedAt  @map("actualizado_em")
+
+  @@map("aluno")
+}
+
+model Occurrence {
+  id           Int                 @id @default(autoincrement())
+  titulo       String
+  categoria    String
+  dataHora     DateTime            @map("data_hora")
+  local        String
+  descricao    String
+  estado       EstadoOcorrencia    @default(ABERTA)
+  utilizadorId Int                 @map("utilizador_id")
+  autor        User                @relation("OccurrenceAuthor", fields: [utilizadorId], references: [id], onDelete: Restrict)
+  students     OccurrenceStudent[]
+  measures     Measure[]
+  createdAt    DateTime            @default(now()) @onCreate(now()) @map("criado_em")
+  updatedAt    temporal.UpdatedAt  @map("actualizado_em")
+
+  @@map("ocorrencia")
+}
+
+model OccurrenceStudent {
+  id           Int        @id @default(autoincrement())
+  ocorrenciaId Int        @map("ocorrencia_id")
+  alunoId      Int        @map("aluno_id")
+  observacao   String?
+  ocorrencia   Occurrence @relation(fields: [ocorrenciaId], references: [id], onDelete: Cascade)
+  aluno        Student    @relation(fields: [alunoId], references: [id], onDelete: Cascade)
+
+  @@unique([ocorrenciaId, alunoId])
+  @@map("ocorrencia_aluno")
+}
+
+model Measure {
+  id            Int                @id @default(autoincrement())
+  ocorrenciaId  Int                @map("ocorrencia_id")
+  alunoId       Int?               @map("aluno_id")
+  utilizadorId  Int                @map("utilizador_id")
+  tipo          String
+  descricao     String
+  dataAplicacao DateTime           @map("data_aplicacao")
+  estado        EstadoMedida       @default(PENDENTE)
+  ocorrencia    Occurrence         @relation(fields: [ocorrenciaId], references: [id], onDelete: Cascade)
+  aluno         Student?           @relation(fields: [alunoId], references: [id], onDelete: SetNull)
+  autor         User               @relation("MeasureAuthor", fields: [utilizadorId], references: [id], onDelete: Restrict)
+  createdAt     DateTime           @default(now()) @onCreate(now()) @map("criado_em")
+  updatedAt     temporal.UpdatedAt @map("actualizado_em")
+
+  @@map("medida")
+}
