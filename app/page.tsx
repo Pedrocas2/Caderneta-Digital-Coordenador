@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { PAGINA_INICIAL } from "@/lib/acesso";
 import { getSession } from "@/lib/auth";
 import { getSessionVerificada } from "@/lib/rbac";
+export const instant = false;
 
 export default async function PaginaRaiz() {
   const session = await getSessionVerificada();
