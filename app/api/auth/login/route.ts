@@ -42,17 +42,16 @@ export async function POST(req: Request) {
 
     const user = result.rows[0];
 
-    if (!user || !user.activo) {
+   if (!user || !user.activo) {
       return NextResponse.json(
-        { error: "Credenciais inválidas." },
+        { error: "Não foi possível iniciar sessão. Verifique o e-mail e a palavra-passe." },
         { status: 401 }
       );
     }
-
     const valid = await bcrypt.compare(password, user.palavra_passe_hash);
     if (!valid) {
       return NextResponse.json(
-        { error: "Credenciais inválidas." },
+        { error: "Não foi possível iniciar sessão. Verifique o e-mail e a palavra-passe." },
         { status: 401 }
       );
     }
