@@ -1,6 +1,7 @@
 // Autorização no servidor (RN05, RNF11). Estas funções NÃO lançam excepções:
 // devolvem um objecto com ok, status e session, para o handler decidir a resposta.
 import { NextResponse } from "next/server";
+import { MENSAGEM_SEM_ACESSO } from "@/lib/acesso";
 import { getSession, type PerfilUtilizador, type SessionPayload } from "@/lib/auth";
 import { getPgPool } from "@/lib/pg";
 
@@ -59,9 +60,8 @@ export async function requireRole(allowed: readonly PerfilUtilizador[]): Promise
 }
 
 export function respostaSemAcesso(status: 401 | 403): NextResponse {
-  const error =
-    status === 401
-      ? "Sessão inválida ou expirada. Inicie sessão novamente."
-      : "Não tem permissão para realizar esta acção.";
-  return NextResponse.json({ error }, { status });
+  return NextResponse.json(
+    { error: MENSAGEM_SEM_ACESSO[status] },
+    { status, headers: { "Cache-Control": "no-store" } },
+  );
 }

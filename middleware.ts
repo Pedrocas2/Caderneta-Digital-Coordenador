@@ -2,7 +2,12 @@
 // Corre no Edge: só valida a assinatura e a validade do token. A confirmação de
 // conta activa e perfil actual faz-se na base de dados (getSessionVerificada).
 import { NextResponse, type NextRequest } from "next/server";
-import { PAGINA_INICIAL, perfisPermitidos } from "@/lib/acesso";
+import {
+  MENSAGEM_SEM_ACESSO,
+  PAGINA_INICIAL,
+  apiExigeSessao,
+  perfisPermitidos,
+} from "@/lib/acesso";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth";
 
 async function lerSessao(request: NextRequest) {
@@ -21,9 +26,25 @@ function redireccionar(request: NextRequest, destino: string, aviso?: string) {
   return NextResponse.redirect(url);
 }
 
+function semCache(resposta: NextResponse) {
+  resposta.headers.set("Cache-Control", "no-store");
+  return resposta;
+}
+
+function recusarApi(status: 401 | 403) {
+  return semCache(NextResponse.json({ error: MENSAGEM_SEM_ACESSO[status] }, { status }));
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
   const session = await lerSessao(request);
+
+  // APIs: o middleware só exige sessão. O perfil é validado em cada handler
+  // com requireRole, a partir da conta na base de dados.
+  if (pathname.startsWith("/api/")) {
+    if (apiExigeSessao(pathname) && !session) return recusarApi(401);
+    return semCache(NextResponse.next());
+  }
 
   if (pathname === "/login") {
     // "?sessao=invalida" é usado pelas páginas quando o token é válido mas a conta
@@ -41,10 +62,13 @@ export async function middleware(request: NextRequest) {
     return redireccionar(request, PAGINA_INICIAL[session.perfil], "sem-permissao");
   }
 
+  // A Direcção só consulta. Cada Server Action futura tem de validar no servidor.
+  if (session.perfil === "DIRECCAO" && request.method !== "GET" && request.method !== "HEAD") {
+    return recusarApi(403);
+  }
+
   // RN04: depois de terminar sessão, "voltar atrás" não pode mostrar páginas em cache.
-  const resposta = NextResponse.next();
-  resposta.headers.set("Cache-Control", "no-store");
-  return resposta;
+  return semCache(NextResponse.next());
 }
 
 export const config = {
@@ -55,5 +79,6 @@ export const config = {
     "/alunos/:path*",
     "/ocorrencias/:path*",
     "/medidas/:path*",
+    "/api/:path*",
   ],
 };
