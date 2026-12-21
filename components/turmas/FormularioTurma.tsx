@@ -1,0 +1,199 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { AlertBanner } from "@/components/ui/AlertBanner";
+import { Button } from "@/components/ui/Button";
+import { Campo, Seletor } from "@/components/ui/Campo";
+import { pedirJson } from "@/lib/api-cliente";
+import {
+  ROTULO_TURNO,
+  TURNOS,
+  validarAnoLectivo,
+  validarClasse,
+  validarCurso,
+  validarDesignacao,
+  validarTurno,
+  type TurnoAula,
+} from "@/lib/validacao-turmas-alunos";
+
+export type Turma = {
+  id: number;
+  designacao: string;
+  turno: TurnoAula;
+  curso: string;
+  classe: string;
+  anoLectivo: string;
+  activa: boolean;
+};
+
+const OPCOES_TURNO = TURNOS.map((valor) => ({ valor, texto: ROTULO_TURNO[valor] }));
+
+const ID_CAMPO: Record<string, string> = {
+  designacao: "turma-designacao",
+  turno: "turma-turno",
+  curso: "turma-curso",
+  classe: "turma-classe",
+  anoLectivo: "turma-ano-lectivo",
+};
+const ORDEM_CAMPOS = ["designacao", "turno", "curso", "classe", "anoLectivo"];
+
+function focarPrimeiroErro(erros: Record<string, string>) {
+  const campo = ORDEM_CAMPOS.find((nome) => erros[nome]);
+  if (campo) document.getElementById(ID_CAMPO[campo])?.focus();
+}
+
+type Props = {
+  turma: Turma | null;
+  aoCancelar: () => void;
+  aoGuardado: (mensagem: string) => void;
+};
+
+// Formulário de criar/editar turma. Vive dentro do <Modal>, que só monta o conteúdo
+// enquanto está aberto: cada abertura arranca com o formulário limpo.
+export function FormularioTurma({ turma, aoCancelar, aoGuardado }: Props) {
+  const [designacao, setDesignacao] = useState(turma?.designacao ?? "");
+  const [turno, setTurno] = useState<string>(turma?.turno ?? "");
+  const [curso, setCurso] = useState(turma?.curso ?? "");
+  const [classe, setClasse] = useState(turma?.classe ?? "");
+  const [anoLectivo, setAnoLectivo] = useState(turma?.anoLectivo ?? "");
+  const [erros, setErros] = useState<Record<string, string>>({});
+  const [erroGeral, setErroGeral] = useState<string | null>(null);
+  const [aGuardar, setAGuardar] = useState(false);
+
+  function validar(): Record<string, string> {
+    const novos: Record<string, string> = {};
+    const erroDesignacao = validarDesignacao(designacao.trim());
+    if (erroDesignacao) novos.designacao = erroDesignacao;
+    const erroTurno = validarTurno(turno);
+    if (erroTurno) novos.turno = erroTurno;
+    const erroCurso = validarCurso(curso.trim());
+    if (erroCurso) novos.curso = erroCurso;
+    const erroClasse = validarClasse(classe.trim());
+    if (erroClasse) novos.classe = erroClasse;
+    const erroAno = validarAnoLectivo(anoLectivo.trim());
+    if (erroAno) novos.anoLectivo = erroAno;
+    return novos;
+  }
+
+  async function aoSubmeter(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    if (aGuardar) return;
+
+    const novos = validar();
+    setErros(novos);
+    setErroGeral(null);
+    if (Object.keys(novos).length > 0) {
+      focarPrimeiroErro(novos);
+      return;
+    }
+
+    setAGuardar(true);
+    const corpo = {
+      designacao: designacao.trim(),
+      turno,
+      curso: curso.trim(),
+      classe: classe.trim(),
+      anoLectivo: anoLectivo.trim(),
+    };
+    const resposta = turma
+      ? await pedirJson(`/api/turmas/${turma.id}`, { metodo: "PATCH", corpo })
+      : await pedirJson("/api/turmas", { metodo: "POST", corpo });
+    setAGuardar(false);
+
+    if (resposta.ok) {
+      aoGuardado(`Turma ${corpo.designacao} guardada com sucesso.`);
+      return;
+    }
+
+    setErros(resposta.campos);
+    if (Object.keys(resposta.campos).length === 0) {
+      setErroGeral(resposta.erro);
+    } else {
+      focarPrimeiroErro(resposta.campos);
+    }
+  }
+
+  return (
+    <form onSubmit={aoSubmeter} noValidate className="flex flex-col gap-4">
+      {erroGeral && <AlertBanner tipo="erro">{erroGeral}</AlertBanner>}
+
+      <p className="text-sm text-gray-600">
+        Os campos com (obrigatório) têm de ser preenchidos.
+      </p>
+
+      <Campo
+        id={ID_CAMPO.designacao}
+        rotulo="Designação"
+        obrigatorio
+        ajuda="Exemplo: 10.ª A."
+        autoComplete="off"
+        data-foco-inicial
+        value={designacao}
+        onChange={(evento) => setDesignacao(evento.target.value)}
+        erro={erros.designacao}
+      />
+
+      <Seletor
+        id={ID_CAMPO.turno}
+        rotulo="Turno"
+        obrigatorio
+        textoInicial="Escolha o turno"
+        opcoes={OPCOES_TURNO}
+        value={turno}
+        onChange={(evento) => setTurno(evento.target.value)}
+        erro={erros.turno}
+      />
+
+      <Campo
+        id={ID_CAMPO.curso}
+        rotulo="Curso"
+        obrigatorio
+        autoComplete="off"
+        value={curso}
+        onChange={(evento) => setCurso(evento.target.value)}
+        erro={erros.curso}
+      />
+
+      <Campo
+        id={ID_CAMPO.classe}
+        rotulo="Classe"
+        obrigatorio
+        ajuda="Exemplo: 10.ª Classe."
+        autoComplete="off"
+        value={classe}
+        onChange={(evento) => setClasse(evento.target.value)}
+        erro={erros.classe}
+      />
+
+      <Campo
+        id={ID_CAMPO.anoLectivo}
+        rotulo="Ano lectivo"
+        obrigatorio
+        ajuda="Exemplo: 2026/2027."
+        autoComplete="off"
+        value={anoLectivo}
+        onChange={(evento) => setAnoLectivo(evento.target.value)}
+        erro={erros.anoLectivo}
+      />
+
+      <div className="flex flex-col gap-3 pt-2 sm:flex-row-reverse sm:justify-start">
+        <Button
+          type="submit"
+          aProcessar={aGuardar}
+          textoAProcessar="A guardar…"
+          className="w-full sm:w-auto"
+        >
+          Guardar
+        </Button>
+        <Button
+          variante="secundario"
+          desactivado={aGuardar}
+          onClick={aoCancelar}
+          className="w-full sm:w-auto"
+        >
+          Cancelar
+        </Button>
+      </div>
+    </form>
+  );
+}
