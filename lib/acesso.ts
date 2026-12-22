@@ -13,16 +13,31 @@ const SO_COORDENADOR: readonly PerfilUtilizador[] = ["COORDENADOR_DE_TURNO"];
 const COORDENADOR_E_DIRECCAO: readonly PerfilUtilizador[] = ["COORDENADOR_DE_TURNO", "DIRECCAO"];
 
 // A ordem importa: a primeira regra que corresponde ganha, por isso as rotas
-// mais específicas (nova, editar) ficam antes da regra geral de /ocorrencias.
+// mais específicas ficam antes da regra geral de /ocorrencias.
 const REGRAS: ReadonlyArray<{ padrao: RegExp; perfis: readonly PerfilUtilizador[] }> = [
   { padrao: /^\/utilizadores(\/|$)/, perfis: SO_ADMINISTRADOR },
   { padrao: /^\/turmas(\/|$)/, perfis: SO_COORDENADOR },
   { padrao: /^\/ocorrencias\/nova(\/|$)/, perfis: SO_COORDENADOR },
-  { padrao: /^\/ocorrencias\/[^/]+\/editar(\/|$)/, perfis: SO_COORDENADOR },
-  { padrao: /^\/(ocorrencias|medidas|alunos)(\/|$)/, perfis: COORDENADOR_E_DIRECCAO },
+  // Direcção: só a lista e o detalhe. Qualquer outra subpágina é do Coordenador.
+  { padrao: /^\/ocorrencias(\/[^/]+)?\/?$/, perfis: COORDENADOR_E_DIRECCAO },
+  { padrao: /^\/ocorrencias\//, perfis: SO_COORDENADOR },
+  { padrao: /^\/(medidas|alunos)(\/|$)/, perfis: COORDENADOR_E_DIRECCAO },
 ];
 
 export function perfisPermitidos(pathname: string): readonly PerfilUtilizador[] | null {
   const regra = REGRAS.find((r) => r.padrao.test(pathname));
   return regra ? regra.perfis : null;
+}
+
+export const MENSAGEM_SEM_ACESSO = {
+  401: "Sessão inválida ou expirada. Inicie sessão novamente.",
+  403: "Não tem permissão para realizar esta acção.",
+} as const;
+
+// APIs que exigem sessão no middleware. A autorização por perfil é feita em
+// cada handler, com requireRole (sessão verificada na base de dados).
+const APIS_COM_SESSAO = /^\/api\/(utilizadores|turmas|alunos|ocorrencias)(\/|$)/;
+
+export function apiExigeSessao(pathname: string): boolean {
+  return APIS_COM_SESSAO.test(pathname);
 }

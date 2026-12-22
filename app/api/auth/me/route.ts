@@ -1,8 +1,9 @@
 ﻿import { NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
+import { getSessionVerificada } from "@/lib/rbac";
 
 export async function GET() {
-  const session = await getSession();
+  // Confirma na base de dados que a conta continua activa e lê o perfil actual.
+  const session = await getSessionVerificada();
   if (!session) {
     return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
   }
