@@ -1,7 +1,5 @@
 # Caderneta Digital do Coordenador de Turno
 
-## 1. Sobre o projecto
-
 A **Caderneta Digital do Coordenador de Turno** é uma aplicação web desenvolvida no âmbito da disciplina de **Engenharia de Software I** (ISPTEC — 2026/2027).
 
 O sistema substitui registos dispersos por uma plataforma centralizada, responsiva e segura para apoiar o coordenador de turno na gestão de turnos, cursos, classes, turmas, alunos, ocorrências escolares (com vários alunos associados), medidas disciplinares e consulta do histórico individual dos alunos.
@@ -10,10 +8,10 @@ O sistema substitui registos dispersos por uma plataforma centralizada, responsi
 
 ---
 
-## 2. Identificação da equipa
+## 1. Identificação da equipa
 
 - **Turma:** M2
-- **Grupo:** sera preenchido depois
+- **Grupo:** A definir.
 
 ### Membros e responsabilidades (*Scrum Guide 2020*)
 
@@ -22,28 +20,31 @@ O sistema substitui registos dispersos por uma plataforma centralizada, responsi
 | **Dário Vicente** — 20241281 | `vicentedario156-cyber` | Product Owner / Developer |
 | **Enzo Adriano** — 20240341 | `Pedrocas2` | Scrum Master / Developer |
 | **Sílvio Silveiro** — 20242220 | `20242220-cmd` | Developer |
-| **Ariclene Gaspar** — 20231584 | `[ariclenenetog23@gmail.com]` | Developer |
+| **Ariclene Gaspar** — 20231584 | A confirmar | Developer |
 
 ---
 
-## 3. Organização do repositório
+## 2. Organização do repositório
 
+- `app/` — Páginas, rotas e funcionalidades da aplicação Next.js.
+- `components/` — Componentes reutilizáveis da interface.
+- `lib/` — Funções e serviços partilhados, incluindo autenticação e ligação à base de dados.
+- `prisma/` — Modelo de dados, configuração e seed da base de dados.
 - `docs/` — Documentação do processo, análise e desenho do sistema:
-  - `docs/processo.md` — Acordo de trabalho (valores ágeis, equipa, eventos, Definição de Pronto, regras Kanban, ferramentas e regras de uso da IA).
-  - `docs/requisitos.md` — Actores e perfis, análise dos 15 pedidos, `RF01`–`RF20`, `RNF01`–`RNF12` e justificação da ordem da Lista do Produto.
+  - `docs/processo.md` — Acordo de trabalho, valores ágeis, equipa, eventos, Definição de Pronto, regras Kanban, ferramentas e regras de utilização da IA.
+  - `docs/requisitos.md` — Actores e perfis, análise dos pedidos, requisitos funcionais e não funcionais e justificação da ordem da Lista do Produto.
   - `docs/modelo-dados.md` — Modelo relacional inicial e diagrama ER.
   - `docs/historias.md` — Histórias de utilizador (`HU01`–`HU18`) e critérios de aceitação.
   - `docs/casos-de-uso.md` — Diagrama de casos de uso em Mermaid.
-- `sprints/` — Registo de Planeamento, Reuniões Diárias, Revisão, Retrospectiva, medidas de fluxo e contribuições por sprint (`sprint-1.md` a `sprint-5.md`).
-- `src/` e `tests/` — Código-fonte da aplicação e testes automatizados *(a inicializar no arranque da Sprint 2)*.
+- `sprints/` — Registos de planeamento, reuniões diárias, revisão, retrospectiva, medidas de fluxo e contribuições por sprint.
 
 ---
 
-## 4. Gestão do projecto (Scrum + Kanban)
+## 3. Gestão do projecto (Scrum + Kanban)
 
-- **Metodologia:** Scrum (estrutura iterativa e eventos) combinado com Kanban (fluxo visual, limites WIP e medidas de fluxo).
+- **Metodologia:** Scrum, com estrutura iterativa e eventos, combinado com Kanban, fluxo visual, limites WIP e medidas de fluxo.
 - **Repositório:** https://github.com/Pedrocas2/Caderneta-Digital-Coordenador
-- **Quadro Kanban (GitHub Projects):**(https://github.com/users/Pedrocas2/projects/2)
+- **Quadro Kanban (GitHub Projects):** https://github.com/users/Pedrocas2/projects/2
 
 ### Calendário das sprints (5 sprints de 2 dias reais)
 
@@ -57,70 +58,356 @@ O sistema substitui registos dispersos por uma plataforma centralizada, responsi
 
 ---
 
+## 4. Funcionalidades do sistema
+
+O MVP contempla:
+
+- Autenticação e gestão de sessões.
+- Perfis de utilizador e controlo de permissões.
+- Gestão de turmas.
+- Gestão de alunos.
+- Registo de ocorrências escolares.
+- Associação de vários alunos a uma ocorrência.
+- Registo de medidas aplicadas.
+- Consulta do histórico individual de ocorrências dos alunos.
+
+### Perfis de utilizador
+
+| Perfil | Responsabilidade |
+|---|---|
+| `ADMINISTRADOR` | Gestão e administração do sistema. |
+| `COORDENADOR_DE_TURNO` | Gestão de turmas, alunos e ocorrências. |
+| `DIRECCAO` | Consulta e acompanhamento da informação. |
+
+As operações disponíveis dependem das permissões atribuídas a cada perfil.
+
+---
+
 ## 5. Stack técnica e aplicação
 
-- **Frontend e Backend/API:** Next.js
-- **Base de dados:** PostgreSQL
-- **Publicação / Alojamento:** Vercel
-- **Link da aplicação:** [Inserir URL da Vercel a partir da Sprint 2]
+| Tecnologia | Utilização |
+|---|---|
+| Next.js 16.5.3 | Aplicação web e API |
+| TypeScript | Linguagem de programação |
+| PostgreSQL | Base de dados |
+| Prisma 8 | ORM e gestão de migrações |
+| `pg` | Driver de ligação PostgreSQL |
+| Tailwind CSS | Estilização da interface |
+| Git e GitHub | Controlo de versões e colaboração |
+| Vercel | Alojamento da aplicação |
+| Neon | PostgreSQL na nuvem |
 
-## 6. Como executar localmente
+**Frontend e Backend/API:** Next.js 16.5.3.
 
-PASSO 1 - Pre-requisitos e dependencias
+**Base de dados local:** PostgreSQL.
+
+**Base de dados em produção:** Neon PostgreSQL.
+
+**Alojamento:** Vercel.
+
+**URL da aplicação:** Pendente de publicação. Será actualizado depois do primeiro deployment de produção na Vercel.
+
+---
+
+## 6. Como executar localmente — 5 passos
+
+### Passo 1 — Pré-requisitos e dependências
+
+Instalar:
+
+- Node.js.
+- PostgreSQL 18.
+- Git.
+
+Clonar o repositório e entrar na pasta do projecto:
+
+```bash
+git clone https://github.com/Pedrocas2/Caderneta-Digital-Coordenador.git
+cd Caderneta-Digital-Coordenador
+```
+
+Instalar as dependências:
+
+```bash
 npm install
+```
 
-PASSO 2 - Variaveis de ambiente (.env e .env.example, sem .env no Git)
-# Confirmar que .env esta no .gitignore e criar .env.example com:
+### Passo 2 — Configurar as variáveis de ambiente
+
+Criar o ficheiro `.env` a partir do `.env.example`.
+
+Configurar as variáveis:
+
+```env
 DATABASE_URL="postgresql://postgres:postgres@localhost:5432/caderneta_digital?schema=public"
 
-PASSO 3 - Criar base de dados no PostgreSQL 18
+AUTH_SECRET="substituir-por-segredo-local-com-pelo-menos-16-caracteres"
+```
+
+- `DATABASE_URL`: endereço de ligação à base de dados PostgreSQL local.
+- `AUTH_SECRET`: segredo utilizado na autenticação e gestão das sessões.
+
+O `AUTH_SECRET` deve ter pelo menos 16 caracteres.
+
+O ficheiro `.env` é local e nunca deve ser enviado para o GitHub. O `.env.example` deve conter apenas valores de exemplo.
+
+### Passo 3 — Criar a base de dados e executar as migrações
+
+No PowerShell, criar a base de dados local:
+
+```powershell
 $env:PGPASSWORD = "postgres"
 & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -c "CREATE DATABASE caderneta_digital;"
+```
 
-PASSO 4 - Prisma 8 (schema em UTF-8 sem BOM com "// use prisma-8" na 1.a linha)
+O comando pressupõe a instalação do PostgreSQL 18 no caminho indicado e uma palavra-passe `postgres`. Se a instalação ou as credenciais forem diferentes, ajustar o comando à configuração local.
+
+Executar os comandos do Prisma 8:
+
+```bash
 npx prisma contract emit
 npx prisma migration plan --from '@empty' --name init_caderneta_digital
 npx prisma db migrate
+```
 
-PASSO 5 - Confirmar as 6 tabelas (utilizador, turma, aluno, ocorrencia, ocorrencia_aluno, medida)
+O planeamento da migração inicial é necessário apenas na preparação inicial da base de dados.
+
+### Passo 4 — Confirmar as tabelas e inserir dados fictícios
+
+Confirmar as seis tabelas principais:
+
+- `utilizador`
+- `turma`
+- `aluno`
+- `ocorrencia`
+- `ocorrencia_aluno`
+- `medida`
+
+No PowerShell:
+
+```powershell
 $env:PGPASSWORD = "postgres"
 & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -d caderneta_digital -c "\dt"
+```
 
-PASSO 6 - Seed idempotente (dados ficticios v1.1 - Lei n.o 22/11, hashes bcrypt)
-npx tsx prisma\seed.ts
+Executar o seed:
 
-Contas locais de teste:
-- Administrador: admin@caderneta.test / Admin@2026
-- Coordenador de Turno: coordenador@caderneta.test / Coord@2026
-- Direccao: direccao@caderneta.test / Direccao@2026
-- Conta inactiva (RN02): inactivo@caderneta.test / Teste@2026
+```bash
+npx tsx prisma/seed.ts
+```
 
-PASSO 7 - Arrancar a aplicacao Next.js
+O seed é idempotente e utiliza dados fictícios, incluindo contas, turmas, alunos, ocorrências e medidas.
+
+#### Contas locais de teste
+
+| Nome | Perfil | E-mail | Palavra-passe |
+|---|---|---|---|
+| Helena Tavares | Administrador | `admin@caderneta.test` | `Admin@2026` |
+| Mateus Bastos | Coordenador de Turno | `coordenador@caderneta.test` | `Coord@2026` |
+| Graça Nogueira | Direcção | `direccao@caderneta.test` | `Direccao@2026` |
+| Paulo Mendes | Coordenador de Turno (inactivo) | `inactivo@caderneta.test` | `Teste@2026` |
+
+Estas contas destinam-se exclusivamente a testes locais e demonstrações com dados fictícios. Não devem ser utilizadas em produção.
+
+### Passo 5 — Iniciar a aplicação
+
+Executar:
+
+```bash
 npm run dev
-# Aceder a http://localhost:3000
+```
 
-## 7. Convenções Técnicas e Checklist de PR (Caderneta Digital)
+Abrir no navegador:
+
+```text
+http://localhost:3000
+```
+
+---
+
+## 7. Publicação em produção — Neon PostgreSQL + Vercel
+
+### 7.1. Criar a base de dados no Neon
+
+1. Aceder a https://neon.com/.
+2. Criar uma conta.
+3. Criar um projecto PostgreSQL.
+4. Seleccionar a região pretendida.
+5. Abrir a opção **Connect**.
+6. Seleccionar a base de dados e o utilizador.
+7. Copiar a connection string PostgreSQL.
+
+Para a configuração inicial, utilizar a ligação directa (*Direct connection*), uma vez que a variável `DATABASE_URL` também é utilizada pelo Prisma para executar as migrações.
+
+Manter os parâmetros SSL/TLS fornecidos pelo Neon na connection string.
+
+A connection string é uma credencial de acesso à base de dados. Não deve ser colocada no código-fonte, no README, em capturas de ecrã ou em commits.
+
+### 7.2. Criar e configurar o projecto na Vercel
+
+1. Aceder a https://vercel.com/.
+2. Criar um projecto através de **Add New → Project**.
+3. Importar o repositório GitHub `Pedrocas2/Caderneta-Digital-Coordenador`.
+4. Seleccionar o framework **Next.js**.
+5. Confirmar a branch de produção `main`.
+6. Abrir **Settings → Environment Variables**.
+7. Adicionar as seguintes variáveis:
+
+| Variável | Valor |
+|---|---|
+| `DATABASE_URL` | Connection string do Neon |
+| `AUTH_SECRET` | Segredo aleatório forte, com pelo menos 16 caracteres |
+
+Seleccionar o ambiente **Production** para ambas as variáveis.
+
+O `AUTH_SECRET` de produção deve ser diferente do segredo local. Nunca deve ser partilhado nem colocado no repositório.
+
+Guardar as variáveis.
+
+### 7.3. Preparar a base de dados online
+
+Antes de publicar uma versão que dependa das tabelas, executar as migrações e o seed na base de dados do Neon.
+
+No PowerShell, pedir a connection string sem a escrever directamente no comando ou a mostrar no ecrã:
+
+```powershell
+$secure = Read-Host "Introduza a DATABASE_URL do Neon" -AsSecureString
+$ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
+
+try {
+    $env:DATABASE_URL = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr)
+}
+finally {
+    [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr)
+}
+```
+
+Com a variável definida na sessão, executar:
+
+```bash
+npx prisma db migrate
+npx tsx prisma/seed.ts
+```
+
+Depois de concluir, limpar a variável da sessão:
+
+```powershell
+Remove-Item Env:DATABASE_URL
+Remove-Variable secure
+Remove-Variable ptr
+```
+
+Antes de executar os comandos, confirmar que a ligação aponta para o projecto correcto no Neon.
+
+O seed insere dados fictícios de demonstração. Não executar migrações ou seeds na base de dados de produção sem confirmar previamente o destino e o conteúdo a inserir.
+
+### 7.4. Publicar na Vercel
+
+1. Confirmar que a branch `main` contém as alterações aprovadas.
+2. Abrir o projecto na Vercel.
+3. Iniciar o deployment através de **Deploy**.
+4. Aguardar a conclusão do processo de build.
+5. Confirmar que o deployment terminou com sucesso.
+6. Copiar o endereço HTTPS atribuído pela Vercel.
+7. Actualizar o campo **URL da aplicação** neste README.
+
+Os deployments seguintes poderão ser efectuados automaticamente quando forem integradas alterações na branch de produção, conforme a configuração do projecto na Vercel.
+
+### 7.5. Notas técnicas das Sprints 2 e 3
+
+- O Next.js 16.5.3 utiliza `cacheComponents: true`.
+- As rotas dinâmicas que lêem sessão ou `searchParams` devem exportar `export const instant = false`.
+- A autenticação utiliza `AUTH_SECRET`, que deve ter pelo menos 16 caracteres.
+- O cookie de sessão mantém as propriedades `httpOnly`, `sameSite: "lax"` e `secure: process.env.NODE_ENV === "production"`.
+- A ligação PostgreSQL utiliza a variável `DATABASE_URL`.
+- Para Neon, a connection string deve manter a configuração SSL/TLS fornecida pelo serviço.
+- `lib/pg.ts` utiliza um `Pool` partilhado através de `globalThis`.
+- Não alterar `prisma/db.ts`, `prisma/schema.prisma` ou as migrações fora de uma tarefa própria acordada com a equipa responsável pela base de dados.
+- O `tsconfig.json` mantém a exclusão de `prisma/db.ts`.
+- A migração de `middleware` para `proxy` permanece uma dívida técnica separada.
+
+---
+
+## 8. Convenções técnicas e checklist de Pull Request
 
 ### Ambiente local
 
-- Copiar `.env.example` para `.env` e definir `DATABASE_URL` e `AUTH_SECRET` (mínimo 16 caracteres; nunca commitar `.env`).
-- Correr `npx prisma db migrate` e `npx tsx prisma/seed.ts` para garantir dados limpos.
-- Usar `npm run dev` para testes locais (evita bloqueios de cookie `secure: true` em HTTP). Reservar `npm run build && npm run start` para a validação final.
+- Copiar `.env.example` para `.env` e definir `DATABASE_URL` e `AUTH_SECRET`.
+- Garantir que `.env` está incluído no `.gitignore`.
+- Executar `npx prisma db migrate` e `npx tsx prisma/seed.ts` quando necessário para preparar a base de dados local.
+- Utilizar `npm run dev` para testes locais.
+- Reservar `npm run build && npm run start` para a validação final.
 
 ### Regras aprendidas na Sprint 2
 
 - Next.js 16.5.3 com `cacheComponents: true`: rotas dinâmicas que lêem sessão ou `searchParams` devem exportar `export const instant = false`.
-- Segurança: respostas de erro em rotas de auth não devem revelar se um e-mail existe ou está inactivo (401 uniforme). Em erros 500, registar detalhes apenas no servidor (`console.error` sem palavras-passe nem tokens) e devolver mensagem genérica ao cliente.
-- Fronteira de BD: não alterar `prisma/schema.prisma`, migrações nem `prisma/db.ts` dentro de PRs de UI ou funcionalidades sem tarefa própria alinhada com a equipa de BD.
-- Dívida técnica em PRs separados (não misturar em PRs de feature): `prisma/db.ts` (Prisma 8) e migração `middleware` → `proxy`.
+- **Segurança:** respostas de erro em rotas de autenticação não devem revelar se um e-mail existe ou está inactivo. Deve ser utilizada uma resposta de erro uniforme. Em erros 500, registar detalhes apenas no servidor, sem palavras-passe nem tokens, e devolver uma mensagem genérica ao cliente.
+- **Fronteira da base de dados:** não alterar `prisma/schema.prisma`, migrações nem `prisma/db.ts` dentro de Pull Requests de interface ou funcionalidades sem tarefa própria alinhada com a equipa responsável pela base de dados.
+- **Dívida técnica:** alterações a `prisma/db.ts` e migração de `middleware` para `proxy` devem ser tratadas em tarefas ou Pull Requests separados.
 
 ### Antes de abrir Pull Request
 
-- [ ] `npx tsc --noEmit`, `npx eslint app components lib middleware.ts` e `npm run build` sem erros.
-- [ ] `git status` limpo de ficheiros extra (ex.: `migrations/app/refs/db.json` ou notas locais).
-- [ ] Testado com os perfis aplicáveis e em largura móvel (`360 px`).
-- [ ] Se mexeste em contas/dados durante testes manuais, correste `npx tsx prisma/seed.ts` no fim.
+- [ ] `npx tsc --noEmit` executado sem erros.
+- [ ] `npx eslint app components lib middleware.ts` executado sem erros.
+- [ ] `npm run build` executado sem erros.
+- [ ] `git status` verificado, sem ficheiros auxiliares ou credenciais adicionados acidentalmente.
+- [ ] Testado com os perfis aplicáveis.
+- [ ] Testado em largura móvel (`360 px`).
+- [ ] Se foram alteradas contas ou dados durante testes manuais, executar novamente `npx tsx prisma/seed.ts` quando necessário.
 
-## 8. Controlo de versões
+---
 
-O projecto utiliza Git e GitHub com trabalho em ramos dedicados por issue/tarefa, integração na `main` exclusivamente através de Pull Requests revistos formalmente por outro membro da equipa e marcação do fecho de cada sprint com etiquetas Git (`sprint-1` a `sprint-5`).
+## 9. Validação após publicação
+
+Depois do deployment, realizar os seguintes testes:
+
+- [ ] A aplicação abre através de HTTPS.
+- [ ] Helena Tavares consegue iniciar sessão com o perfil `ADMINISTRADOR`.
+- [ ] Mateus Bastos consegue iniciar sessão com o perfil `COORDENADOR_DE_TURNO`.
+- [ ] Graça Nogueira consegue iniciar sessão com o perfil `DIRECCAO`.
+- [ ] Paulo Mendes, com conta inactiva, não consegue iniciar sessão.
+- [ ] É possível criar uma turma.
+- [ ] É possível criar um aluno.
+- [ ] É possível criar uma ocorrência associando três alunos.
+- [ ] As operações persistem correctamente na base de dados online.
+- [ ] A sessão e os cookies funcionam correctamente em HTTPS.
+- [ ] Os acessos respeitam as permissões de cada perfil.
+
+---
+
+## 10. Segurança e boas práticas
+
+- Não colocar credenciais reais no código-fonte.
+- Não enviar ficheiros `.env` para o GitHub.
+- Não partilhar `DATABASE_URL` ou `AUTH_SECRET`.
+- Utilizar palavras-passe fortes em produção.
+- Respeitar as permissões de cada perfil.
+- Validar os dados recebidos pelas APIs.
+- Não executar migrações sem confirmar a base de dados de destino.
+- Utilizar apenas dados fictícios em testes e demonstrações.
+- Não introduzir alterações fora do âmbito da tarefa atribuída.
+
+---
+
+## 11. Controlo de versões e colaboração
+
+O projecto utiliza Git e GitHub com trabalho em branches dedicadas por issue ou tarefa.
+
+A integração na `main` é realizada exclusivamente através de Pull Requests, revistas formalmente por outro membro da equipa.
+
+O acompanhamento do trabalho é feito através do GitHub Projects, com organização das tarefas por sprints e estados de execução.
+
+O fecho de cada sprint é identificado através de etiquetas Git (`sprint-1` a `sprint-5`).
+
+---
+
+## 12. Estado da publicação
+
+| Elemento | Estado |
+|---|---|
+| Aplicação Next.js | Em desenvolvimento |
+| PostgreSQL local | Configuração documentada |
+| Neon PostgreSQL | Preparação documentada |
+| Vercel | Preparação documentada |
+| URL pública | Pendente do primeiro deployment |
+| Testes em produção | Pendentes |
