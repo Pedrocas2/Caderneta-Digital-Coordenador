@@ -21,7 +21,7 @@ const REGRAS: ReadonlyArray<{ padrao: RegExp; perfis: readonly PerfilUtilizador[
   // Direcção: só a lista e o detalhe. Qualquer outra subpágina é do Coordenador.
   { padrao: /^\/ocorrencias(\/[^/]+)?\/?$/, perfis: COORDENADOR_E_DIRECCAO },
   { padrao: /^\/ocorrencias\//, perfis: SO_COORDENADOR },
-  { padrao: /^\/(medidas|alunos)(\/|$)/, perfis: COORDENADOR_E_DIRECCAO },
+  { padrao: /^\/(medidas|alunos|relatorios)(\/|$)/, perfis: COORDENADOR_E_DIRECCAO },
 ];
 
 export function perfisPermitidos(pathname: string): readonly PerfilUtilizador[] | null {
@@ -36,8 +36,7 @@ export const MENSAGEM_SEM_ACESSO = {
 
 // APIs que exigem sessão no middleware. A autorização por perfil é feita em
 // cada handler, com requireRole (sessão verificada na base de dados).
-const APIS_COM_SESSAO = /^\/api\/(utilizadores|turmas|alunos|ocorrencias)(\/|$)/;
-
+const APIS_COM_SESSAO = /^\/api\/(utilizadores|turmas|alunos|ocorrencias|medidas|relatorios)(\/|$)/;
 export function apiExigeSessao(pathname: string): boolean {
   return APIS_COM_SESSAO.test(pathname);
 }

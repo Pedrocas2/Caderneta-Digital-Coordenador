@@ -97,18 +97,18 @@ async function main() {
     }
 
     const titulo = "Discussão no pátio durante o intervalo da manhã";
-    const dataHora = new Date("2026-11-12T10:15:00.000Z");
+    const dataHora = new Date("2026-11-12T09:15:00.000Z");
     const existingOcc = await client.query<{ id: number }>(
-      `SELECT id FROM public.ocorrencia WHERE titulo = $1 AND data_hora = $2 LIMIT 1`,
-      [titulo, dataHora]
+      `SELECT id FROM public.ocorrencia WHERE titulo = $1 ORDER BY id LIMIT 1`,
+      [titulo]
     );
 
     let occurrenceId: number;
     if (existingOcc.rowCount && existingOcc.rowCount > 0) {
       occurrenceId = existingOcc.rows[0].id;
       await client.query(
-        `UPDATE public.ocorrencia SET categoria = $1, estado = $2, actualizado_em = NOW() WHERE id = $3`,
-        ["Indisciplina", "EM_ACOMPANHAMENTO", occurrenceId]
+        `UPDATE public.ocorrencia SET categoria = $1, data_hora = $2, estado = $3, actualizado_em = NOW() WHERE id = $4`,
+        ["Indisciplina", dataHora, "EM_ACOMPANHAMENTO", occurrenceId]
       );
     } else {
       const insOcc = await client.query<{ id: number }>(
@@ -140,6 +140,78 @@ async function main() {
          VALUES ($1, $2, $3)
          ON CONFLICT (ocorrencia_id, aluno_id) DO UPDATE SET observacao = EXCLUDED.observacao`,
         [occurrenceId, alunoId, a.obs]
+      );
+    }
+
+    const ocorrenciasExtras = [
+      {
+        titulo: "Atraso colectivo na primeira aula",
+        categoria: "Pontualidade",
+        dataHora: new Date("2026-11-13T08:00:00.000Z"),
+        local: "Sala da turma 10 A",
+        descricao: "Um aluno chegou atrasado a primeira aula sem justificacao apresentada.",
+        estado: "ABERTA",
+        proc: "2026-0102",
+        obs: "Aluno identificado no registo de atraso.",
+      },
+      {
+        titulo: "Utilizacao indevida do telemovel",
+        categoria: "Indisciplina",
+        dataHora: new Date("2026-11-14T09:30:00.000Z"),
+        local: "Sala da turma 11 B",
+        descricao: "Aluno utilizou o telemovel durante a aula sem autorizacao do professor.",
+        estado: "RESOLVIDA",
+        proc: "2026-0202",
+        obs: "Aluno recebeu orientacao e cumpriu a medida aplicada.",
+      },
+      {
+        titulo: "Ausencia injustificada de aluno",
+        categoria: "Assiduidade",
+        dataHora: new Date("2026-11-16T12:00:00.000Z"),
+        local: "Turma 12 C",
+        descricao: "Foi registada ausencia do aluno sem justificacao apresentada.",
+        estado: "EM_ACOMPANHAMENTO",
+        proc: "2026-0302",
+        obs: "Aguardando justificacao do encarregado de educacao.",
+      },
+    ];
+
+    for (const o of ocorrenciasExtras) {
+      const existente = await client.query<{ id: number }>(
+        `SELECT id FROM public.ocorrencia WHERE titulo = $1 ORDER BY id LIMIT 1`,
+        [o.titulo]
+      );
+
+      let id: number;
+
+      if (existente.rowCount && existente.rowCount > 0) {
+        id = existente.rows[0].id;
+        await client.query(
+          `UPDATE public.ocorrencia
+           SET categoria = $1, data_hora = $2, local = $3,
+               descricao = $4, estado = $5, actualizado_em = NOW()
+           WHERE id = $6`,
+          [o.categoria, o.dataHora, o.local, o.descricao, o.estado, id]
+        );
+      } else {
+        const nova = await client.query<{ id: number }>(
+          `INSERT INTO public.ocorrencia
+           (titulo, categoria, data_hora, local, descricao, estado, utilizador_id, actualizado_em)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, NOW())
+           RETURNING id`,
+          [o.titulo, o.categoria, o.dataHora, o.local, o.descricao, o.estado, coordenadorId]
+        );
+        id = nova.rows[0].id;
+      }
+
+      const alunoId = studentIds.get(o.proc)!;
+
+      await client.query(
+        `INSERT INTO public.ocorrencia_aluno (ocorrencia_id, aluno_id, observacao)
+         VALUES ($1, $2, $3)
+         ON CONFLICT (ocorrencia_id, aluno_id)
+         DO UPDATE SET observacao = EXCLUDED.observacao`,
+        [id, alunoId, o.obs]
       );
     }
 
