@@ -2,6 +2,7 @@
 
 import {
   BookOpenCheck,
+  ChartNoAxesCombined,
   ClipboardList,
   Eye,
   GraduationCap,
@@ -30,11 +31,13 @@ const ITENS_POR_PERFIL: Record<PerfilUtilizador, readonly Item[]> = {
     { href: "/medidas", texto: "Medidas", icone: ShieldCheck },
     { href: "/alunos", texto: "Alunos", icone: GraduationCap },
     { href: "/turmas", texto: "Turmas", icone: School },
+    { href: "/relatorios", texto: "Relatórios", icone: ChartNoAxesCombined },
   ],
   DIRECCAO: [
     { href: "/ocorrencias", texto: "Ocorrências", icone: ClipboardList },
     { href: "/medidas", texto: "Medidas", icone: ShieldCheck },
     { href: "/alunos", texto: "Alunos", icone: GraduationCap },
+    { href: "/relatorios", texto: "Relatórios", icone: ChartNoAxesCombined },
   ],
 };
 
