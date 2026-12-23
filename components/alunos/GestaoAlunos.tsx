@@ -1,6 +1,7 @@
 "use client";
 
 import { LoaderCircle, Pencil, Plus, Search } from "lucide-react";
+import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { FormularioAluno } from "@/components/alunos/FormularioAluno";
 import type { Turma } from "@/components/turmas/FormularioTurma";
@@ -242,7 +243,14 @@ export function GestaoAlunos({ somenteLeitura }: { somenteLeitura: boolean }) {
               <tbody>
                 {lista.map((aluno) => (
                   <tr key={aluno.id} className="border-t border-gray-300 align-top">
-                    <td className="px-4 py-3 font-semibold break-words">{aluno.nomeCompleto}</td>
+                    <td className="px-4 py-3 font-semibold break-words">
+                      <Link
+                        href={`/alunos/${aluno.id}`}
+                        className="rounded underline focus-visible:outline-2 focus-visible:outline-offset-2"
+                      >
+                        {aluno.nomeCompleto}
+                      </Link>
+                    </td>
                     <td className="px-4 py-3">{aluno.numeroProcesso}</td>
                     <td className="px-4 py-3">{textoTurma(aluno)}</td>
                     <td className="px-4 py-3">
@@ -262,7 +270,14 @@ export function GestaoAlunos({ somenteLeitura }: { somenteLeitura: boolean }) {
           <ul className="flex flex-col gap-4 md:hidden">
             {lista.map((aluno) => (
               <li key={aluno.id} className="rounded-lg border border-gray-300 bg-white p-4">
-                <h2 className="text-lg font-semibold break-words">{aluno.nomeCompleto}</h2>
+                <h2 className="text-lg font-semibold break-words">
+                  <Link
+                    href={`/alunos/${aluno.id}`}
+                    className="rounded underline focus-visible:outline-2 focus-visible:outline-offset-2"
+                  >
+                    {aluno.nomeCompleto}
+                  </Link>
+                </h2>
                 <dl className="mt-2 flex flex-col gap-1">
                   <div className="flex gap-1">
                     <dt className="font-semibold">N.º de processo:</dt>
