@@ -1,51 +1,217 @@
 @import "tailwindcss";
 
-/* Tokens do Design_Guide.md (secção 3 e 10.2). Os componentes só usam estes nomes, sem HEX soltos. */
+:root {
+  /* Marca e Navegação (degradê azul carregado -> índigo/roxo sóbrio) */
+  --sidebar-bg: linear-gradient(180deg, #0b1d3a 0%, #142e5c 58%, #231f54 100%);
+  --brand-primary: #163a70;
+  --brand-primary-hover: #1e4d91;
+  --brand-accent: #2563eb;
+  --brand-accent-soft: #eff6ff;
+
+  /* Superfícies e Bordas */
+  --bg-canvas: #f3f6fb;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f8fafc;
+  --border-subtle: #e2e8f0;
+  --border-input: #cbd5e1;
+  --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.16);
+
+  /* Tipografia */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  /* Estados Semânticos */
+  --status-success-bg: #ecfdf5;
+  --status-success-text: #047857;
+  --status-warning-bg: #fef3c7;
+  --status-warning-text: #b45309;
+  --status-info-bg: #eff6ff;
+  --status-info-text: #1d4ed8;
+  --status-purple-bg: #f3e8ff;
+  --status-purple-text: #6d28d9;
+  --status-neutral-bg: #f1f5f9;
+  --status-neutral-text: #475569;
+  --status-danger: #dc2626;
+  --status-danger-bg: #fef2f2;
+
+  /* Raios Concêntricos */
+  --radius-control: 10px;
+  --radius-pill: 9999px;
+  --radius-card-sm: 14px;
+  --radius-card: 20px;
+  --radius-modal: 24px;
+
+  /* Sombras Discretas */
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px rgba(15, 23, 42, 0.04);
+  --shadow-modal: 0 20px 50px rgba(11, 29, 58, 0.22);
+}
+
 @theme {
-  --color-marinho: #1e3a5f;
-  --color-marinho-escuro: #162c49;
-  --color-secundario-hover: #eff3f8;
-  --color-fundo: #f3f4f6;
+  --color-marinho: #163a70;
+  --color-marinho-escuro: #1e4d91;
+  --color-destaque: #2563eb;
+  --color-destaque-suave: #eff6ff;
+  --color-secundario-hover: #f8fafc;
+  --color-fundo: #f3f6fb;
+  --color-superficie: #ffffff;
+  --color-subtil: #f8fafc;
+  --color-borda: #e2e8f0;
+  --color-borda-input: #cbd5e1;
 
-  --color-erro: #b91c1c;
-  --color-erro-escuro: #991b1b;
+  --color-texto: #0f172a;
+  --color-texto-secundario: #475569;
+  --color-texto-suave: #64748b;
+
+  --color-erro: #dc2626;
+  --color-erro-escuro: #b91c1c;
   --color-erro-fundo: #fef2f2;
-  --color-sucesso: #166534;
-  --color-sucesso-fundo: #f0fdf4;
-  --color-aviso: #92400e;
-  --color-aviso-fundo: #fffbeb;
-  --color-info: #1e40af;
-  --color-info-fundo: #dbeafe;
+  --color-sucesso: #047857;
+  --color-sucesso-fundo: #ecfdf5;
+  --color-aviso: #b45309;
+  --color-aviso-fundo: #fef3c7;
+  --color-info: #1d4ed8;
+  --color-info-fundo: #eff6ff;
+  --color-roxo: #6d28d9;
+  --color-roxo-fundo: #f3e8ff;
+  --color-neutro: #475569;
+  --color-neutro-fundo: #f1f5f9;
 
-  --color-foco: #1d4ed8;
+  --color-foco: #2563eb;
   --color-foco-barra: #fde68a;
 
-  /* --font-inter é definida por next/font no app/layout.tsx. */
   --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
 }
 
 @layer base {
   html {
     font-size: 16px;
-    /* Sem modo escuro automático: o Design Guide só define a paleta clara. */
     color-scheme: light;
   }
 
   body {
-    background-color: var(--color-fundo);
-    color: var(--color-gray-800);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
     font-family: var(--font-sans);
     line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Foco de teclado sempre visível (RNF06): anel de 3 px com afastamento de 2 px. */
   :focus-visible {
-    outline: 3px solid var(--color-foco);
+    outline: 2px solid var(--brand-accent);
     outline-offset: 2px;
+  }
+
+  /* Remove o foco duplo nativo do browser em controlos de formulário */
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+    border-color: var(--brand-accent);
+    box-shadow: var(--focus-ring);
   }
 }
 
-/* Na barra lateral azul-marinho o anel azul não se vê: usa-se o amarelo do Design Guide. */
 .foco-barra :focus-visible {
-  outline-color: var(--color-foco-barra);
+  outline: 2px solid var(--color-foco-barra);
+  outline-offset: 2px;
+}
+
+.sidebar-gradiente {
+  background: var(--sidebar-bg);
+}
+
+.cartao-superficie {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+@keyframes entrada-pagina {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes entrada-modal {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes entrada-folha-mobile {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes entrada-gaveta {
+  from {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes entrada-backdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animar-entrada {
+  animation: entrada-pagina 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.dialogo-modal[open] {
+  animation: entrada-modal 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (max-width: 639px) {
+  .dialogo-modal[open] {
+    animation: entrada-folha-mobile 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+.dialogo-modal[open]::backdrop,
+.dialogo-gaveta[open]::backdrop {
+  animation: entrada-backdrop 180ms ease-out both;
+}
+
+.dialogo-gaveta[open] {
+  animation: entrada-gaveta 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

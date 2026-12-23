@@ -1,12 +1,35 @@
 "use client";
 
-import { ArrowLeft, LoaderCircle, Tag } from "lucide-react";
+import {
+  ArrowLeft,
+  BookOpen,
+  CalendarDays,
+  ClipboardList,
+  Clock,
+  GraduationCap,
+  Hash,
+  LoaderCircle,
+  MapPin,
+  School,
+  ShieldCheck,
+  Tag,
+  User,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { dataParaMostrar, instanteParaMostrar } from "@/components/ocorrencias/formatacao";
 import { AlertBanner } from "@/components/ui/AlertBanner";
-import { Badge, BadgeActivo, BadgeEstadoMedida, BadgeEstadoOcorrencia } from "@/components/ui/Badge";
+import { Avatar } from "@/components/ui/Avatar";
+import {
+  Badge,
+  BadgeActivo,
+  BadgeEstadoMedida,
+  BadgeEstadoOcorrencia,
+  BadgeTurno,
+} from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { pedirJson } from "@/lib/api-cliente";
 import { ROTULO_TURNO } from "@/lib/validacao-turmas-alunos";
 
@@ -60,28 +83,48 @@ type Historico = {
 type Resultado = { chave: string; dados: Historico | null; erro: string | null };
 
 const MENSAGEM_ERRO = "Não foi possível carregar o histórico do aluno. Tente novamente.";
-const FOCO = "rounded focus-visible:outline-2 focus-visible:outline-offset-2";
 
-function Dado({ rotulo, valor }: { rotulo: string; valor: string }) {
+function Dado({
+  rotulo,
+  icone: Icone,
+  tabular = false,
+  children,
+}: {
+  rotulo: string;
+  icone: LucideIcon;
+  tabular?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <div className="min-w-0">
-      <dt className="text-sm font-semibold text-gray-600">{rotulo}</dt>
-      <dd className="break-words">{valor}</dd>
+    <div className="flex min-w-0 items-start gap-2.5 rounded-[12px] bg-subtil px-3.5 py-2.5">
+      <Icone aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-texto-suave" />
+      <div className="min-w-0">
+        <dt className="text-xs font-medium text-texto-suave">{rotulo}</dt>
+        <dd
+          className={`mt-0.5 break-words text-sm font-semibold text-texto ${
+            tabular ? "tabular-nums" : ""
+          }`}
+        >
+          {children}
+        </dd>
+      </div>
     </div>
   );
 }
 
 function CartaoMedida({ medida }: { medida: Medida }) {
   return (
-    <li className="min-w-0 border-l-4 border-gray-300 pl-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="font-semibold break-words">{medida.tipo}</span>
+    <li className="min-w-0 rounded-[12px] border border-borda border-l-[3px] border-l-destaque bg-subtil p-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="break-words text-sm font-semibold text-texto">{medida.tipo}</span>
         <BadgeEstadoMedida estado={medida.estado} />
       </div>
-      <p className="mt-1 whitespace-pre-wrap break-words">{medida.descricao}</p>
-      <p className="mt-1 text-sm break-words text-gray-600">
-        Aplicada em {dataParaMostrar(medida.dataAplicacao)} por {medida.autor.nome}. Actualizada em{" "}
-        {instanteParaMostrar(medida.actualizadoEm)}.
+      <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-texto-secundario">
+        {medida.descricao}
+      </p>
+      <p className="mt-2 break-words text-xs tabular-nums text-texto-suave">
+        Aplicada em {dataParaMostrar(medida.dataAplicacao)} por {medida.autor.nome} · Actualizada
+        em {instanteParaMostrar(medida.actualizadoEm)}
       </p>
     </li>
   );
@@ -89,15 +132,18 @@ function CartaoMedida({ medida }: { medida: Medida }) {
 
 function CartaoOcorrencia({ ocorrencia }: { ocorrencia: Ocorrencia }) {
   return (
-    <li className="min-w-0 rounded-lg border border-gray-300 bg-white p-4 md:p-6">
+    <li className="cartao-superficie min-w-0 p-5 md:p-6">
       <article className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <h3 className="text-lg font-semibold break-words">
-            <Link href={`/ocorrencias/${ocorrencia.id}`} className={`underline ${FOCO}`}>
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between">
+          <h3 className="min-w-0 text-lg font-bold leading-snug text-texto break-words">
+            <Link
+              href={`/ocorrencias/${ocorrencia.id}`}
+              className="rounded transition-colors hover:text-marinho hover:underline"
+            >
               {ocorrencia.titulo}
             </Link>
           </h3>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex shrink-0 flex-wrap gap-2">
             <Badge tom="neutro" icone={Tag}>
               {ocorrencia.categoria}
             </Badge>
@@ -105,38 +151,49 @@ function CartaoOcorrencia({ ocorrencia }: { ocorrencia: Ocorrencia }) {
           </div>
         </div>
 
-        <dl className="grid gap-3 sm:grid-cols-3">
-          <Dado
-            rotulo="Data e hora"
-            valor={`${dataParaMostrar(ocorrencia.data)}, ${ocorrencia.hora}`}
-          />
-          <Dado rotulo="Local" valor={ocorrencia.local} />
-          <Dado rotulo="Registada por" valor={ocorrencia.autor.nome} />
+        <dl className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          <Dado rotulo="Data e hora" icone={CalendarDays} tabular>
+            {`${dataParaMostrar(ocorrencia.data)}, ${ocorrencia.hora}`}
+          </Dado>
+          <Dado rotulo="Local" icone={MapPin}>
+            {ocorrencia.local}
+          </Dado>
+          <Dado rotulo="Registada por" icone={User}>
+            {ocorrencia.autor.nome}
+          </Dado>
         </dl>
 
-        <p className="whitespace-pre-wrap break-words">{ocorrencia.descricao}</p>
+        <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-texto-secundario">
+          {ocorrencia.descricao}
+        </p>
 
         {ocorrencia.observacao && (
-          <p className="whitespace-pre-wrap break-words">
-            <span className="font-semibold">Observação sobre o aluno: </span>
-            {ocorrencia.observacao}
-          </p>
+          <div className="rounded-[12px] border border-blue-200/70 bg-destaque-suave px-4 py-3 text-sm text-texto">
+            <span className="font-semibold text-marinho">Observação sobre o aluno: </span>
+            <span className="whitespace-pre-wrap break-words text-texto-secundario">
+              {ocorrencia.observacao}
+            </span>
+          </div>
         )}
 
-        <div className="border-t border-gray-300 pt-4">
+        <div className="border-t border-borda pt-4">
           {ocorrencia.medidas.length === 0 ? (
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-texto-suave">
               Sem medidas aplicadas a este aluno nesta ocorrência.
             </p>
           ) : (
-            <>
-              <h4 className="font-semibold">Medidas</h4>
-              <ul className="mt-3 flex flex-col gap-4">
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <ShieldCheck aria-hidden="true" className="size-4 text-marinho" />
+                <h4 className="text-sm font-bold text-texto">Medidas</h4>
+                <Badge tom="neutro">{ocorrencia.medidas.length}</Badge>
+              </div>
+              <ul className="flex flex-col gap-3">
                 {ocorrencia.medidas.map((medida) => (
                   <CartaoMedida key={medida.id} medida={medida} />
                 ))}
               </ul>
-            </>
+            </div>
           )}
         </div>
       </article>
@@ -169,19 +226,23 @@ export function HistoricoAluno({ alunoId }: { alunoId: number }) {
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      <Link href="/alunos" className={`inline-flex items-center gap-2 self-start font-semibold underline ${FOCO}`}>
-        <ArrowLeft aria-hidden="true" className="size-5" />
+      <Link
+        href="/alunos"
+        className="inline-flex items-center gap-2 self-start rounded-[10px] px-1 py-1 text-sm font-semibold text-texto-secundario transition-colors hover:text-marinho hover:underline"
+      >
+        <ArrowLeft aria-hidden="true" className="size-4" />
         Voltar aos alunos
       </Link>
 
       {!actual && (
-        <div aria-busy="true" className="rounded-lg border border-gray-300 bg-white p-6">
-          <p role="status" className="flex items-center gap-2 font-medium text-gray-600">
-            <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />A carregar…
+        <div aria-busy="true" className="cartao-superficie p-6">
+          <p role="status" className="flex items-center gap-2 text-sm font-medium text-texto-secundario">
+            <LoaderCircle aria-hidden="true" className="size-4 animate-spin text-marinho" />A
+            carregar histórico…
           </p>
           <div className="mt-4 flex flex-col gap-3">
             {[0, 1, 2].map((indice) => (
-              <div key={indice} className="h-12 animate-pulse rounded bg-gray-200" />
+              <div key={indice} className="h-12 animate-pulse rounded-[10px] bg-neutro-fundo" />
             ))}
           </div>
         </div>
@@ -198,31 +259,64 @@ export function HistoricoAluno({ alunoId }: { alunoId: number }) {
 
       {historico && (
         <>
-          <header className="rounded-lg border border-gray-300 bg-white p-4 md:p-6">
-            <div className="flex flex-col items-start gap-3 sm:flex-row sm:justify-between">
-              <h1 className="min-w-0 text-2xl font-bold break-words text-gray-800 lg:text-[28px] lg:leading-9">
-                {historico.aluno.nomeCompleto}
-              </h1>
-              <BadgeActivo activo={historico.aluno.estado === "ACTIVO"} />
+          <header className="cartao-superficie p-5 md:p-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-center gap-4">
+                <Avatar nome={historico.aluno.nomeCompleto} tamanho="lg" />
+                <div className="min-w-0">
+                  <h1 className="break-words text-2xl font-bold leading-tight tracking-tight text-texto lg:text-[28px]">
+                    {historico.aluno.nomeCompleto}
+                  </h1>
+                  <p className="mt-1 text-sm tabular-nums text-texto-secundario">
+                    Processo n.º {historico.aluno.numeroProcesso} ·{" "}
+                    {historico.aluno.turma.designacao}
+                  </p>
+                </div>
+              </div>
+              <div className="self-start sm:self-center">
+                <BadgeActivo activo={historico.aluno.estado === "ACTIVO"} />
+              </div>
             </div>
-            <dl className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <Dado rotulo="N.º de processo" valor={historico.aluno.numeroProcesso} />
-              <Dado rotulo="Turma" valor={historico.aluno.turma.designacao} />
-              <Dado rotulo="Turno" valor={ROTULO_TURNO[historico.aluno.turma.turno]} />
-              <Dado rotulo="Curso" valor={historico.aluno.turma.curso} />
-              <Dado rotulo="Classe" valor={historico.aluno.turma.classe} />
-              <Dado rotulo="Ano lectivo" valor={historico.aluno.turma.anoLectivo} />
+
+            <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <Dado rotulo="N.º de processo" icone={Hash} tabular>
+                {historico.aluno.numeroProcesso}
+              </Dado>
+              <Dado rotulo="Turma" icone={School}>
+                {historico.aluno.turma.designacao}
+              </Dado>
+              <Dado rotulo="Turno" icone={Clock}>
+                <BadgeTurno turno={ROTULO_TURNO[historico.aluno.turma.turno]} />
+              </Dado>
+              <Dado rotulo="Curso" icone={BookOpen}>
+                {historico.aluno.turma.curso}
+              </Dado>
+              <Dado rotulo="Classe" icone={GraduationCap}>
+                {historico.aluno.turma.classe}
+              </Dado>
+              <Dado rotulo="Ano lectivo" icone={CalendarDays} tabular>
+                {historico.aluno.turma.anoLectivo}
+              </Dado>
             </dl>
           </header>
 
           <section aria-labelledby="titulo-historico" className="flex flex-col gap-4">
-            <h2 id="titulo-historico" className="text-xl font-bold text-gray-800">
-              Histórico
-            </h2>
+            <div className="flex items-center gap-2.5">
+              <h2 id="titulo-historico" className="text-xl font-bold tracking-tight text-texto">
+                Histórico
+              </h2>
+              <Badge tom="neutro">{historico.ocorrencias.length}</Badge>
+            </div>
+
             {historico.ocorrencias.length === 0 ? (
-              <p className="rounded-lg border border-gray-300 bg-white p-6 text-center">
-                Este aluno ainda não tem ocorrências nem medidas registadas.
-              </p>
+              <div className="cartao-superficie">
+                <EmptyState
+                  icone={ClipboardList}
+                  titulo="Sem registos no histórico"
+                  descricao="Este aluno ainda não tem ocorrências nem medidas registadas."
+                  compacto
+                />
+              </div>
             ) : (
               <ol className="flex flex-col gap-4">
                 {historico.ocorrencias.map((ocorrencia) => (

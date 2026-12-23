@@ -2,9 +2,10 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { AlertBanner } from "@/components/ui/AlertBanner";
+import { Avatar } from "@/components/ui/Avatar";
 import { BadgeEstadoMedida } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Seletor } from "@/components/ui/Campo";
+import { NotaCamposObrigatorios, Seletor } from "@/components/ui/Campo";
 import { Modal } from "@/components/ui/Modal";
 import { pedirJson } from "@/lib/api-cliente";
 import {
@@ -22,7 +23,7 @@ type Props = {
 
 export function ModalEstadoMedida({ medida, aoFechar, aoGuardar }: Props) {
   return (
-    <Modal aberto={medida !== null} aoFechar={aoFechar} titulo="Actualizar estado">
+    <Modal aberto={medida !== null} aoFechar={aoFechar} titulo="Actualizar estado" largura="sm">
       {medida && (
         <FormularioEstado medida={medida} aoFechar={aoFechar} aoGuardar={aoGuardar} />
       )}
@@ -70,10 +71,19 @@ function FormularioEstado({ medida, aoFechar, aoGuardar }: Props & { medida: Med
     <form onSubmit={guardar} noValidate className="flex min-w-0 flex-col gap-4">
       {erroGeral && <AlertBanner tipo="erro">{erroGeral}</AlertBanner>}
 
-      <div className="flex min-w-0 flex-col items-start gap-1 text-gray-800">
-        <p className="break-words font-semibold">{medida.aluno.nomeCompleto}</p>
-        <p>Tipo: {medida.tipo}</p>
-        <BadgeEstadoMedida estado={medida.estado} />
+      <NotaCamposObrigatorios />
+
+      <div className="flex min-w-0 flex-col gap-2.5 rounded-[12px] border border-borda bg-subtil p-3.5">
+        <div className="flex items-center gap-2.5">
+          <Avatar nome={medida.aluno.nomeCompleto} tamanho="sm" />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-texto">{medida.aluno.nomeCompleto}</p>
+            <p className="truncate text-xs text-texto-suave">{medida.tipo}</p>
+          </div>
+        </div>
+        <div>
+          <BadgeEstadoMedida estado={medida.estado} />
+        </div>
       </div>
 
       <Seletor
@@ -91,11 +101,21 @@ function FormularioEstado({ medida, aoFechar, aoGuardar }: Props & { medida: Med
         erro={erroCampo}
       />
 
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button variante="secundario" onClick={aoFechar} desactivado={aGuardar}>
+      <div className="mt-1 flex flex-col-reverse gap-2.5 border-t border-borda pt-4 sm:flex-row sm:justify-end">
+        <Button
+          variante="secundario"
+          onClick={aoFechar}
+          desactivado={aGuardar}
+          className="w-full sm:w-auto"
+        >
           Cancelar
         </Button>
-        <Button type="submit" aProcessar={aGuardar} textoAProcessar="A guardar…">
+        <Button
+          type="submit"
+          aProcessar={aGuardar}
+          textoAProcessar="A guardar…"
+          className="w-full sm:w-auto"
+        >
           Actualizar estado
         </Button>
       </div>

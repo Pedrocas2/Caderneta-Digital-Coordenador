@@ -1,10 +1,11 @@
 "use client";
 
+import { Lock, Mail } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { Button } from "@/components/ui/Button";
-import { Campo, CampoPalavraPasse } from "@/components/ui/Campo";
+import { Campo, CampoPalavraPasse, NotaCamposObrigatorios } from "@/components/ui/Campo";
 import { PAGINA_INICIAL } from "@/lib/acesso";
 import { pedirJson } from "@/lib/api-cliente";
 import type { PerfilUtilizador } from "@/lib/auth";
@@ -69,9 +70,7 @@ export function FormularioLogin({ sessaoInvalida }: { sessaoInvalida: boolean })
       )}
       {erroGeral && <AlertBanner tipo="erro">{erroGeral}</AlertBanner>}
 
-      <p className="text-sm text-gray-600">
-        Os campos com (obrigatório) têm de ser preenchidos.
-      </p>
+      <NotaCamposObrigatorios />
 
       <Campo
         id="email"
@@ -79,6 +78,8 @@ export function FormularioLogin({ sessaoInvalida }: { sessaoInvalida: boolean })
         type="email"
         rotulo="E-mail"
         obrigatorio
+        iconeEsquerda={Mail}
+        placeholder="nome@escola.ao"
         autoComplete="username"
         inputMode="email"
         value={email}
@@ -91,13 +92,21 @@ export function FormularioLogin({ sessaoInvalida }: { sessaoInvalida: boolean })
         name="password"
         rotulo="Palavra-passe"
         obrigatorio
+        iconeEsquerda={Lock}
+        placeholder="Introduza a sua palavra-passe"
         autoComplete="current-password"
         value={password}
         onChange={(evento) => setPassword(evento.target.value)}
         erro={erros.password}
       />
 
-      <Button type="submit" larguraTotal aProcessar={aEntrar} textoAProcessar="A entrar…">
+      <Button
+        type="submit"
+        larguraTotal
+        aProcessar={aEntrar}
+        textoAProcessar="A entrar…"
+        className="mt-1"
+      >
         Entrar
       </Button>
     </form>

@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { Button } from "@/components/ui/Button";
-import { Campo, Seletor } from "@/components/ui/Campo";
+import { Campo, NotaCamposObrigatorios, Seletor } from "@/components/ui/Campo";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import type { Turma } from "@/components/turmas/FormularioTurma";
 import { pedirJson } from "@/lib/api-cliente";
@@ -43,8 +43,6 @@ type Props = {
   aoGuardado: (mensagem: string) => void;
 };
 
-// Formulário de criar/editar aluno. Vive dentro do <Modal>, que só monta o conteúdo
-// enquanto está aberto: cada abertura arranca com o formulário limpo.
 export function FormularioAluno({ aluno, turmas, aoCancelar, aoGuardado }: Props) {
   const [nomeCompleto, setNomeCompleto] = useState(aluno?.nomeCompleto ?? "");
   const [numeroProcesso, setNumeroProcesso] = useState(aluno?.numeroProcesso ?? "");
@@ -55,7 +53,6 @@ export function FormularioAluno({ aluno, turmas, aoCancelar, aoGuardado }: Props
   const [aGuardar, setAGuardar] = useState(false);
   const [confirmarInactivo, setConfirmarInactivo] = useState(false);
 
-  // Só turmas activas; ao editar mantém-se a turma actual do aluno mesmo que esteja inactiva.
   const opcoesTurma = turmas
     .filter((turma) => turma.activa || turma.id === aluno?.turma.id)
     .map((turma) => ({
@@ -119,7 +116,6 @@ export function FormularioAluno({ aluno, turmas, aoCancelar, aoGuardado }: Props
       return;
     }
 
-    // RNF03: passar um aluno a inactivo pede confirmação antes de gravar.
     if (passaAInactivo) {
       setConfirmarInactivo(true);
       return;
@@ -132,14 +128,13 @@ export function FormularioAluno({ aluno, turmas, aoCancelar, aoGuardado }: Props
       <form onSubmit={aoSubmeter} noValidate className="flex flex-col gap-4">
         {erroGeral && <AlertBanner tipo="erro">{erroGeral}</AlertBanner>}
 
-        <p className="text-sm text-gray-600">
-          Os campos com (obrigatório) têm de ser preenchidos.
-        </p>
+        <NotaCamposObrigatorios />
 
         <Campo
           id={ID_CAMPO.nomeCompleto}
           rotulo="Nome completo"
           obrigatorio
+          placeholder="Ex.: Bruna Kiala"
           ajuda="Use apenas nomes fictícios."
           autoComplete="off"
           data-foco-inicial
@@ -152,43 +147,37 @@ export function FormularioAluno({ aluno, turmas, aoCancelar, aoGuardado }: Props
           id={ID_CAMPO.numeroProcesso}
           rotulo="N.º de processo"
           obrigatorio
-          ajuda="Exemplo: 2026-0101."
+          placeholder="Ex.: 2026-0101"
           autoComplete="off"
           value={numeroProcesso}
           onChange={(evento) => setNumeroProcesso(evento.target.value)}
           erro={erros.numeroProcesso}
         />
 
-        <Seletor
-          id={ID_CAMPO.turmaId}
-          rotulo="Turma"
-          obrigatorio
-          textoInicial="Escolha a turma"
-          opcoes={opcoesTurma}
-          value={turmaId}
-          onChange={(evento) => setTurmaId(evento.target.value)}
-          erro={erros.turmaId}
-        />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Seletor
+            id={ID_CAMPO.turmaId}
+            rotulo="Turma"
+            obrigatorio
+            textoInicial="Escolha a turma"
+            opcoes={opcoesTurma}
+            value={turmaId}
+            onChange={(evento) => setTurmaId(evento.target.value)}
+            erro={erros.turmaId}
+          />
 
-        <Seletor
-          id={ID_CAMPO.estado}
-          rotulo="Estado"
-          obrigatorio
-          opcoes={OPCOES_ESTADO}
-          value={estado}
-          onChange={(evento) => setEstado(evento.target.value)}
-          erro={erros.estado}
-        />
+          <Seletor
+            id={ID_CAMPO.estado}
+            rotulo="Estado"
+            obrigatorio
+            opcoes={OPCOES_ESTADO}
+            value={estado}
+            onChange={(evento) => setEstado(evento.target.value)}
+            erro={erros.estado}
+          />
+        </div>
 
-        <div className="flex flex-col gap-3 pt-2 sm:flex-row-reverse sm:justify-start">
-          <Button
-            type="submit"
-            aProcessar={aGuardar}
-            textoAProcessar="A guardar…"
-            className="w-full sm:w-auto"
-          >
-            Guardar
-          </Button>
+        <div className="mt-1 flex flex-col-reverse gap-2.5 border-t border-borda pt-4 sm:flex-row sm:justify-end">
           <Button
             variante="secundario"
             desactivado={aGuardar}
@@ -196,6 +185,14 @@ export function FormularioAluno({ aluno, turmas, aoCancelar, aoGuardado }: Props
             className="w-full sm:w-auto"
           >
             Cancelar
+          </Button>
+          <Button
+            type="submit"
+            aProcessar={aGuardar}
+            textoAProcessar="A guardar…"
+            className="w-full sm:w-auto"
+          >
+            Guardar
           </Button>
         </div>
       </form>

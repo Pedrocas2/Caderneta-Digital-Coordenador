@@ -1,28 +1,45 @@
 import { LoaderCircle } from "lucide-react";
 import type { ButtonHTMLAttributes } from "react";
 
-type Variante = "primario" | "secundario" | "perigo";
+type Variante = "primario" | "secundario" | "perigo" | "perigo-subtil" | "fantasma";
+type Tamanho = "md" | "sm";
 
 const VARIANTES: Record<Variante, string> = {
-  primario: "border-marinho bg-marinho text-white hover:border-marinho-escuro hover:bg-marinho-escuro",
-  secundario: "border-marinho bg-white text-marinho hover:bg-secundario-hover",
-  perigo: "border-erro bg-erro text-white hover:border-erro-escuro hover:bg-erro-escuro",
+  primario:
+    "border-transparent bg-marinho text-white shadow-xs hover:bg-marinho-escuro",
+  secundario:
+    "border-borda bg-white text-texto hover:border-borda-input hover:bg-subtil",
+  perigo:
+    "border-transparent bg-erro text-white shadow-xs hover:bg-erro-escuro",
+  "perigo-subtil":
+    "border-borda bg-white text-texto-secundario hover:border-red-200 hover:bg-erro-fundo hover:text-erro",
+  fantasma:
+    "border-transparent bg-transparent text-texto-secundario hover:bg-neutro-fundo hover:text-texto",
 };
 
-const DESACTIVADO = "cursor-not-allowed border-gray-200 bg-gray-200 text-gray-500";
+const TAMANHOS: Record<Tamanho, string> = {
+  md: "min-h-11 px-4 text-sm",
+  sm: "min-h-9 px-3 text-xs",
+};
+
+const DESACTIVADO = "cursor-not-allowed border-borda bg-neutro-fundo text-texto-suave shadow-none";
 
 type ButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "disabled"> & {
   variante?: Variante;
+  tamanho?: Tamanho;
+  pilula?: boolean;
   aProcessar?: boolean;
   textoAProcessar?: string;
   desactivado?: boolean;
   larguraTotal?: boolean;
 };
 
-// Usa aria-disabled em vez de disabled (Design Guide 5.1): o botão continua focável
-// e o motivo pode ser explicado por texto ao lado. Os cliques são ignorados à mão.
+// Usa aria-disabled em vez de disabled: o botão continua focável
+// e o motivo pode ser explicado por texto ou tooltip.
 export function Button({
   variante = "primario",
+  tamanho = "md",
+  pilula = false,
   aProcessar = false,
   textoAProcessar,
   desactivado = false,
@@ -35,6 +52,7 @@ export function Button({
 }: ButtonProps) {
   const bloqueado = desactivado || aProcessar;
   const estilo = desactivado ? DESACTIVADO : VARIANTES[variante];
+  const raio = pilula ? "rounded-full" : "rounded-[10px]";
 
   return (
     <button
@@ -49,11 +67,13 @@ export function Button({
         }
         onClick?.(evento);
       }}
-      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-md border-2 px-4 text-base font-semibold transition-colors ${estilo} ${
+      className={`inline-flex items-center justify-center gap-2 whitespace-nowrap border font-semibold transition-[background-color,border-color,color,box-shadow,transform] duration-150 ${
+        bloqueado ? "" : "active:scale-[0.98]"
+      } ${TAMANHOS[tamanho]} ${raio} ${estilo} ${
         aProcessar ? "cursor-wait" : ""
       } ${larguraTotal ? "w-full" : ""} ${className}`}
     >
-      {aProcessar && <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />}
+      {aProcessar && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}
       {aProcessar && textoAProcessar ? textoAProcessar : children}
     </button>
   );

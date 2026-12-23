@@ -1,12 +1,24 @@
 "use client";
 
-import { ArrowLeft, LoaderCircle, Tag } from "lucide-react";
+import {
+  ArrowLeft,
+  CalendarDays,
+  Clock,
+  History,
+  LoaderCircle,
+  MapPin,
+  Tag,
+  User,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { SecaoMedidas } from "@/components/medidas/SecaoMedidas";
-import { instanteParaMostrar, dataParaMostrar } from "@/components/ocorrencias/formatacao";
+import { dataParaMostrar, instanteParaMostrar } from "@/components/ocorrencias/formatacao";
 import { AlertBanner } from "@/components/ui/AlertBanner";
-import { Badge, BadgeEstadoOcorrencia } from "@/components/ui/Badge";
+import { Avatar } from "@/components/ui/Avatar";
+import { Badge, BadgeEstadoOcorrencia, BadgeTurno } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Seletor } from "@/components/ui/Campo";
 import { pedirJson } from "@/lib/api-cliente";
@@ -26,15 +38,44 @@ const OPCOES_ESTADO = ESTADOS_OCORRENCIA.map((valor) => ({
   valor,
   texto: ROTULO_ESTADO_OCORRENCIA[valor],
 }));
-const CLASSE_VOLTAR =
-  "inline-flex min-h-11 items-center gap-1 self-start font-semibold text-foco underline";
 
 function LinkVoltar() {
   return (
-    <Link href="/ocorrencias" className={CLASSE_VOLTAR}>
-      <ArrowLeft aria-hidden="true" className="size-5" />
+    <Link
+      href="/ocorrencias"
+      className="inline-flex items-center gap-2 self-start rounded-[10px] px-1 py-1 text-sm font-semibold text-texto-secundario transition-colors hover:text-marinho hover:underline"
+    >
+      <ArrowLeft aria-hidden="true" className="size-4" />
       Voltar às ocorrências
     </Link>
+  );
+}
+
+function DadoDetalhe({
+  rotulo,
+  icone: Icone,
+  tabular = false,
+  children,
+}: {
+  rotulo: string;
+  icone: LucideIcon;
+  tabular?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex min-w-0 items-start gap-2.5 rounded-[12px] bg-subtil px-3.5 py-2.5">
+      <Icone aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-texto-suave" />
+      <div className="min-w-0">
+        <dt className="text-xs font-medium text-texto-suave">{rotulo}</dt>
+        <dd
+          className={`mt-0.5 break-words text-sm font-semibold text-texto ${
+            tabular ? "tabular-nums" : ""
+          }`}
+        >
+          {children}
+        </dd>
+      </div>
+    </div>
   );
 }
 
@@ -91,7 +132,6 @@ export function DetalheOcorrencia({ ocorrenciaId, somenteLeitura, criada }: Prop
 
   function fecharCriada() {
     setMostrarCriada(false);
-    // Limpa o ?criada=1 do endereço, para o aviso não voltar ao recarregar a página.
     window.history.replaceState(null, "", window.location.pathname);
   }
 
@@ -116,20 +156,22 @@ export function DetalheOcorrencia({ ocorrenciaId, somenteLeitura, criada }: Prop
       setMensagem({
         id: Date.now(),
         tipo: "erro",
-        texto: resposta.campos.estado ?? resposta.erro ?? "Não foi possível guardar. Tente novamente.",
+        texto:
+          resposta.campos.estado ?? resposta.erro ?? "Não foi possível guardar. Tente novamente.",
       });
     }
   }
 
   if (carregando) {
     return (
-      <div aria-busy="true" className="rounded-lg border border-gray-300 bg-white p-6">
-        <p className="flex items-center gap-2 font-medium text-gray-600">
-          <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />A carregar…
+      <div aria-busy="true" className="cartao-superficie p-6">
+        <p className="flex items-center gap-2 text-sm font-medium text-texto-secundario">
+          <LoaderCircle aria-hidden="true" className="size-4 animate-spin text-marinho" />A
+          carregar ocorrência…
         </p>
         <div className="mt-4 flex flex-col gap-3">
           {[0, 1, 2].map((indice) => (
-            <div key={indice} className="h-12 animate-pulse rounded bg-gray-200" />
+            <div key={indice} className="h-12 animate-pulse rounded-[10px] bg-neutro-fundo" />
           ))}
         </div>
       </div>
@@ -161,7 +203,7 @@ export function DetalheOcorrencia({ ocorrenciaId, somenteLeitura, criada }: Prop
       )}
 
       <div className="flex flex-col gap-3">
-        <h1 className="text-2xl font-bold text-gray-800 break-words lg:text-[28px] lg:leading-9">
+        <h1 className="break-words text-2xl font-bold leading-tight tracking-tight text-texto lg:text-[28px]">
           {ocorrencia.titulo}
         </h1>
         <div className="flex flex-wrap gap-2">
@@ -172,49 +214,70 @@ export function DetalheOcorrencia({ ocorrenciaId, somenteLeitura, criada }: Prop
         </div>
       </div>
 
-      <section className="rounded-lg border border-gray-300 bg-white p-4 sm:p-6">
-        <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <dt className="text-sm font-semibold text-gray-600">Data e hora</dt>
-            <dd>
-              {dataParaMostrar(ocorrencia.data)} {ocorrencia.hora}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-sm font-semibold text-gray-600">Local</dt>
-            <dd className="break-words">{ocorrencia.local}</dd>
-          </div>
-          <div>
-            <dt className="text-sm font-semibold text-gray-600">Autor</dt>
-            <dd>{ocorrencia.autor.nome}</dd>
-          </div>
-          <div>
-            <dt className="text-sm font-semibold text-gray-600">Registada em</dt>
-            <dd>{instanteParaMostrar(ocorrencia.criadoEm)}</dd>
-          </div>
-          <div>
-            <dt className="text-sm font-semibold text-gray-600">Actualizada em</dt>
-            <dd>{instanteParaMostrar(ocorrencia.actualizadoEm)}</dd>
-          </div>
+      <section className="cartao-superficie p-5 sm:p-6">
+        <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <DadoDetalhe rotulo="Data e hora" icone={CalendarDays} tabular>
+            {`${dataParaMostrar(ocorrencia.data)} ${ocorrencia.hora}`}
+          </DadoDetalhe>
+          <DadoDetalhe rotulo="Local" icone={MapPin}>
+            {ocorrencia.local}
+          </DadoDetalhe>
+          <DadoDetalhe rotulo="Autor" icone={User}>
+            {ocorrencia.autor.nome}
+          </DadoDetalhe>
+          <DadoDetalhe rotulo="Registada em" icone={Clock} tabular>
+            {instanteParaMostrar(ocorrencia.criadoEm)}
+          </DadoDetalhe>
+          <DadoDetalhe rotulo="Actualizada em" icone={History} tabular>
+            {instanteParaMostrar(ocorrencia.actualizadoEm)}
+          </DadoDetalhe>
         </dl>
 
-        <h2 className="mt-6 text-lg font-semibold">Descrição</h2>
-        <p className="mt-2 whitespace-pre-wrap break-words">{ocorrencia.descricao}</p>
+        <div className="mt-5 border-t border-borda pt-5">
+          <h2 className="text-base font-bold text-texto">Descrição</h2>
+          <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-texto-secundario">
+            {ocorrencia.descricao}
+          </p>
+        </div>
       </section>
 
-      <section aria-labelledby="titulo-alunos-envolvidos" className="flex flex-col gap-3">
-        <h2 id="titulo-alunos-envolvidos" className="text-lg font-semibold">
-          Alunos envolvidos
-        </h2>
-        <ul className="flex flex-col gap-3">
+      <section aria-labelledby="titulo-alunos-envolvidos" className="cartao-superficie p-5 sm:p-6">
+        <div className="flex items-center gap-2">
+          <Users aria-hidden="true" className="size-4 text-marinho" />
+          <h2 id="titulo-alunos-envolvidos" className="text-lg font-bold tracking-tight text-texto">
+            Alunos envolvidos
+          </h2>
+          <Badge tom="neutro">{ocorrencia.alunos.length}</Badge>
+        </div>
+        <ul className="mt-4 flex flex-col gap-3">
           {ocorrencia.alunos.map((aluno) => (
-            <li key={aluno.id} className="rounded-lg border border-gray-300 bg-white p-4">
-              <p className="font-semibold break-words">{aluno.nomeCompleto}</p>
-              <p className="text-gray-600">
-                {aluno.turma.designacao} ({ROTULO_TURNO[aluno.turma.turno]}) · N.º de processo:{" "}
-                {aluno.numeroProcesso}
-              </p>
-              {aluno.observacao && <p className="mt-1 break-words">{aluno.observacao}</p>}
+            <li
+              key={aluno.id}
+              className="flex flex-col gap-2 rounded-[14px] border border-borda bg-subtil p-4"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-3">
+                  <Avatar nome={aluno.nomeCompleto} tamanho="md" />
+                  <div className="min-w-0">
+                    <Link
+                      href={`/alunos/${aluno.id}`}
+                      className="break-words text-sm font-semibold text-texto transition-colors hover:text-marinho hover:underline"
+                    >
+                      {aluno.nomeCompleto}
+                    </Link>
+                    <p className="text-xs tabular-nums text-texto-suave">
+                      {aluno.turma.designacao} · Processo n.º {aluno.numeroProcesso}
+                    </p>
+                  </div>
+                </div>
+                <BadgeTurno turno={ROTULO_TURNO[aluno.turma.turno]} />
+              </div>
+              {aluno.observacao && (
+                <p className="rounded-[10px] border border-blue-200/60 bg-white px-3 py-2 text-sm text-texto-secundario break-words">
+                  <span className="font-semibold text-marinho">Observação: </span>
+                  {aluno.observacao}
+                </p>
+              )}
             </li>
           ))}
         </ul>
@@ -223,12 +286,12 @@ export function DetalheOcorrencia({ ocorrenciaId, somenteLeitura, criada }: Prop
       {!somenteLeitura && (
         <section
           aria-labelledby="titulo-estado"
-          className="flex flex-col gap-4 rounded-lg border border-gray-300 bg-white p-4 sm:p-6"
+          className="cartao-superficie flex flex-col gap-4 p-5 sm:p-6"
         >
-          <h2 id="titulo-estado" className="text-lg font-semibold">
+          <h2 id="titulo-estado" className="text-lg font-bold tracking-tight text-texto">
             Estado da ocorrência
           </h2>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div className="sm:w-72">
               <Seletor
                 id="ocorrencia-estado"

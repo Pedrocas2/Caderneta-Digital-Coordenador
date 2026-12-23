@@ -7,20 +7,23 @@ import {
   Clock,
   Eye,
   ShieldCheck,
+  Sun,
+  Sunset,
   type LucideIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import type { PerfilUtilizador } from "@/lib/auth";
 
-// Cores do Design Guide 3.2. Todo o badge leva texto + ícone + cor (RNF04).
 const TONS = {
-  administrador: "bg-slate-200 text-slate-800",
-  coordenador: "bg-info-fundo text-info",
-  direccao: "bg-violet-100 text-violet-800",
-  sucesso: "bg-sucesso-fundo text-sucesso",
-  aviso: "bg-aviso-fundo text-aviso",
-  info: "bg-info-fundo text-info",
-  neutro: "bg-gray-200 text-gray-700",
+  administrador: "bg-neutro-fundo text-neutro ring-slate-300/80",
+  coordenador: "bg-info-fundo text-info ring-blue-200/80",
+  direccao: "bg-roxo-fundo text-roxo ring-purple-200/80",
+  sucesso: "bg-sucesso-fundo text-sucesso ring-emerald-200/80",
+  aviso: "bg-aviso-fundo text-aviso ring-amber-200/80",
+  info: "bg-info-fundo text-info ring-blue-200/80",
+  neutro: "bg-neutro-fundo text-neutro ring-slate-200/90",
+  perigo: "bg-erro-fundo text-erro ring-red-200/80",
+  barra: "bg-white/15 text-white ring-white/20",
 } as const;
 
 export type TomBadge = keyof typeof TONS;
@@ -28,17 +31,22 @@ export type TomBadge = keyof typeof TONS;
 export function Badge({
   tom,
   icone: Icone,
+  title,
+  className = "",
   children,
 }: {
   tom: TomBadge;
-  icone: LucideIcon;
+  icone?: LucideIcon;
+  title?: string;
+  className?: string;
   children: ReactNode;
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-sm font-semibold ring-1 ring-inset ring-current/20 ${TONS[tom]}`}
+      title={title}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${TONS[tom]} ${className}`}
     >
-      <Icone aria-hidden="true" className="size-4 shrink-0" />
+      {Icone && <Icone aria-hidden="true" className="size-3.5 shrink-0" />}
       {children}
     </span>
   );
@@ -52,11 +60,38 @@ const PERFIS: Record<PerfilUtilizador, DadosBadge> = {
   DIRECCAO: { texto: "Direcção", tom: "direccao", icone: Eye },
 };
 
-export function BadgePerfil({ perfil }: { perfil: PerfilUtilizador }) {
+export function BadgePerfil({
+  perfil,
+  naBarra = false,
+}: {
+  perfil: PerfilUtilizador;
+  naBarra?: boolean;
+}) {
   const dados = PERFIS[perfil];
   return (
-    <Badge tom={dados.tom} icone={dados.icone}>
+    <Badge tom={naBarra ? "barra" : dados.tom} icone={dados.icone}>
       {dados.texto}
+    </Badge>
+  );
+}
+
+export function BadgeSoLeitura({ naBarra = false }: { naBarra?: boolean }) {
+  return (
+    <Badge
+      tom={naBarra ? "barra" : "info"}
+      icone={Eye}
+      title="Pode consultar a informação, mas não pode criar nem alterar registos."
+    >
+      Só leitura
+    </Badge>
+  );
+}
+
+export function BadgeTurno({ turno }: { turno: string }) {
+  const manha = turno.toLowerCase().includes("manh");
+  return (
+    <Badge tom={manha ? "info" : "aviso"} icone={manha ? Sun : Sunset}>
+      {turno}
     </Badge>
   );
 }

@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { Button } from "@/components/ui/Button";
-import { Campo, Seletor } from "@/components/ui/Campo";
+import { Campo, NotaCamposObrigatorios, Seletor } from "@/components/ui/Campo";
 import { pedirJson } from "@/lib/api-cliente";
 import {
   ROTULO_TURNO,
@@ -48,8 +48,6 @@ type Props = {
   aoGuardado: (mensagem: string) => void;
 };
 
-// Formulário de criar/editar turma. Vive dentro do <Modal>, que só monta o conteúdo
-// enquanto está aberto: cada abertura arranca com o formulário limpo.
 export function FormularioTurma({ turma, aoCancelar, aoGuardado }: Props) {
   const [designacao, setDesignacao] = useState(turma?.designacao ?? "");
   const [turno, setTurno] = useState<string>(turma?.turno ?? "");
@@ -117,74 +115,69 @@ export function FormularioTurma({ turma, aoCancelar, aoGuardado }: Props) {
     <form onSubmit={aoSubmeter} noValidate className="flex flex-col gap-4">
       {erroGeral && <AlertBanner tipo="erro">{erroGeral}</AlertBanner>}
 
-      <p className="text-sm text-gray-600">
-        Os campos com (obrigatório) têm de ser preenchidos.
-      </p>
+      <NotaCamposObrigatorios />
 
-      <Campo
-        id={ID_CAMPO.designacao}
-        rotulo="Designação"
-        obrigatorio
-        ajuda="Exemplo: 10.ª A."
-        autoComplete="off"
-        data-foco-inicial
-        value={designacao}
-        onChange={(evento) => setDesignacao(evento.target.value)}
-        erro={erros.designacao}
-      />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Campo
+          id={ID_CAMPO.designacao}
+          rotulo="Designação"
+          obrigatorio
+          placeholder="Ex.: 10.ª A"
+          autoComplete="off"
+          data-foco-inicial
+          value={designacao}
+          onChange={(evento) => setDesignacao(evento.target.value)}
+          erro={erros.designacao}
+        />
 
-      <Seletor
-        id={ID_CAMPO.turno}
-        rotulo="Turno"
-        obrigatorio
-        textoInicial="Escolha o turno"
-        opcoes={OPCOES_TURNO}
-        value={turno}
-        onChange={(evento) => setTurno(evento.target.value)}
-        erro={erros.turno}
-      />
+        <Seletor
+          id={ID_CAMPO.turno}
+          rotulo="Turno"
+          obrigatorio
+          textoInicial="Escolha o turno"
+          opcoes={OPCOES_TURNO}
+          value={turno}
+          onChange={(evento) => setTurno(evento.target.value)}
+          erro={erros.turno}
+        />
+      </div>
 
       <Campo
         id={ID_CAMPO.curso}
         rotulo="Curso"
         obrigatorio
+        placeholder="Ex.: Informática de Gestão"
         autoComplete="off"
         value={curso}
         onChange={(evento) => setCurso(evento.target.value)}
         erro={erros.curso}
       />
 
-      <Campo
-        id={ID_CAMPO.classe}
-        rotulo="Classe"
-        obrigatorio
-        ajuda="Exemplo: 10.ª Classe."
-        autoComplete="off"
-        value={classe}
-        onChange={(evento) => setClasse(evento.target.value)}
-        erro={erros.classe}
-      />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Campo
+          id={ID_CAMPO.classe}
+          rotulo="Classe"
+          obrigatorio
+          placeholder="Ex.: 10.ª Classe"
+          autoComplete="off"
+          value={classe}
+          onChange={(evento) => setClasse(evento.target.value)}
+          erro={erros.classe}
+        />
 
-      <Campo
-        id={ID_CAMPO.anoLectivo}
-        rotulo="Ano lectivo"
-        obrigatorio
-        ajuda="Exemplo: 2026/2027."
-        autoComplete="off"
-        value={anoLectivo}
-        onChange={(evento) => setAnoLectivo(evento.target.value)}
-        erro={erros.anoLectivo}
-      />
+        <Campo
+          id={ID_CAMPO.anoLectivo}
+          rotulo="Ano lectivo"
+          obrigatorio
+          placeholder="Ex.: 2026/2027"
+          autoComplete="off"
+          value={anoLectivo}
+          onChange={(evento) => setAnoLectivo(evento.target.value)}
+          erro={erros.anoLectivo}
+        />
+      </div>
 
-      <div className="flex flex-col gap-3 pt-2 sm:flex-row-reverse sm:justify-start">
-        <Button
-          type="submit"
-          aProcessar={aGuardar}
-          textoAProcessar="A guardar…"
-          className="w-full sm:w-auto"
-        >
-          Guardar
-        </Button>
+      <div className="mt-1 flex flex-col-reverse gap-2.5 border-t border-borda pt-4 sm:flex-row sm:justify-end">
         <Button
           variante="secundario"
           desactivado={aGuardar}
@@ -192,6 +185,14 @@ export function FormularioTurma({ turma, aoCancelar, aoGuardado }: Props) {
           className="w-full sm:w-auto"
         >
           Cancelar
+        </Button>
+        <Button
+          type="submit"
+          aProcessar={aGuardar}
+          textoAProcessar="A guardar…"
+          className="w-full sm:w-auto"
+        >
+          Guardar
         </Button>
       </div>
     </form>

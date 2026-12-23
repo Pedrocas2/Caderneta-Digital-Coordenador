@@ -1,6 +1,7 @@
 "use client";
 
-import { CircleAlert } from "lucide-react";
+import { ArrowLeft, CircleAlert } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import {
@@ -10,7 +11,7 @@ import {
 } from "@/components/ocorrencias/SeletorAlunos";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { Button } from "@/components/ui/Button";
-import { Campo, Seletor } from "@/components/ui/Campo";
+import { Campo, NotaCamposObrigatorios, Seletor } from "@/components/ui/Campo";
 import { pedirJson } from "@/lib/api-cliente";
 import {
   CATEGORIAS_OCORRENCIA,
@@ -51,28 +52,36 @@ function CampoDescricao({
 }) {
   const id = ID_CAMPO.descricao;
   const ids = [`${id}-ajuda`, erro ? `${id}-erro` : ""].filter(Boolean).join(" ");
-  const borda = erro ? "border-2 border-erro" : "border border-gray-500";
+  const borda = erro
+    ? "border-erro ring-2 ring-erro/15"
+    : "border-borda-input hover:border-slate-400";
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-semibold text-gray-800">
-        Descrição (obrigatório)
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-sm font-medium text-texto">
+        Descrição
+        <span aria-hidden="true" className="ml-0.5 font-semibold text-erro">
+          *
+        </span>
       </label>
-      <p id={`${id}-ajuda`} className="text-sm text-gray-600">
-        Descreva o que aconteceu. Inclua aqui as testemunhas e os intervenientes, se os houver.
-      </p>
       <textarea
         id={id}
         rows={6}
+        placeholder="Descreva o que aconteceu, incluindo testemunhas e intervenientes, se os houver."
         aria-required="true"
         aria-invalid={erro ? true : undefined}
         aria-describedby={ids}
         value={valor}
         onChange={(evento) => aoAlterar(evento.target.value)}
-        className={`min-h-32 w-full rounded-md bg-white px-3 py-2 text-base text-gray-800 ${borda}`}
+        className={`min-h-36 w-full rounded-[10px] border bg-white px-3.5 py-2.5 text-sm text-texto placeholder:text-texto-suave transition-[border-color,box-shadow] duration-150 ${borda}`}
       />
+      {!erro && (
+        <p id={`${id}-ajuda`} className="text-xs text-texto-suave">
+          Inclua aqui o contexto, testemunhas e intervenientes relevantes.
+        </p>
+      )}
       {erro && (
-        <p id={`${id}-erro`} className="flex items-start gap-1 text-sm font-medium text-erro">
-          <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+        <p id={`${id}-erro`} className="flex items-start gap-1.5 text-xs font-medium text-erro">
+          <CircleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
           {erro}
         </p>
       )}
@@ -80,8 +89,6 @@ function CampoDescricao({
   );
 }
 
-// E06 — Nova ocorrência. Os campos são validados aqui antes de enviar (RN32), mas é a API
-// que decide: grava a ocorrência e os alunos na mesma transacção.
 export function FormularioOcorrencia() {
   const router = useRouter();
   const [titulo, setTitulo] = useState("");
@@ -152,7 +159,6 @@ export function FormularioOcorrencia() {
     });
 
     if (resposta.ok && resposta.dados) {
-      // Fica a "a guardar" durante a navegação, para não haver um segundo envio.
       router.push(`/ocorrencias/${resposta.dados.ocorrencia.id}?criada=1`);
       return;
     }
@@ -168,13 +174,24 @@ export function FormularioOcorrencia() {
   const camposComErro = ORDEM_CAMPOS.filter((campo) => erros[campo]);
 
   return (
-    <form onSubmit={aoSubmeter} noValidate className="flex max-w-[720px] flex-col gap-6">
+    <form onSubmit={aoSubmeter} noValidate className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Link
+          href="/ocorrencias"
+          className="inline-flex items-center gap-2 rounded-[10px] px-1 py-1 text-sm font-semibold text-texto-secundario transition-colors hover:text-marinho hover:underline"
+        >
+          <ArrowLeft aria-hidden="true" className="size-4" />
+          Voltar às ocorrências
+        </Link>
+        <NotaCamposObrigatorios />
+      </div>
+
       {erroGeral && <AlertBanner tipo="erro">{erroGeral}</AlertBanner>}
 
       {camposComErro.length > 0 && (
         <AlertBanner tipo="erro">
           <p className="font-semibold">Corrija os campos indicados antes de guardar:</p>
-          <ul className="mt-2 list-disc pl-5">
+          <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-sm">
             {camposComErro.map((campo) => (
               <li key={campo}>
                 <a
@@ -193,90 +210,85 @@ export function FormularioOcorrencia() {
         </AlertBanner>
       )}
 
-      <p className="text-sm text-gray-600">Os campos com (obrigatório) têm de ser preenchidos.</p>
-
-      <section
-        aria-labelledby="titulo-dados"
-        className="flex flex-col gap-4 rounded-lg border border-gray-300 bg-white p-4 sm:p-6"
-      >
-        <h2 id="titulo-dados" className="text-lg font-semibold">
-          Dados da ocorrência
-        </h2>
-
-        <Campo
-          id={ID_CAMPO.titulo}
-          rotulo="Título"
-          obrigatorio
-          autoComplete="off"
-          value={titulo}
-          onChange={(evento) => setTitulo(evento.target.value)}
-          erro={erros.titulo}
-        />
-
-        <Seletor
-          id={ID_CAMPO.categoria}
-          rotulo="Categoria"
-          obrigatorio
-          textoInicial="Escolha a categoria"
-          opcoes={OPCOES_CATEGORIA}
-          value={categoria}
-          onChange={(evento) => setCategoria(evento.target.value)}
-          erro={erros.categoria}
-        />
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Campo
-            id={ID_CAMPO.data}
-            type="date"
-            rotulo="Data"
-            obrigatorio
-            value={data}
-            onChange={(evento) => setData(evento.target.value)}
-            erro={erros.data}
-          />
-          <Campo
-            id={ID_CAMPO.hora}
-            type="time"
-            rotulo="Hora"
-            obrigatorio
-            value={hora}
-            onChange={(evento) => setHora(evento.target.value)}
-            erro={erros.hora}
-          />
-        </div>
-
-        <Campo
-          id={ID_CAMPO.local}
-          rotulo="Local"
-          obrigatorio
-          autoComplete="off"
-          value={local}
-          onChange={(evento) => setLocal(evento.target.value)}
-          erro={erros.local}
-        />
-
-        <CampoDescricao valor={descricao} aoAlterar={setDescricao} erro={erros.descricao} />
-      </section>
-
-      <section
-        aria-labelledby="titulo-alunos"
-        className="flex flex-col gap-4 rounded-lg border border-gray-300 bg-white p-4 sm:p-6"
-      >
-        <h2 id="titulo-alunos" className="text-lg font-semibold">
-          Alunos envolvidos
-        </h2>
-        <SeletorAlunos seleccionados={alunos} aoAlterar={setAlunos} erro={erros.alunos} />
-      </section>
-
-      <div className="flex flex-col gap-3 sm:flex-row-reverse sm:justify-start">
-        <Button
-          type="submit"
-          aProcessar={aGuardar}
-          textoAProcessar="A guardar…"
-          className="w-full sm:w-auto"
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12 xl:items-start">
+        <section
+          aria-labelledby="titulo-dados"
+          className="cartao-superficie flex flex-col gap-4 p-5 sm:p-6 xl:col-span-7"
         >
-          Guardar ocorrência
-        </Button>
+          <h2 id="titulo-dados" className="text-lg font-bold tracking-tight text-texto">
+            Dados da ocorrência
+          </h2>
+
+          <Campo
+            id={ID_CAMPO.titulo}
+            rotulo="Título"
+            obrigatorio
+            placeholder="Resumo breve da ocorrência"
+            autoComplete="off"
+            value={titulo}
+            onChange={(evento) => setTitulo(evento.target.value)}
+            erro={erros.titulo}
+          />
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Seletor
+              id={ID_CAMPO.categoria}
+              rotulo="Categoria"
+              obrigatorio
+              textoInicial="Escolha a categoria"
+              opcoes={OPCOES_CATEGORIA}
+              value={categoria}
+              onChange={(evento) => setCategoria(evento.target.value)}
+              erro={erros.categoria}
+            />
+            <Campo
+              id={ID_CAMPO.local}
+              rotulo="Local"
+              obrigatorio
+              placeholder="Ex.: Sala 12, Pátio"
+              autoComplete="off"
+              value={local}
+              onChange={(evento) => setLocal(evento.target.value)}
+              erro={erros.local}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Campo
+              id={ID_CAMPO.data}
+              type="date"
+              rotulo="Data"
+              obrigatorio
+              value={data}
+              onChange={(evento) => setData(evento.target.value)}
+              erro={erros.data}
+            />
+            <Campo
+              id={ID_CAMPO.hora}
+              type="time"
+              rotulo="Hora"
+              obrigatorio
+              value={hora}
+              onChange={(evento) => setHora(evento.target.value)}
+              erro={erros.hora}
+            />
+          </div>
+
+          <CampoDescricao valor={descricao} aoAlterar={setDescricao} erro={erros.descricao} />
+        </section>
+
+        <section
+          aria-labelledby="titulo-alunos"
+          className="cartao-superficie flex flex-col gap-4 p-5 sm:p-6 xl:sticky xl:top-6 xl:col-span-5"
+        >
+          <h2 id="titulo-alunos" className="text-lg font-bold tracking-tight text-texto">
+            Alunos envolvidos
+          </h2>
+          <SeletorAlunos seleccionados={alunos} aoAlterar={setAlunos} erro={erros.alunos} />
+        </section>
+      </div>
+
+      <div className="cartao-superficie flex flex-col-reverse gap-2.5 p-4 sm:flex-row sm:justify-end sm:px-6">
         <Button
           variante="secundario"
           desactivado={aGuardar}
@@ -284,6 +296,14 @@ export function FormularioOcorrencia() {
           className="w-full sm:w-auto"
         >
           Cancelar
+        </Button>
+        <Button
+          type="submit"
+          aProcessar={aGuardar}
+          textoAProcessar="A guardar…"
+          className="w-full sm:w-auto"
+        >
+          Guardar ocorrência
         </Button>
       </div>
     </form>

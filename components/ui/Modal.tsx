@@ -3,10 +3,7 @@
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, type ReactNode, type SyntheticEvent } from "react";
 
-// Usa o elemento nativo <dialog> com showModal(): o navegador trata do foco preso
-// dentro do diálogo, do Esc e de devolver o foco ao botão que o abriu (RNF06).
-// O elemento que deve receber o foco inicial leva o atributo data-foco-inicial;
-// sem ele, o foco vai para o primeiro elemento focável (o botão «Fechar»).
+// Usa o elemento nativo <dialog> com showModal(): foco preso, Esc e devolução do foco.
 export function useDialogo(aberto: boolean, aoFechar: () => void) {
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -32,17 +29,21 @@ export function useDialogo(aberto: boolean, aoFechar: () => void) {
 
   return {
     ref,
-    // Esc: o estado fica nas mãos de quem usa o diálogo, por isso cancela-se o fecho nativo.
     aoCancelar: (evento: SyntheticEvent) => {
       evento.preventDefault();
       aoFechar();
     },
-    // Fecho feito pelo próprio navegador (sem passar pelo estado): sincroniza.
     aoFecharNativo: () => {
       if (aberto) aoFechar();
     },
   };
 }
+
+const LARGURAS = {
+  sm: "sm:max-w-[420px]",
+  md: "sm:max-w-[520px]",
+  lg: "sm:max-w-[640px]",
+} as const;
 
 type ModalProps = {
   aberto: boolean;
@@ -51,6 +52,7 @@ type ModalProps = {
   children: ReactNode;
   rodape?: ReactNode;
   mostrarFechar?: boolean;
+  largura?: keyof typeof LARGURAS;
 };
 
 export function Modal({
@@ -60,39 +62,44 @@ export function Modal({
   children,
   rodape,
   mostrarFechar = true,
+  largura = "md",
 }: ModalProps) {
   const idTitulo = useId();
   const { ref, aoCancelar, aoFecharNativo } = useDialogo(aberto, aoFechar);
 
-  // O conteúdo só existe enquanto o modal está aberto: os formulários arrancam sempre limpos.
   return (
     <dialog
       ref={ref}
       aria-labelledby={idTitulo}
       onCancel={aoCancelar}
       onClose={aoFecharNativo}
-      className="w-full bg-white p-0 text-gray-800 backdrop:bg-black/50 max-sm:h-full max-sm:max-h-none max-sm:max-w-none max-sm:rounded-none sm:max-w-[560px] sm:rounded-lg sm:shadow-xl"
+      onClick={(evento) => {
+        if (mostrarFechar && evento.target === evento.currentTarget) {
+          aoFechar();
+        }
+      }}
+      className={`dialogo-modal fixed m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] overflow-hidden rounded-[24px] border border-borda bg-white p-0 text-texto shadow-[var(--shadow-modal)] backdrop:bg-[#0B1D3A]/42 backdrop:backdrop-blur-[4px] max-sm:mb-0 max-sm:mt-auto max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:rounded-t-[24px] sm:w-full ${LARGURAS[largura]}`}
     >
       {aberto && (
-        <div className="flex flex-col">
-          <div className="flex items-start justify-between gap-4 border-b border-gray-300 p-4 sm:px-6">
-            <h2 id={idTitulo} className="text-lg font-semibold">
+        <div className="flex max-h-[90dvh] flex-col">
+          <div className="flex shrink-0 items-center justify-between gap-4 border-b border-borda px-5 py-4 sm:px-6">
+            <h2 id={idTitulo} className="text-lg font-bold tracking-tight text-texto">
               {titulo}
             </h2>
             {mostrarFechar && (
               <button
                 type="button"
                 onClick={aoFechar}
-                className="-my-2 inline-flex min-h-11 shrink-0 items-center gap-1 rounded-md px-2 font-semibold text-marinho underline"
+                aria-label="Fechar janela"
+                className="inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] text-texto-suave transition-colors hover:bg-neutro-fundo hover:text-texto"
               >
                 <X aria-hidden="true" className="size-5" />
-                Fechar
               </button>
             )}
           </div>
-          <div className="p-4 sm:p-6">{children}</div>
+          <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">{children}</div>
           {rodape && (
-            <div className="flex flex-col gap-3 border-t border-gray-300 p-4 sm:flex-row sm:justify-end sm:px-6">
+            <div className="flex shrink-0 flex-col-reverse gap-2.5 border-t border-borda bg-subtil px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:flex-row sm:justify-end sm:px-6">
               {rodape}
             </div>
           )}

@@ -1,10 +1,10 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
 import { CircleAlert } from "lucide-react";
+import { useRef, useState, type FormEvent } from "react";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { Button } from "@/components/ui/Button";
-import { Campo, Seletor } from "@/components/ui/Campo";
+import { Campo, NotaCamposObrigatorios, Seletor } from "@/components/ui/Campo";
 import { Modal } from "@/components/ui/Modal";
 import { pedirJson } from "@/lib/api-cliente";
 import {
@@ -27,7 +27,6 @@ type Props = {
 export function ModalNovaMedida({ aberto, aoFechar, ...resto }: Props) {
   return (
     <Modal aberto={aberto} aoFechar={aoFechar} titulo="Adicionar medida">
-      {/* O estado vive no formulário, que o Modal desmonta ao fechar. */}
       <FormularioNovaMedida aoFechar={aoFechar} {...resto} />
     </Modal>
   );
@@ -93,6 +92,8 @@ function FormularioNovaMedida({
     <form onSubmit={guardar} noValidate className="flex min-w-0 flex-col gap-4">
       {erroGeral && <AlertBanner tipo="erro">{erroGeral}</AlertBanner>}
 
+      <NotaCamposObrigatorios />
+
       <Seletor
         id="medida-alunoId"
         rotulo="Aluno envolvido"
@@ -108,35 +109,43 @@ function FormularioNovaMedida({
         erro={erros.alunoId}
       />
 
-      <Seletor
-        id="medida-tipo"
-        rotulo="Tipo de medida"
-        obrigatorio
-        textoInicial="Seleccione o tipo"
-        opcoes={TIPOS_MEDIDA.map((t) => ({ valor: t, texto: t }))}
-        value={tipo}
-        onChange={(e) => setTipo(e.target.value)}
-        erro={erros.tipo}
-      />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Seletor
+          id="medida-tipo"
+          rotulo="Tipo de medida"
+          obrigatorio
+          textoInicial="Seleccione o tipo"
+          opcoes={TIPOS_MEDIDA.map((t) => ({ valor: t, texto: t }))}
+          value={tipo}
+          onChange={(e) => setTipo(e.target.value)}
+          erro={erros.tipo}
+        />
 
-      <Campo
-        id="medida-dataAplicacao"
-        rotulo="Data de aplicação"
-        type="date"
-        obrigatorio
-        value={dataAplicacao}
-        onChange={(e) => setDataAplicacao(e.target.value)}
-        erro={erros.dataAplicacao}
-      />
+        <Campo
+          id="medida-dataAplicacao"
+          rotulo="Data de aplicação"
+          type="date"
+          obrigatorio
+          value={dataAplicacao}
+          onChange={(e) => setDataAplicacao(e.target.value)}
+          erro={erros.dataAplicacao}
+        />
+      </div>
 
-      <div className="flex min-w-0 flex-col gap-1">
-        <label htmlFor="medida-descricao" className="text-sm font-semibold text-gray-800">
-          Descrição (obrigatório)
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <label htmlFor="medida-descricao" className="text-sm font-medium text-texto">
+          Descrição
+          <span aria-hidden="true" className="ml-0.5 font-semibold text-erro">
+            *
+          </span>
         </label>
         <textarea
           id="medida-descricao"
-          className={`min-h-24 w-full rounded-md bg-white px-3 py-2 text-base text-gray-800 ${
-            erros.descricao ? "border-2 border-erro" : "border border-gray-500"
+          placeholder="Descreva claramente a medida aplicada ao aluno…"
+          className={`min-h-24 w-full rounded-[10px] border bg-white px-3.5 py-2.5 text-sm text-texto placeholder:text-texto-suave transition-[border-color,box-shadow] duration-150 ${
+            erros.descricao
+              ? "border-erro ring-2 ring-erro/15"
+              : "border-borda-input hover:border-slate-400"
           }`}
           value={descricao}
           onChange={(e) => setDescricao(e.target.value)}
@@ -147,25 +156,37 @@ function FormularioNovaMedida({
             erros.descricao ? "medida-descricao-ajuda medida-descricao-erro" : "medida-descricao-ajuda"
           }
         />
-        <p id="medida-descricao-ajuda" className="text-sm text-gray-600">
-          Entre 5 e 1000 caracteres.
-        </p>
+        {!erros.descricao && (
+          <p id="medida-descricao-ajuda" className="text-xs text-texto-suave">
+            Entre 5 e 1000 caracteres.
+          </p>
+        )}
         {erros.descricao && (
           <p
             id="medida-descricao-erro"
-            className="flex items-start gap-1 text-sm font-medium text-erro"
+            className="flex items-start gap-1.5 text-xs font-medium text-erro"
           >
-            <CircleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+            <CircleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
             {erros.descricao}
           </p>
         )}
       </div>
 
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <Button variante="secundario" onClick={aoFechar} desactivado={aGuardar}>
+      <div className="mt-1 flex flex-col-reverse gap-2.5 border-t border-borda pt-4 sm:flex-row sm:justify-end">
+        <Button
+          variante="secundario"
+          onClick={aoFechar}
+          desactivado={aGuardar}
+          className="w-full sm:w-auto"
+        >
           Cancelar
         </Button>
-        <Button type="submit" aProcessar={aGuardar} textoAProcessar="A guardar…">
+        <Button
+          type="submit"
+          aProcessar={aGuardar}
+          textoAProcessar="A guardar…"
+          className="w-full sm:w-auto"
+        >
           Guardar medida
         </Button>
       </div>
