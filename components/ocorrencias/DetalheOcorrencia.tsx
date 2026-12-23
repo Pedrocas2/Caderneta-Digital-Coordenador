@@ -3,6 +3,7 @@
 import { ArrowLeft, LoaderCircle, Tag } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { SecaoMedidas } from "@/components/medidas/SecaoMedidas";
 import { instanteParaMostrar, dataParaMostrar } from "@/components/ocorrencias/formatacao";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { Badge, BadgeEstadoOcorrencia } from "@/components/ui/Badge";
@@ -249,6 +250,12 @@ export function DetalheOcorrencia({ ocorrenciaId, somenteLeitura, criada }: Prop
           </div>
         </section>
       )}
+
+      <SecaoMedidas
+        ocorrenciaId={ocorrencia.id}
+        alunos={ocorrencia.alunos}
+        somenteLeitura={somenteLeitura}
+      />
     </div>
   );
 }
