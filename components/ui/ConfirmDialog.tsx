@@ -15,8 +15,7 @@ type ConfirmDialogProps = {
   aoCancelar: () => void;
 };
 
-// RNF03: acções sensíveis pedem confirmação. O foco inicial vai para «Cancelar»
-// (a opção segura); Esc também cancela.
+// Acções sensíveis pedem confirmação. O foco inicial vai para «Cancelar»; Esc também cancela.
 export function ConfirmDialog({
   aberto,
   titulo,
@@ -33,6 +32,7 @@ export function ConfirmDialog({
       aoFechar={aoCancelar}
       titulo={titulo}
       mostrarFechar={false}
+      largura="sm"
       rodape={
         <>
           <Button
@@ -56,7 +56,7 @@ export function ConfirmDialog({
         </>
       }
     >
-      <p>{mensagem}</p>
+      <p className="text-sm leading-relaxed text-texto-secundario">{mensagem}</p>
     </Modal>
   );
 }

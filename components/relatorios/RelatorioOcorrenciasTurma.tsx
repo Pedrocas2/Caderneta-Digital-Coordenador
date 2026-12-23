@@ -1,9 +1,20 @@
 "use client";
 
+import {
+  BarChart3,
+  CircleCheck,
+  ClipboardList,
+  Clock,
+  LoaderCircle,
+  RotateCcw,
+  Search,
+  type LucideIcon,
+} from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { Button } from "@/components/ui/Button";
 import { Campo } from "@/components/ui/Campo";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { pedirJson } from "@/lib/api-cliente";
 
 type Totais = {
@@ -41,11 +52,15 @@ const SEM_FILTROS: Filtros = {
   dataFim: "",
 };
 
-const ERRO_CARREGAR =
-  "Não foi possível carregar o relatório. Tente novamente.";
+const ERRO_CARREGAR = "Não foi possível carregar o relatório. Tente novamente.";
 
 function formatarNumero(valor: number): string {
   return new Intl.NumberFormat("pt-PT").format(valor);
+}
+
+function percentagem(parte: number, total: number): number {
+  if (total <= 0) return 0;
+  return Math.round((parte / total) * 100);
 }
 
 function urlRelatorio(filtros: Filtros): string {
@@ -64,6 +79,53 @@ function urlRelatorio(filtros: Filtros): string {
   return consulta
     ? `/api/relatorios/ocorrencias-por-turma?${consulta}`
     : "/api/relatorios/ocorrencias-por-turma";
+}
+
+function CartaoKpi({
+  titulo,
+  valor,
+  percentual,
+  subtexto,
+  icone: Icone,
+  corFaixa,
+  corIcone,
+  corBarra,
+}: {
+  titulo: string;
+  valor: number;
+  percentual: number;
+  subtexto: string;
+  icone: LucideIcon;
+  corFaixa: string;
+  corIcone: string;
+  corBarra: string;
+}) {
+  return (
+    <div className="cartao-superficie relative overflow-hidden p-5">
+      <div aria-hidden="true" className={`absolute inset-x-0 top-0 h-1 ${corFaixa}`} />
+      <div className="flex items-start justify-between gap-3">
+        <dt className="text-sm font-medium text-texto-secundario">{titulo}</dt>
+        <span
+          aria-hidden="true"
+          className={`flex size-9 shrink-0 items-center justify-center rounded-full ${corIcone}`}
+        >
+          <Icone className="size-4.5" />
+        </span>
+      </div>
+      <dd className="mt-2 text-[32px] font-bold leading-none tracking-tight tabular-nums text-texto">
+        {formatarNumero(valor)}
+      </dd>
+      <div className="mt-4 space-y-1.5">
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutro-fundo">
+          <div
+            className={`h-full rounded-full transition-[width] duration-300 ${corBarra}`}
+            style={{ width: `${percentual}%` }}
+          />
+        </div>
+        <p className="text-xs tabular-nums text-texto-suave">{subtexto}</p>
+      </div>
+    </div>
+  );
 }
 
 export function RelatorioOcorrenciasTurma() {
@@ -142,29 +204,26 @@ export function RelatorioOcorrenciasTurma() {
     void buscar(aplicados);
   }
 
-  const turmas = relatorio?.turmas ?? [];
+  const turmasOrdenadas = [...(relatorio?.turmas ?? [])].sort(
+    (a, b) => b.total - a.total || a.designacao.localeCompare(b.designacao, "pt"),
+  );
+  const maiorTotalTurma = Math.max(...turmasOrdenadas.map((t) => t.total), 1);
   const totais = relatorio?.totaisGlobais;
+  const temPeriodo = aplicados.dataInicio !== "" || aplicados.dataFim !== "";
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-800 lg:text-[28px] lg:leading-9">
+      <div className="space-y-1">
+        <h1 className="text-[26px] font-bold leading-tight tracking-tight text-texto sm:text-[28px]">
           Relatórios de ocorrências
         </h1>
-        <p className="mt-2 text-sm text-gray-600">
-          Consulta das ocorrências registadas por turma.
+        <p className="text-sm text-texto-secundario">
+          Consulta dos totais globais e distribuição por turma.
         </p>
       </div>
 
-      <form
-        onSubmit={aplicarFiltros}
-        className="rounded-lg border border-gray-300 bg-white p-4 md:p-6"
-      >
-        <h2 className="mb-4 font-semibold text-gray-800">
-          Filtrar por período
-        </h2>
-
-        <div className="flex flex-col gap-4 md:flex-row md:items-end">
+      <form role="search" onSubmit={aplicarFiltros} className="cartao-superficie p-4">
+        <div className="flex flex-col gap-3 md:flex-row md:items-end">
           <div className="md:flex-1">
             <Campo
               id="data-inicio"
@@ -187,16 +246,14 @@ export function RelatorioOcorrenciasTurma() {
             />
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Button type="submit" className="w-full sm:w-auto">
+          <div className="grid grid-cols-2 gap-2.5 md:flex">
+            <Button type="submit" className="w-full md:w-auto">
+              <Search aria-hidden="true" className="size-4" />
               Pesquisar
             </Button>
 
-            <Button
-              variante="secundario"
-              onClick={limparFiltros}
-              className="w-full sm:w-auto"
-            >
+            <Button variante="secundario" onClick={limparFiltros} className="w-full md:w-auto">
+              <RotateCcw aria-hidden="true" className="size-4" />
               Limpar filtros
             </Button>
           </div>
@@ -204,19 +261,14 @@ export function RelatorioOcorrenciasTurma() {
       </form>
 
       {carregando && (
-        <div
-          aria-busy="true"
-          className="rounded-lg border border-gray-300 bg-white p-6"
-        >
-          <p className="font-medium text-gray-600">
-            A carregar relatório...
+        <div aria-busy="true" className="cartao-superficie p-6">
+          <p className="flex items-center gap-2 text-sm font-medium text-texto-secundario">
+            <LoaderCircle aria-hidden="true" className="size-4 animate-spin text-marinho" />A
+            carregar relatório…
           </p>
-          <div className="mt-4 flex flex-col gap-3">
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
             {[0, 1, 2].map((indice) => (
-              <div
-                key={indice}
-                className="h-12 animate-pulse rounded bg-gray-200"
-              />
+              <div key={indice} className="h-28 animate-pulse rounded-[14px] bg-neutro-fundo" />
             ))}
           </div>
         </div>
@@ -233,154 +285,195 @@ export function RelatorioOcorrenciasTurma() {
 
       {!carregando && !erro && totais && (
         <>
-          <section aria-label="Totais globais" className="flex flex-col gap-4">
-            <h2 className="text-lg font-semibold text-gray-800">
-              Resumo geral
-            </h2>
+          <section aria-label="Totais globais" className="flex flex-col gap-3">
+            <h2 className="text-base font-bold text-texto">Resumo geral</h2>
 
             <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="rounded-lg border border-gray-300 bg-white p-4">
-                <dt className="text-sm font-medium text-gray-600">
-                  Total de ocorrências
-                </dt>
-                <dd className="mt-2 text-3xl font-bold text-gray-800">
-                  {formatarNumero(totais.total)}
-                </dd>
-              </div>
-
-              <div className="rounded-lg border border-gray-300 bg-white p-4">
-                <dt className="text-sm font-medium text-gray-600">
-                  Em curso
-                </dt>
-                <dd className="mt-2 text-3xl font-bold text-gray-800">
-                  {formatarNumero(totais.emCurso)}
-                </dd>
-              </div>
-
-              <div className="rounded-lg border border-gray-300 bg-white p-4">
-                <dt className="text-sm font-medium text-gray-600">
-                  Concluídas
-                </dt>
-                <dd className="mt-2 text-3xl font-bold text-gray-800">
-                  {formatarNumero(totais.concluidas)}
-                </dd>
-              </div>
+              <CartaoKpi
+                titulo="Total de ocorrências"
+                valor={totais.total}
+                percentual={totais.total > 0 ? 100 : 0}
+                subtexto={temPeriodo ? "No período seleccionado" : "Acumulado global"}
+                icone={ClipboardList}
+                corFaixa="bg-destaque"
+                corIcone="bg-destaque-suave text-marinho"
+                corBarra="bg-marinho"
+              />
+              <CartaoKpi
+                titulo="Em curso"
+                valor={totais.emCurso}
+                percentual={percentagem(totais.emCurso, totais.total)}
+                subtexto={`${percentagem(totais.emCurso, totais.total)}% do total`}
+                icone={Clock}
+                corFaixa="bg-amber-500"
+                corIcone="bg-aviso-fundo text-aviso"
+                corBarra="bg-amber-500"
+              />
+              <CartaoKpi
+                titulo="Concluídas"
+                valor={totais.concluidas}
+                percentual={percentagem(totais.concluidas, totais.total)}
+                subtexto={`${percentagem(totais.concluidas, totais.total)}% do total`}
+                icone={CircleCheck}
+                corFaixa="bg-emerald-600"
+                corIcone="bg-sucesso-fundo text-sucesso"
+                corBarra="bg-emerald-600"
+              />
             </dl>
           </section>
 
-          <section className="flex flex-col gap-4">
-            <h2 className="text-lg font-semibold text-gray-800">
-              Ocorrências por turma
-            </h2>
+          <section className="flex flex-col gap-3">
+            <h2 className="text-base font-bold text-texto">Ocorrências por turma</h2>
 
-            {turmas.length === 0 ? (
-              <div className="rounded-lg border border-gray-300 bg-white p-6 text-center">
-                Não existem turmas registadas.
+            {turmasOrdenadas.length === 0 ? (
+              <div className="cartao-superficie">
+                <EmptyState
+                  icone={BarChart3}
+                  titulo="Sem turmas registadas"
+                  descricao="Não existem turmas disponíveis para apresentar no relatório."
+                  compacto
+                />
               </div>
             ) : (
               <>
-                <div className="hidden overflow-x-auto rounded-lg border border-gray-300 bg-white md:block">
-                  <table className="w-full text-left">
-                    <caption className="sr-only">
-                      Relatório de ocorrências por turma
-                    </caption>
+                <div className="cartao-superficie hidden overflow-hidden md:block">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left">
+                      <caption className="sr-only">Relatório de ocorrências por turma</caption>
 
-                    <thead className="bg-gray-200">
-                      <tr>
-                        {[
-                          "Turma",
-                          "Total",
-                          "Em curso",
-                          "Concluídas",
-                        ].map((titulo) => (
+                      <thead className="border-b border-borda bg-subtil">
+                        <tr>
                           <th
-                            key={titulo}
                             scope="col"
-                            className="px-4 py-3 text-sm font-semibold"
+                            className="px-5 py-3.5 text-xs font-semibold text-texto-suave"
                           >
-                            {titulo}
+                            Turma
                           </th>
-                        ))}
-                      </tr>
-                    </thead>
-
-                    <tbody>
-                      {turmas.map((turma) => (
-                        <tr
-                          key={turma.id}
-                          className="border-t border-gray-300 align-top"
-                        >
                           <th
-                            scope="row"
-                            className="px-4 py-3 text-left font-semibold"
+                            scope="col"
+                            className="w-48 px-4 py-3.5 text-xs font-semibold text-texto-suave"
                           >
-                            {turma.designacao}
-                            <span className="block text-sm font-normal text-gray-600">
-                              {turma.curso} · {turma.classe}
-                            </span>
+                            Proporção
                           </th>
-
-                          <td className="px-4 py-3">
-                            {formatarNumero(turma.total)}
-                          </td>
-
-                          <td className="px-4 py-3">
-                            {formatarNumero(turma.emCurso)}
-                          </td>
-
-                          <td className="px-4 py-3">
-                            {formatarNumero(turma.concluidas)}
-                          </td>
+                          <th
+                            scope="col"
+                            className="px-4 py-3.5 text-right text-xs font-semibold text-texto-suave"
+                          >
+                            Total
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-4 py-3.5 text-right text-xs font-semibold text-texto-suave"
+                          >
+                            Em curso
+                          </th>
+                          <th
+                            scope="col"
+                            className="px-5 py-3.5 text-right text-xs font-semibold text-texto-suave"
+                          >
+                            Concluídas
+                          </th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+
+                      <tbody className="divide-y divide-borda">
+                        {turmasOrdenadas.map((turma) => {
+                          const largura =
+                            turma.total > 0 ? Math.round((turma.total / maiorTotalTurma) * 100) : 0;
+                          return (
+                            <tr key={turma.id} className="transition-colors hover:bg-subtil/80">
+                              <th scope="row" className="px-5 py-3.5 text-left">
+                                <span className="block text-sm font-semibold text-texto">
+                                  {turma.designacao}
+                                </span>
+                                <span className="block text-xs font-normal text-texto-suave">
+                                  {turma.curso} · {turma.classe}
+                                </span>
+                              </th>
+
+                              <td className="px-4 py-3.5">
+                                <div className="flex items-center gap-2.5">
+                                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-neutro-fundo">
+                                    <div
+                                      className="h-full rounded-full bg-marinho/85 transition-[width] duration-300"
+                                      style={{ width: `${largura}%` }}
+                                    />
+                                  </div>
+                                  <span className="w-9 text-right text-xs tabular-nums text-texto-suave">
+                                    {percentagem(turma.total, totais.total)}%
+                                  </span>
+                                </div>
+                              </td>
+
+                              <td className="px-4 py-3.5 text-right text-sm font-bold tabular-nums text-texto">
+                                {formatarNumero(turma.total)}
+                              </td>
+
+                              <td className="px-4 py-3.5 text-right text-sm tabular-nums text-aviso">
+                                {formatarNumero(turma.emCurso)}
+                              </td>
+
+                              <td className="px-5 py-3.5 text-right text-sm tabular-nums text-sucesso">
+                                {formatarNumero(turma.concluidas)}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
 
-                <ul className="flex flex-col gap-4 md:hidden">
-                  {turmas.map((turma) => (
-                    <li
-                      key={turma.id}
-                      className="rounded-lg border border-gray-300 bg-white p-4"
-                    >
-                      <h3 className="font-semibold text-gray-800">
-                        {turma.designacao}
-                      </h3>
-
-                      <p className="mt-1 text-sm text-gray-600">
-                        {turma.curso} · {turma.classe}
-                      </p>
-
-                      <dl className="mt-4 grid grid-cols-2 gap-3">
-                        <div>
-                          <dt className="text-sm text-gray-600">
-                            Total
-                          </dt>
-                          <dd className="font-semibold">
-                            {formatarNumero(turma.total)}
-                          </dd>
+                <ul className="flex flex-col gap-3 md:hidden">
+                  {turmasOrdenadas.map((turma) => {
+                    const largura =
+                      turma.total > 0 ? Math.round((turma.total / maiorTotalTurma) * 100) : 0;
+                    return (
+                      <li key={turma.id} className="cartao-superficie p-4">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <h3 className="text-base font-bold text-texto">{turma.designacao}</h3>
+                            <p className="mt-0.5 text-xs text-texto-suave">
+                              {turma.curso} · {turma.classe}
+                            </p>
+                          </div>
+                          <span className="text-xs font-semibold tabular-nums text-texto-suave">
+                            {percentagem(turma.total, totais.total)}%
+                          </span>
                         </div>
 
-                        <div>
-                          <dt className="text-sm text-gray-600">
-                            Em curso
-                          </dt>
-                          <dd className="font-semibold">
-                            {formatarNumero(turma.emCurso)}
-                          </dd>
+                        <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-neutro-fundo">
+                          <div
+                            className="h-full rounded-full bg-marinho/85 transition-[width] duration-300"
+                            style={{ width: `${largura}%` }}
+                          />
                         </div>
 
-                        <div>
-                          <dt className="text-sm text-gray-600">
-                            Concluídas
-                          </dt>
-                          <dd className="font-semibold">
-                            {formatarNumero(turma.concluidas)}
-                          </dd>
-                        </div>
-                      </dl>
-                    </li>
-                  ))}
+                        <dl className="mt-3 grid grid-cols-3 gap-2 border-t border-borda pt-3 text-center">
+                          <div>
+                            <dt className="text-xs text-texto-suave">Total</dt>
+                            <dd className="mt-0.5 text-sm font-bold tabular-nums text-texto">
+                              {formatarNumero(turma.total)}
+                            </dd>
+                          </div>
+
+                          <div>
+                            <dt className="text-xs text-texto-suave">Em curso</dt>
+                            <dd className="mt-0.5 text-sm font-semibold tabular-nums text-aviso">
+                              {formatarNumero(turma.emCurso)}
+                            </dd>
+                          </div>
+
+                          <div>
+                            <dt className="text-xs text-texto-suave">Concluídas</dt>
+                            <dd className="mt-0.5 text-sm font-semibold tabular-nums text-sucesso">
+                              {formatarNumero(turma.concluidas)}
+                            </dd>
+                          </div>
+                        </dl>
+                      </li>
+                    );
+                  })}
                 </ul>
               </>
             )}

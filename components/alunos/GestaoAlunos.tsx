@@ -1,14 +1,16 @@
 "use client";
 
-import { LoaderCircle, Pencil, Plus, Search } from "lucide-react";
+import { GraduationCap, LoaderCircle, Pencil, Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { FormularioAluno } from "@/components/alunos/FormularioAluno";
 import type { Turma } from "@/components/turmas/FormularioTurma";
 import { AlertBanner } from "@/components/ui/AlertBanner";
-import { BadgeActivo } from "@/components/ui/Badge";
+import { Avatar } from "@/components/ui/Avatar";
+import { BadgeActivo, BadgeTurno } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Campo, Seletor } from "@/components/ui/Campo";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Modal } from "@/components/ui/Modal";
 import { pedirJson } from "@/lib/api-cliente";
 import { ROTULO_TURNO, type AlunoApi } from "@/lib/validacao-turmas-alunos";
@@ -27,19 +29,24 @@ function urlAlunos(filtros: Filtros): string {
   return consulta ? `/api/alunos?${consulta}` : "/api/alunos";
 }
 
-function textoTurma(aluno: AlunoApi): string {
-  return `${aluno.turma.designacao} (${ROTULO_TURNO[aluno.turma.turno]})`;
-}
-
-function BotaoEditar({ aluno, aoEditar }: { aluno: AlunoApi; aoEditar: () => void }) {
+function BotaoEditar({
+  aluno,
+  aoEditar,
+  noCartao = false,
+}: {
+  aluno: AlunoApi;
+  aoEditar: () => void;
+  noCartao?: boolean;
+}) {
   return (
     <Button
       variante="secundario"
+      tamanho="sm"
       onClick={aoEditar}
       aria-label={`Editar ${aluno.nomeCompleto}`}
-      className="w-full md:w-auto"
+      className={noCartao ? "w-full" : ""}
     >
-      <Pencil aria-hidden="true" className="size-5" />
+      <Pencil aria-hidden="true" className="size-3.5" />
       Editar
     </Button>
   );
@@ -135,11 +142,24 @@ export function GestaoAlunos({ somenteLeitura }: { somenteLeitura: boolean }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold text-gray-800 lg:text-[28px] lg:leading-9">Alunos</h1>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-[26px] font-bold leading-tight tracking-tight text-texto sm:text-[28px]">
+              Alunos
+            </h1>
+          </div>
+          <p className="text-sm text-texto-secundario">
+            Consulta de processos individuais e acompanhamento por turma.
+          </p>
+        </div>
         {!somenteLeitura && (
-          <Button onClick={() => setFormulario({ aluno: null })} className="w-full sm:w-auto">
-            <Plus aria-hidden="true" className="size-5" />
+          <Button
+            pilula
+            onClick={() => setFormulario({ aluno: null })}
+            className="w-full sm:w-auto"
+          >
+            <Plus aria-hidden="true" className="size-4" />
             Novo aluno
           </Button>
         )}
@@ -151,22 +171,20 @@ export function GestaoAlunos({ somenteLeitura }: { somenteLeitura: boolean }) {
         </AlertBanner>
       )}
 
-      <form
-        role="search"
-        onSubmit={aoPesquisar}
-        className="rounded-lg border border-gray-300 bg-white p-4 md:p-6"
-      >
-        <div className="flex flex-col gap-4 md:flex-row md:items-end">
-          <div className="md:flex-1">
+      <form role="search" onSubmit={aoPesquisar} className="cartao-superficie p-4">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
+          <div className="lg:flex-1">
             <Campo
               id="filtro-pesquisa"
-              rotulo="Pesquisar por nome ou n.º de processo"
+              rotulo="Pesquisar"
+              iconeEsquerda={Search}
+              placeholder="Nome completo ou n.º de processo…"
               autoComplete="off"
               value={pesquisa}
               onChange={(evento) => setPesquisa(evento.target.value)}
             />
           </div>
-          <div className="md:w-64">
+          <div className="lg:w-60">
             <Seletor
               id="filtro-turma"
               rotulo="Turma"
@@ -176,12 +194,12 @@ export function GestaoAlunos({ somenteLeitura }: { somenteLeitura: boolean }) {
               onChange={(evento) => setTurmaFiltro(evento.target.value)}
             />
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Button type="submit" className="w-full sm:w-auto">
-              <Search aria-hidden="true" className="size-5" />
+          <div className="grid grid-cols-2 gap-2.5 lg:flex">
+            <Button type="submit" className="w-full lg:w-auto">
+              <Search aria-hidden="true" className="size-4" />
               Pesquisar
             </Button>
-            <Button variante="secundario" onClick={limparFiltros} className="w-full sm:w-auto">
+            <Button variante="secundario" onClick={limparFiltros} className="w-full lg:w-auto">
               Limpar filtros
             </Button>
           </div>
@@ -189,13 +207,14 @@ export function GestaoAlunos({ somenteLeitura }: { somenteLeitura: boolean }) {
       </form>
 
       {carregando && (
-        <div aria-busy="true" className="rounded-lg border border-gray-300 bg-white p-6">
-          <p className="flex items-center gap-2 font-medium text-gray-600">
-            <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />A carregar…
+        <div aria-busy="true" className="cartao-superficie p-6">
+          <p className="flex items-center gap-2 text-sm font-medium text-texto-secundario">
+            <LoaderCircle aria-hidden="true" className="size-4 animate-spin text-marinho" />A
+            carregar alunos…
           </p>
           <div className="mt-4 flex flex-col gap-3">
             {[0, 1, 2].map((indice) => (
-              <div key={indice} className="h-12 animate-pulse rounded bg-gray-200" />
+              <div key={indice} className="h-12 animate-pulse rounded-[10px] bg-neutro-fundo" />
             ))}
           </div>
         </div>
@@ -211,89 +230,128 @@ export function GestaoAlunos({ somenteLeitura }: { somenteLeitura: boolean }) {
       )}
 
       {!carregando && !erroCarregar && lista.length === 0 && (
-        <div className="flex flex-col items-center gap-3 rounded-lg border border-gray-300 bg-white p-6 text-center">
-          <p>{temFiltros ? textoSemResultados() : "Ainda não há alunos registados."}</p>
-          {temFiltros && (
-            <Button variante="secundario" onClick={limparFiltros}>
-              Limpar filtros
-            </Button>
-          )}
+        <div className="cartao-superficie">
+          <EmptyState
+            icone={GraduationCap}
+            titulo={temFiltros ? textoSemResultados() : "Ainda não há alunos registados."}
+            descricao={
+              temFiltros
+                ? "Tente outro nome, processo ou turma."
+                : "Registe o primeiro aluno para iniciar o acompanhamento."
+            }
+            acao={
+              temFiltros ? (
+                <Button variante="secundario" tamanho="sm" onClick={limparFiltros}>
+                  Limpar filtros
+                </Button>
+              ) : undefined
+            }
+          />
         </div>
       )}
 
       {!carregando && !erroCarregar && lista.length > 0 && (
         <>
-          <div className="hidden overflow-x-auto rounded-lg border border-gray-300 bg-white md:block">
-            <table className="w-full text-left">
-              <caption className="sr-only">Lista de alunos</caption>
-              <thead className="bg-gray-200">
-                <tr>
-                  {["Nome completo", "N.º de processo", "Turma", "Estado"].map((titulo) => (
-                    <th key={titulo} scope="col" className="px-4 py-3 text-sm font-semibold">
-                      {titulo}
+          <div className="cartao-superficie hidden overflow-hidden md:block">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left">
+                <caption className="sr-only">Lista de alunos</caption>
+                <thead className="border-b border-borda bg-subtil">
+                  <tr>
+                    <th scope="col" className="px-5 py-3.5 text-xs font-semibold text-texto-suave">
+                      Nome completo
                     </th>
-                  ))}
-                  {!somenteLeitura && (
-                    <th scope="col" className="px-4 py-3 text-sm font-semibold">
-                      Acções
+                    <th
+                      scope="col"
+                      className="whitespace-nowrap px-4 py-3.5 text-xs font-semibold text-texto-suave"
+                    >
+                      N.º de processo
                     </th>
-                  )}
-                </tr>
-              </thead>
-              <tbody>
-                {lista.map((aluno) => (
-                  <tr key={aluno.id} className="border-t border-gray-300 align-top">
-                    <td className="px-4 py-3 font-semibold break-words">
-                      <Link
-                        href={`/alunos/${aluno.id}`}
-                        className="rounded underline focus-visible:outline-2 focus-visible:outline-offset-2"
-                      >
-                        {aluno.nomeCompleto}
-                      </Link>
-                    </td>
-                    <td className="px-4 py-3">{aluno.numeroProcesso}</td>
-                    <td className="px-4 py-3">{textoTurma(aluno)}</td>
-                    <td className="px-4 py-3">
-                      <BadgeActivo activo={aluno.estado === "ACTIVO"} />
-                    </td>
+                    <th scope="col" className="px-4 py-3.5 text-xs font-semibold text-texto-suave">
+                      Turma
+                    </th>
+                    <th scope="col" className="px-4 py-3.5 text-xs font-semibold text-texto-suave">
+                      Estado
+                    </th>
                     {!somenteLeitura && (
-                      <td className="px-4 py-3">
-                        <BotaoEditar aluno={aluno} aoEditar={() => setFormulario({ aluno })} />
-                      </td>
+                      <th
+                        scope="col"
+                        className="px-5 py-3.5 text-right text-xs font-semibold text-texto-suave"
+                      >
+                        Acções
+                      </th>
                     )}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-borda">
+                  {lista.map((aluno) => (
+                    <tr key={aluno.id} className="transition-colors hover:bg-subtil/80">
+                      <td className="px-5 py-3.5">
+                        <div className="flex items-center gap-3">
+                          <Avatar nome={aluno.nomeCompleto} tamanho="sm" />
+                          <Link
+                            href={`/alunos/${aluno.id}`}
+                            className="whitespace-nowrap rounded text-sm font-semibold text-texto transition-colors hover:text-marinho hover:underline"
+                          >
+                            {aluno.nomeCompleto}
+                          </Link>
+                        </div>
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3.5 text-sm tabular-nums text-texto-secundario">
+                        {aluno.numeroProcesso}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <div className="flex items-center gap-2 whitespace-nowrap">
+                          <span className="text-sm font-medium text-texto">
+                            {aluno.turma.designacao}
+                          </span>
+                          <BadgeTurno turno={ROTULO_TURNO[aluno.turma.turno]} />
+                        </div>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <BadgeActivo activo={aluno.estado === "ACTIVO"} />
+                      </td>
+                      {!somenteLeitura && (
+                        <td className="px-5 py-3.5 text-right">
+                          <BotaoEditar aluno={aluno} aoEditar={() => setFormulario({ aluno })} />
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
 
-          <ul className="flex flex-col gap-4 md:hidden">
+          <ul className="flex flex-col gap-3 md:hidden">
             {lista.map((aluno) => (
-              <li key={aluno.id} className="rounded-lg border border-gray-300 bg-white p-4">
-                <h2 className="text-lg font-semibold break-words">
-                  <Link
-                    href={`/alunos/${aluno.id}`}
-                    className="rounded underline focus-visible:outline-2 focus-visible:outline-offset-2"
-                  >
-                    {aluno.nomeCompleto}
-                  </Link>
-                </h2>
-                <dl className="mt-2 flex flex-col gap-1">
-                  <div className="flex gap-1">
-                    <dt className="font-semibold">N.º de processo:</dt>
-                    <dd>{aluno.numeroProcesso}</dd>
+              <li key={aluno.id} className="cartao-superficie p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <Avatar nome={aluno.nomeCompleto} tamanho="md" />
+                    <div className="min-w-0">
+                      <h2 className="truncate text-base font-semibold text-texto">
+                        <Link
+                          href={`/alunos/${aluno.id}`}
+                          className="rounded transition-colors hover:text-marinho hover:underline"
+                        >
+                          {aluno.nomeCompleto}
+                        </Link>
+                      </h2>
+                      <p className="text-xs tabular-nums text-texto-secundario">
+                        Proc. {aluno.numeroProcesso}
+                      </p>
+                    </div>
                   </div>
-                  <div className="flex gap-1">
-                    <dt className="font-semibold">Turma:</dt>
-                    <dd>{textoTurma(aluno)}</dd>
-                  </div>
-                </dl>
-                <div className="mt-3">
                   <BadgeActivo activo={aluno.estado === "ACTIVO"} />
                 </div>
+                <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+                  <span className="font-medium text-texto">{aluno.turma.designacao}</span>
+                  <BadgeTurno turno={ROTULO_TURNO[aluno.turma.turno]} />
+                </div>
                 {!somenteLeitura && (
-                  <div className="mt-4">
-                    <BotaoEditar aluno={aluno} aoEditar={() => setFormulario({ aluno })} />
+                  <div className="mt-4 border-t border-borda pt-3">
+                    <BotaoEditar aluno={aluno} aoEditar={() => setFormulario({ aluno })} noCartao />
                   </div>
                 )}
               </li>

@@ -1,16 +1,14 @@
 "use client";
 
-import { ListFilter, LoaderCircle, Plus, Search, Tag } from "lucide-react";
+import { ClipboardList, ListFilter, LoaderCircle, Plus, RotateCcw, Search, Tag } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import {
-  dataParaMostrar,
-  resumoAlunos,
-} from "@/components/ocorrencias/formatacao";
+import { dataParaMostrar, resumoAlunos } from "@/components/ocorrencias/formatacao";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { Badge, BadgeEstadoOcorrencia } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Campo, Seletor } from "@/components/ui/Campo";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { pedirJson } from "@/lib/api-cliente";
 import {
   CATEGORIAS_OCORRENCIA,
@@ -32,8 +30,7 @@ const SEM_FILTROS: Filtros = { dataInicio: "", dataFim: "", turma: "", aluno: ""
 const MENSAGEM_ERRO_CARREGAR = "Não foi possível carregar as ocorrências. Tente novamente.";
 const OPCOES_CATEGORIA = CATEGORIAS_OCORRENCIA.map((valor) => ({ valor, texto: valor }));
 const CLASSE_LINK_BOTAO =
-  "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border-2 border-marinho bg-marinho px-4 text-base font-semibold text-white transition-colors hover:border-marinho-escuro hover:bg-marinho-escuro sm:w-auto";
-const CLASSE_LIGACAO = "font-semibold text-foco underline break-words";
+  "inline-flex min-h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-marinho px-4 text-sm font-semibold text-white shadow-xs transition-[background-color,transform] duration-150 hover:bg-marinho-escuro active:scale-[0.98] sm:w-auto";
 
 function urlOcorrencias(filtros: Filtros): string {
   const parametros = new URLSearchParams();
@@ -123,7 +120,8 @@ export function ListaOcorrencias({ somenteLeitura }: { somenteLeitura: boolean }
   }
 
   const lista = ocorrencias ?? [];
-  const temFiltros = Object.values(aplicados).some((valor) => valor !== "");
+  const totalFiltrosAtivos = Object.values(aplicados).filter((valor) => valor !== "").length;
+  const temFiltros = totalFiltrosAtivos > 0;
 
   const opcoesTurma = turmas.map((turma) => ({
     valor: String(turma.id),
@@ -136,17 +134,24 @@ export function ListaOcorrencias({ somenteLeitura }: { somenteLeitura: boolean }
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h1 className="text-2xl font-bold text-gray-800 lg:text-[28px] lg:leading-9">Ocorrências</h1>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1">
+          <h1 className="text-[26px] font-bold leading-tight tracking-tight text-texto sm:text-[28px]">
+            Ocorrências
+          </h1>
+          <p className="text-sm text-texto-secundario">
+            Registo e acompanhamento disciplinar por turma e período.
+          </p>
+        </div>
         {!somenteLeitura && (
           <Link href="/ocorrencias/nova" className={CLASSE_LINK_BOTAO}>
-            <Plus aria-hidden="true" className="size-5" />
+            <Plus aria-hidden="true" className="size-4" />
             Nova ocorrência
           </Link>
         )}
       </div>
 
-      <div className="rounded-lg border border-gray-300 bg-white p-4 md:p-6">
+      <div className="cartao-superficie p-4">
         <Button
           variante="secundario"
           onClick={() => setFiltrosAbertos((aberto) => !aberto)}
@@ -154,8 +159,9 @@ export function ListaOcorrencias({ somenteLeitura }: { somenteLeitura: boolean }
           aria-controls="filtros-ocorrencias"
           className="w-full md:hidden"
         >
-          <ListFilter aria-hidden="true" className="size-5" />
+          <ListFilter aria-hidden="true" className="size-4" />
           {filtrosAbertos ? "Ocultar filtros" : "Mostrar filtros"}
+          {temFiltros && <Badge tom="info">{totalFiltrosAtivos}</Badge>}
         </Button>
 
         <form
@@ -165,7 +171,7 @@ export function ListaOcorrencias({ somenteLeitura }: { somenteLeitura: boolean }
           noValidate
           className={`${filtrosAbertos ? "mt-4 block" : "hidden"} md:mt-0 md:block`}
         >
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             <Campo
               id="filtro-data-inicio"
               type="date"
@@ -210,26 +216,28 @@ export function ListaOcorrencias({ somenteLeitura }: { somenteLeitura: boolean }
               erro={errosFiltros.categoria}
             />
           </div>
-          <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-            <Button type="submit" className="w-full sm:w-auto">
-              <Search aria-hidden="true" className="size-5" />
-              Filtrar
-            </Button>
+          <div className="mt-3 grid grid-cols-2 gap-2.5 sm:flex sm:justify-end">
             <Button variante="secundario" onClick={limparFiltros} className="w-full sm:w-auto">
+              <RotateCcw aria-hidden="true" className="size-4" />
               Limpar filtros
+            </Button>
+            <Button type="submit" className="w-full sm:w-auto">
+              <Search aria-hidden="true" className="size-4" />
+              Pesquisar
             </Button>
           </div>
         </form>
       </div>
 
       {carregando && (
-        <div aria-busy="true" className="rounded-lg border border-gray-300 bg-white p-6">
-          <p className="flex items-center gap-2 font-medium text-gray-600">
-            <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />A carregar…
+        <div aria-busy="true" className="cartao-superficie p-6">
+          <p className="flex items-center gap-2 text-sm font-medium text-texto-secundario">
+            <LoaderCircle aria-hidden="true" className="size-4 animate-spin text-marinho" />A
+            carregar ocorrências…
           </p>
           <div className="mt-4 flex flex-col gap-3">
             {[0, 1, 2].map((indice) => (
-              <div key={indice} className="h-12 animate-pulse rounded bg-gray-200" />
+              <div key={indice} className="h-12 animate-pulse rounded-[10px] bg-neutro-fundo" />
             ))}
           </div>
         </div>
@@ -245,89 +253,136 @@ export function ListaOcorrencias({ somenteLeitura }: { somenteLeitura: boolean }
       )}
 
       {!carregando && !erroCarregar && lista.length === 0 && (
-        <div className="flex flex-col items-center gap-3 rounded-lg border border-gray-300 bg-white p-6 text-center">
-          <p>
-            {temFiltros
-              ? "Nenhuma ocorrência encontrada com estes filtros."
-              : "Ainda não há ocorrências registadas."}
-          </p>
-          {temFiltros && (
-            <Button variante="secundario" onClick={limparFiltros}>
-              Limpar filtros
-            </Button>
-          )}
+        <div className="cartao-superficie">
+          <EmptyState
+            icone={ClipboardList}
+            titulo={
+              temFiltros
+                ? "Nenhuma ocorrência encontrada com estes filtros."
+                : "Ainda não há ocorrências registadas."
+            }
+            descricao={
+              temFiltros
+                ? "Ajuste as datas, a turma ou o aluno para alargar a pesquisa."
+                : "Quando registar uma ocorrência, ela aparecerá aqui por ordem cronológica."
+            }
+            acao={
+              temFiltros ? (
+                <Button variante="secundario" tamanho="sm" onClick={limparFiltros}>
+                  Limpar filtros
+                </Button>
+              ) : undefined
+            }
+          />
         </div>
       )}
 
       {!carregando && !erroCarregar && lista.length > 0 && (
         <>
-          <div className="hidden overflow-x-auto rounded-lg border border-gray-300 bg-white md:block">
-            <table className="w-full text-left">
-              <caption className="sr-only">Lista de ocorrências, da mais recente para a mais antiga</caption>
-              <thead className="bg-gray-200">
-                <tr>
-                  {["Data e hora", "Título", "Categoria", "Estado", "Alunos", "Autor"].map((titulo) => (
-                    <th key={titulo} scope="col" className="px-4 py-3 text-sm font-semibold">
-                      {titulo}
+          <div className="cartao-superficie hidden overflow-hidden md:block">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left">
+                <caption className="sr-only">
+                  Lista de ocorrências, da mais recente para a mais antiga
+                </caption>
+                <thead className="border-b border-borda bg-subtil">
+                  <tr>
+                    <th
+                      scope="col"
+                      className="whitespace-nowrap px-5 py-3.5 text-xs font-semibold text-texto-suave"
+                    >
+                      Data e hora
                     </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {lista.map((ocorrencia) => (
-                  <tr key={ocorrencia.id} className="border-t border-gray-300 align-top">
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      {dataParaMostrar(ocorrencia.data)} {ocorrencia.hora}
-                    </td>
-                    <td className="px-4 py-3">
-                      <Link href={`/ocorrencias/${ocorrencia.id}`} className={CLASSE_LIGACAO}>
-                        {ocorrencia.titulo}
-                      </Link>
-                    </td>
-                    <td className="px-4 py-3">
-                      <Badge tom="neutro" icone={Tag}>
-                        {ocorrencia.categoria}
-                      </Badge>
-                    </td>
-                    <td className="px-4 py-3">
-                      <BadgeEstadoOcorrencia estado={ocorrencia.estado} />
-                    </td>
-                    <td className="px-4 py-3 break-words">{resumoAlunos(ocorrencia.alunos)}</td>
-                    <td className="px-4 py-3 break-words">{ocorrencia.autor.nome}</td>
+                    <th scope="col" className="px-4 py-3.5 text-xs font-semibold text-texto-suave">
+                      Título
+                    </th>
+                    <th scope="col" className="px-4 py-3.5 text-xs font-semibold text-texto-suave">
+                      Categoria
+                    </th>
+                    <th scope="col" className="px-4 py-3.5 text-xs font-semibold text-texto-suave">
+                      Estado
+                    </th>
+                    <th scope="col" className="px-4 py-3.5 text-xs font-semibold text-texto-suave">
+                      Alunos
+                    </th>
+                    <th
+                      scope="col"
+                      className="whitespace-nowrap px-5 py-3.5 text-xs font-semibold text-texto-suave"
+                    >
+                      Autor
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-borda">
+                  {lista.map((ocorrencia) => (
+                    <tr key={ocorrencia.id} className="transition-colors hover:bg-subtil/80">
+                      <td className="whitespace-nowrap px-5 py-3.5 text-sm tabular-nums text-texto-secundario">
+                        {dataParaMostrar(ocorrencia.data)} {ocorrencia.hora}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <Link
+                          href={`/ocorrencias/${ocorrencia.id}`}
+                          className="rounded text-sm font-semibold text-texto transition-colors hover:text-marinho hover:underline"
+                        >
+                          {ocorrencia.titulo}
+                        </Link>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <Badge tom="neutro" icone={Tag}>
+                          {ocorrencia.categoria}
+                        </Badge>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <BadgeEstadoOcorrencia estado={ocorrencia.estado} />
+                      </td>
+                      <td className="px-4 py-3.5 text-sm text-texto-secundario break-words">
+                        {resumoAlunos(ocorrencia.alunos)}
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-3.5 text-sm text-texto-secundario">
+                        {ocorrencia.autor.nome}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
 
-          <ul className="flex flex-col gap-4 md:hidden">
+          <ul className="flex flex-col gap-3 md:hidden">
             {lista.map((ocorrencia) => (
-              <li key={ocorrencia.id} className="rounded-lg border border-gray-300 bg-white p-4">
-                <h2 className="text-lg font-semibold">
-                  <Link href={`/ocorrencias/${ocorrencia.id}`} className={CLASSE_LIGACAO}>
+              <li key={ocorrencia.id} className="cartao-superficie p-4">
+                <h2 className="text-base font-bold leading-snug text-texto">
+                  <Link
+                    href={`/ocorrencias/${ocorrencia.id}`}
+                    className="rounded transition-colors hover:text-marinho hover:underline"
+                  >
                     {ocorrencia.titulo}
                   </Link>
                 </h2>
-                <div className="mt-3 flex flex-wrap gap-2">
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
                   <Badge tom="neutro" icone={Tag}>
                     {ocorrencia.categoria}
                   </Badge>
                   <BadgeEstadoOcorrencia estado={ocorrencia.estado} />
                 </div>
-                <dl className="mt-3 flex flex-col gap-1">
-                  <div className="flex gap-1">
-                    <dt className="font-semibold">Data e hora:</dt>
-                    <dd>
+                <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-borda pt-3 text-sm">
+                  <div>
+                    <dt className="text-xs font-medium text-texto-suave">Data e hora</dt>
+                    <dd className="mt-0.5 tabular-nums text-texto-secundario">
                       {dataParaMostrar(ocorrencia.data)} {ocorrencia.hora}
                     </dd>
                   </div>
-                  <div className="flex gap-1">
-                    <dt className="font-semibold">Alunos:</dt>
-                    <dd className="break-words">{resumoAlunos(ocorrencia.alunos)}</dd>
+                  <div>
+                    <dt className="text-xs font-medium text-texto-suave">Autor</dt>
+                    <dd className="mt-0.5 truncate text-texto-secundario">
+                      {ocorrencia.autor.nome}
+                    </dd>
                   </div>
-                  <div className="flex gap-1">
-                    <dt className="font-semibold">Autor:</dt>
-                    <dd className="break-words">{ocorrencia.autor.nome}</dd>
+                  <div className="col-span-2">
+                    <dt className="text-xs font-medium text-texto-suave">Alunos</dt>
+                    <dd className="mt-0.5 break-words text-texto">
+                      {resumoAlunos(ocorrencia.alunos)}
+                    </dd>
                   </div>
                 </dl>
               </li>

@@ -4,7 +4,6 @@ import {
   BookOpenCheck,
   ChartNoAxesCombined,
   ClipboardList,
-  Eye,
   GraduationCap,
   LogOut,
   Menu,
@@ -18,7 +17,8 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type ReactNode } from "react";
 import { AlertBanner } from "@/components/ui/AlertBanner";
-import { Badge, BadgePerfil } from "@/components/ui/Badge";
+import { Avatar } from "@/components/ui/Avatar";
+import { BadgePerfil, BadgeSoLeitura } from "@/components/ui/Badge";
 import { useDialogo } from "@/components/ui/Modal";
 import type { PerfilUtilizador } from "@/lib/auth";
 
@@ -45,9 +45,15 @@ type UtilizadorShell = { nome: string; perfil: PerfilUtilizador };
 
 function Marca() {
   return (
-    <div className="flex items-center gap-2">
-      <BookOpenCheck aria-hidden="true" className="size-6 shrink-0" />
-      <span className="text-lg font-bold">Caderneta Digital</span>
+    <div className="flex items-center gap-2.5">
+      <div className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-white/15 ring-1 ring-inset ring-white/20">
+        <BookOpenCheck aria-hidden="true" className="size-5 text-white" />
+      </div>
+      <div className="min-w-0 leading-tight">
+        <span className="block truncate text-base font-bold tracking-tight text-white">
+          Caderneta Digital
+        </span>
+      </div>
     </div>
   );
 }
@@ -71,12 +77,14 @@ function ListaNavegacao({
                 href={href}
                 onClick={aoNavegar}
                 aria-current={activo ? "page" : undefined}
-                className={`flex min-h-12 items-center gap-3 rounded-md px-3 font-semibold ${
-                  activo ? "bg-white text-marinho" : "text-white hover:bg-white/10"
+                className={`flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-sm font-semibold transition-[background-color,color,box-shadow] duration-150 ${
+                  activo
+                    ? "bg-white text-marinho shadow-xs"
+                    : "text-white/80 hover:bg-white/10 hover:text-white"
                 }`}
               >
-                <Icone aria-hidden="true" className="size-5 shrink-0" />
-                {texto}
+                <Icone aria-hidden="true" className="size-4.5 shrink-0" />
+                <span className="truncate">{texto}</span>
               </Link>
             </li>
           );
@@ -96,31 +104,30 @@ function PainelUtilizador({
   aoTerminar: () => void;
 }) {
   return (
-    <div className="flex flex-col gap-3 border-t border-white/20 p-4">
-      <p className="break-words font-semibold">{utilizador.nome}</p>
-      <div className="flex flex-wrap gap-2">
-        <BadgePerfil perfil={utilizador.perfil} />
-        {utilizador.perfil === "DIRECCAO" && (
-          <Badge tom="info" icone={Eye}>
-            Modo só leitura
-          </Badge>
-        )}
+    <div className="flex shrink-0 flex-col gap-3 border-t border-white/12 p-3.5">
+      <div className="flex items-center gap-3">
+        <Avatar nome={utilizador.nome} tamanho="md" variante="barra" />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold text-white">{utilizador.nome}</p>
+          <div className="mt-1 flex flex-wrap gap-1.5">
+            <BadgePerfil perfil={utilizador.perfil} naBarra />
+          </div>
+        </div>
       </div>
       <button
         type="button"
         onClick={aoTerminar}
         aria-disabled={aTerminar || undefined}
         aria-busy={aTerminar || undefined}
-        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border-2 border-white px-4 font-semibold text-white hover:bg-white/10"
+        className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-[10px] bg-white/10 px-3 text-sm font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-white/18 active:scale-[0.98]"
       >
-        <LogOut aria-hidden="true" className="size-5" />
+        <LogOut aria-hidden="true" className="size-4" />
         {aTerminar ? "A terminar…" : "Terminar sessão"}
       </button>
     </div>
   );
 }
 
-// D13: o middleware redirecciona para a página inicial com ?aviso=sem-permissao.
 function AvisoPermissao() {
   const searchParams = useSearchParams();
   const pathname = usePathname();
@@ -158,7 +165,6 @@ export function AppShell({
     try {
       const resposta = await fetch("/api/auth/logout", { method: "POST" });
       if (!resposta.ok) throw new Error("logout falhou");
-      // replace (e não push): "voltar atrás" depois de sair não regressa à página interna (RN04).
       window.location.replace("/login");
     } catch {
       setErroSaida("Não foi possível terminar a sessão. Tente novamente.");
@@ -168,47 +174,49 @@ export function AppShell({
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-fundo">
       <a
         href="#conteudo"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-60 focus:rounded-md focus:bg-white focus:px-4 focus:py-3 focus:font-semibold focus:text-marinho focus:underline"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-60 focus:rounded-[10px] focus:bg-white focus:px-4 focus:py-3 focus:font-semibold focus:text-marinho focus:shadow-lg"
       >
         Saltar para o conteúdo
       </a>
 
-      <aside className="foco-barra fixed inset-y-0 left-0 hidden w-64 flex-col bg-marinho text-white lg:flex">
-        <div className="p-4">
+      {/* Sidebar desktop inset com degradê institucional e altura fixa 100dvh */}
+      <aside className="foco-barra sidebar-gradiente fixed inset-y-3 left-3 hidden h-[calc(100dvh-1.5rem)] w-64 flex-col overflow-hidden rounded-[20px] text-white shadow-[0_12px_32px_rgba(11,29,58,0.18)] lg:flex">
+        <div className="shrink-0 px-4 pb-3 pt-5">
           <Marca />
         </div>
-        <div className="flex-1 overflow-y-auto px-3">
+        <div className="flex-1 overflow-y-auto px-3 py-2">
           <ListaNavegacao itens={itens} />
         </div>
         <PainelUtilizador utilizador={utilizador} aTerminar={aTerminar} aoTerminar={terminarSessao} />
       </aside>
 
+      {/* Barra superior mobile/tablet (< 1024px) */}
       <header className="sticky top-0 z-30 lg:hidden">
-        <div className="foco-barra flex h-14 items-center justify-between bg-marinho px-4 text-white">
-          <Marca />
-          <button
-            type="button"
-            onClick={() => setGavetaAberta(true)}
-            aria-expanded={gavetaAberta}
-            aria-controls="gaveta-navegacao"
-            className="inline-flex min-h-11 items-center gap-2 rounded-md border-2 border-white px-3 font-semibold"
-          >
-            <Menu aria-hidden="true" className="size-5" />
-            Menu
-          </button>
-        </div>
-        {somenteLeitura && (
-          <div className="border-b border-gray-300 bg-white px-4 py-2">
-            <Badge tom="info" icone={Eye}>
-              Modo só leitura
-            </Badge>
+        <div className="foco-barra sidebar-gradiente flex h-14 items-center justify-between gap-3 px-3 text-white shadow-sm">
+          <div className="flex min-w-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setGavetaAberta(true)}
+              aria-expanded={gavetaAberta}
+              aria-controls="gaveta-navegacao"
+              aria-label="Abrir menu de navegação"
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-[10px] text-white transition-colors hover:bg-white/15"
+            >
+              <Menu aria-hidden="true" className="size-5" />
+            </button>
+            <Marca />
           </div>
-        )}
+          <div className="flex shrink-0 items-center gap-2">
+            {somenteLeitura && <BadgeSoLeitura naBarra />}
+            <Avatar nome={utilizador.nome} tamanho="sm" variante="barra" />
+          </div>
+        </div>
       </header>
 
+      {/* Gaveta mobile */}
       <dialog
         ref={ref}
         id="gaveta-navegacao"
@@ -218,22 +226,22 @@ export function AppShell({
         onClick={(evento) => {
           if (evento.target === evento.currentTarget) fecharGaveta();
         }}
-        className="foco-barra m-0 h-full max-h-none w-4/5 max-w-sm bg-marinho p-0 text-white backdrop:bg-black/50 lg:hidden"
+        className="foco-barra dialogo-gaveta sidebar-gradiente fixed m-0 h-dvh max-h-none w-4/5 max-w-72 p-0 text-white shadow-2xl backdrop:bg-[#0B1D3A]/45 backdrop:backdrop-blur-[4px] lg:hidden"
       >
         {gavetaAberta && (
           <div className="flex h-full flex-col">
-            <div className="flex items-center justify-between gap-2 p-4">
+            <div className="flex shrink-0 items-center justify-between gap-2 px-4 py-4">
               <Marca />
               <button
                 type="button"
                 onClick={fecharGaveta}
-                className="inline-flex min-h-11 items-center gap-1 rounded-md px-2 font-semibold underline"
+                aria-label="Fechar menu de navegação"
+                className="inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] text-white/85 transition-colors hover:bg-white/15 hover:text-white"
               >
                 <X aria-hidden="true" className="size-5" />
-                Fechar
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto px-3">
+            <div className="flex-1 overflow-y-auto px-3 py-2">
               <ListaNavegacao itens={itens} aoNavegar={fecharGaveta} />
             </div>
             <PainelUtilizador
@@ -245,13 +253,13 @@ export function AppShell({
         )}
       </dialog>
 
-      <div className="lg:pl-64">
+      <div className="lg:pl-[17.5rem]">
         <main
           id="conteudo"
           tabIndex={-1}
-          className="mx-auto w-full max-w-6xl px-4 py-6 outline-none lg:px-6 lg:py-8"
+          className="animar-entrada mx-auto w-full max-w-6xl px-4 py-6 outline-none lg:px-7 lg:py-8"
         >
-          <div className="mb-6 flex flex-col gap-3 empty:mb-0">
+          <div className="mb-5 flex flex-col gap-3 empty:mb-0">
             <Suspense fallback={null}>
               <AvisoPermissao />
             </Suspense>
@@ -260,12 +268,12 @@ export function AppShell({
                 {erroSaida}
               </AlertBanner>
             )}
-            {somenteLeitura && (
-              <AlertBanner tipo="info">
-                Modo só leitura: pode consultar a informação, mas não pode criar nem alterar registos.
-              </AlertBanner>
-            )}
           </div>
+          {somenteLeitura && (
+            <div className="mb-3 hidden justify-end lg:flex">
+              <BadgeSoLeitura />
+            </div>
+          )}
           {children}
         </main>
       </div>

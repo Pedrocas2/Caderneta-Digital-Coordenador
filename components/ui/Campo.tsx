@@ -1,16 +1,12 @@
 "use client";
 
-import { CircleAlert } from "lucide-react";
+import { CircleAlert, Eye, EyeOff, type LucideIcon } from "lucide-react";
 import {
   useState,
   type InputHTMLAttributes,
   type ReactNode,
   type SelectHTMLAttributes,
 } from "react";
-
-// Campo de formulário acessível (Design Guide 5.2): label visível acima (RNF07),
-// texto de ajuda, e erro junto ao campo ligado por aria-describedby (RNF08).
-// O obrigatório diz-se em texto «(obrigatório)», não só com asterisco.
 
 type PropsBase = {
   id: string;
@@ -20,6 +16,7 @@ type PropsBase = {
   ajuda?: string;
   erro?: string;
   extra?: ReactNode;
+  iconeEsquerda?: LucideIcon;
 };
 
 function idsDescricao(id: string, ajuda?: string, erro?: string): string | undefined {
@@ -27,9 +24,21 @@ function idsDescricao(id: string, ajuda?: string, erro?: string): string | undef
   return ids === "" ? undefined : ids;
 }
 
-function classeControlo(comErro: boolean): string {
-  const borda = comErro ? "border-2 border-erro" : "border border-gray-500";
-  return `min-h-11 w-full rounded-md bg-white px-3 text-base text-gray-800 disabled:bg-gray-100 disabled:text-gray-600 ${borda}`;
+function classeControlo(comErro: boolean, temIconeEsq = false, temIconeDir = false): string {
+  const borda = comErro
+    ? "border-erro ring-2 ring-erro/15"
+    : "border-borda-input hover:border-slate-400";
+  const paddingEsq = temIconeEsq ? "pl-10" : "pl-3.5";
+  const paddingDir = temIconeDir ? "pr-11" : "pr-3.5";
+  return `min-h-11 w-full rounded-[10px] border bg-white text-sm text-texto placeholder:text-texto-suave transition-[border-color,box-shadow] duration-150 disabled:cursor-not-allowed disabled:bg-neutro-fundo disabled:text-texto-suave ${borda} ${paddingEsq} ${paddingDir}`;
+}
+
+export function NotaCamposObrigatorios({ className = "" }: { className?: string }) {
+  return (
+    <p className={`text-xs text-texto-suave ${className}`}>
+      Os campos assinalados com <span className="font-semibold text-erro">*</span> são obrigatórios.
+    </p>
+  );
 }
 
 function Envolvente({
@@ -42,23 +51,29 @@ function Envolvente({
   extra,
   children,
 }: PropsBase & { children: ReactNode }) {
-  const sufixo = obrigatorio ? " (obrigatório)" : opcional ? " (opcional)" : "";
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-semibold text-gray-800">
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-sm font-medium text-texto">
         {rotulo}
-        {sufixo}
+        {obrigatorio && (
+          <span aria-hidden="true" className="ml-0.5 font-semibold text-erro">
+            *
+          </span>
+        )}
+        {opcional && !obrigatorio && (
+          <span className="ml-1.5 text-xs font-normal text-texto-suave">(opcional)</span>
+        )}
       </label>
-      {ajuda && (
-        <p id={`${id}-ajuda`} className="text-sm text-gray-600">
+      {children}
+      {ajuda && !erro && (
+        <p id={`${id}-ajuda`} className="text-xs text-texto-suave">
           {ajuda}
         </p>
       )}
-      {children}
       {extra}
       {erro && (
-        <p id={`${id}-erro`} className="flex items-start gap-1 text-sm font-medium text-erro">
-          <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+        <p id={`${id}-erro`} className="flex items-start gap-1.5 text-xs font-medium text-erro">
+          <CircleAlert aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
           {erro}
         </p>
       )}
@@ -77,6 +92,7 @@ export function Campo({
   ajuda,
   erro,
   extra,
+  iconeEsquerda: IconeEsquerda,
   className = "",
   ...resto
 }: CampoProps) {
@@ -90,36 +106,81 @@ export function Campo({
       erro={erro}
       extra={extra}
     >
-      <input
-        {...resto}
-        id={id}
-        aria-required={obrigatorio || undefined}
-        aria-invalid={erro ? true : undefined}
-        aria-describedby={idsDescricao(id, ajuda, erro)}
-        className={`${classeControlo(Boolean(erro))} ${className}`}
-      />
+      <div className="relative flex items-center">
+        {IconeEsquerda && (
+          <IconeEsquerda
+            aria-hidden="true"
+            className="pointer-events-none absolute left-3.5 size-4 text-texto-suave"
+          />
+        )}
+        <input
+          {...resto}
+          id={id}
+          aria-required={obrigatorio || undefined}
+          aria-invalid={erro ? true : undefined}
+          aria-describedby={idsDescricao(id, ajuda, erro)}
+          className={`${classeControlo(Boolean(erro), Boolean(IconeEsquerda))} ${className}`}
+        />
+      </div>
     </Envolvente>
   );
 }
 
-// Campo password oculto com botão de texto «Mostrar palavra-passe» (não só ícone).
-export function CampoPalavraPasse(props: Omit<CampoProps, "type" | "extra">) {
+// Campo password com ícone de olho (Eye/EyeOff) integrado dentro do input.
+export function CampoPalavraPasse({
+  id,
+  rotulo,
+  obrigatorio,
+  opcional,
+  ajuda,
+  erro,
+  iconeEsquerda: IconeEsquerda,
+  className = "",
+  ...resto
+}: Omit<CampoProps, "type" | "extra">) {
   const [visivel, definirVisivel] = useState(false);
+
   return (
-    <Campo
-      {...props}
-      type={visivel ? "text" : "password"}
-      extra={
+    <Envolvente
+      id={id}
+      rotulo={rotulo}
+      obrigatorio={obrigatorio}
+      opcional={opcional}
+      ajuda={ajuda}
+      erro={erro}
+    >
+      <div className="relative flex items-center">
+        {IconeEsquerda && (
+          <IconeEsquerda
+            aria-hidden="true"
+            className="pointer-events-none absolute left-3.5 size-4 text-texto-suave"
+          />
+        )}
+        <input
+          {...resto}
+          id={id}
+          type={visivel ? "text" : "password"}
+          aria-required={obrigatorio || undefined}
+          aria-invalid={erro ? true : undefined}
+          aria-describedby={idsDescricao(id, ajuda, erro)}
+          className={`${classeControlo(Boolean(erro), Boolean(IconeEsquerda), true)} ${className}`}
+        />
         <button
           type="button"
           onClick={() => definirVisivel((valor) => !valor)}
-          aria-controls={props.id}
-          className="min-h-11 self-start rounded-md font-semibold text-foco underline"
+          aria-controls={id}
+          aria-pressed={visivel}
+          aria-label={visivel ? "Ocultar palavra-passe" : "Mostrar palavra-passe"}
+          className="absolute right-1.5 inline-flex size-8 items-center justify-center rounded-lg text-texto-suave transition-colors hover:bg-neutro-fundo hover:text-texto"
         >
-          {visivel ? "Ocultar palavra-passe" : "Mostrar palavra-passe"}
+          {visivel ? (
+            <EyeOff aria-hidden="true" className="size-4" />
+          ) : (
+            <Eye aria-hidden="true" className="size-4" />
+          )}
         </button>
-      }
-    />
+      </div>
+    </Envolvente>
   );
 }
 

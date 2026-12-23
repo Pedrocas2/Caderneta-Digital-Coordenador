@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import { Button } from "@/components/ui/Button";
-import { Campo, CampoPalavraPasse, Seletor } from "@/components/ui/Campo";
+import { Campo, CampoPalavraPasse, NotaCamposObrigatorios, Seletor } from "@/components/ui/Campo";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { pedirJson } from "@/lib/api-cliente";
 import type { PerfilUtilizador } from "@/lib/auth";
@@ -54,8 +54,6 @@ function focarPrimeiroErro(erros: Record<string, string>) {
   if (campo) document.getElementById(ID_CAMPO[campo])?.focus();
 }
 
-// Formulário de criar/editar. Vive dentro do <Modal>, que só monta o conteúdo enquanto
-// está aberto: cada abertura arranca com o formulário limpo.
 export function FormularioUtilizador({ utilizador, propriaConta, aoCancelar, aoGuardado }: Props) {
   const editar = utilizador !== null;
   const perfilBloqueado = editar && propriaConta;
@@ -141,7 +139,7 @@ export function FormularioUtilizador({ utilizador, propriaConta, aoCancelar, aoG
   }
 
   const ajudaPalavraPasse = editar
-    ? "Preencha só para redefinir a palavra-passe. Mínimo de 8 caracteres, com letras e números."
+    ? "Preencha só para redefinir. Mínimo de 8 caracteres, com letras e números."
     : "Mínimo de 8 caracteres, com letras e números.";
 
   return (
@@ -149,14 +147,13 @@ export function FormularioUtilizador({ utilizador, propriaConta, aoCancelar, aoG
       <form onSubmit={aoSubmeter} noValidate className="flex flex-col gap-4">
         {erroGeral && <AlertBanner tipo="erro">{erroGeral}</AlertBanner>}
 
-        <p className="text-sm text-gray-600">
-          Os campos com (obrigatório) têm de ser preenchidos.
-        </p>
+        <NotaCamposObrigatorios />
 
         <Campo
           id={ID_CAMPO.nome}
           rotulo="Nome"
           obrigatorio
+          placeholder="Ex.: Helena Tavares"
           autoComplete="off"
           data-foco-inicial
           value={nome}
@@ -169,6 +166,7 @@ export function FormularioUtilizador({ utilizador, propriaConta, aoCancelar, aoG
           type="email"
           rotulo="E-mail"
           obrigatorio
+          placeholder="nome@escola.ao"
           autoComplete="off"
           inputMode="email"
           value={email}
@@ -194,6 +192,7 @@ export function FormularioUtilizador({ utilizador, propriaConta, aoCancelar, aoG
           rotulo={editar ? "Palavra-passe" : "Palavra-passe inicial"}
           obrigatorio={!editar}
           opcional={editar}
+          placeholder={editar ? "Deixe em branco para manter" : "Mínimo 8 caracteres"}
           autoComplete="new-password"
           ajuda={ajudaPalavraPasse}
           value={palavraPasse}
@@ -201,15 +200,7 @@ export function FormularioUtilizador({ utilizador, propriaConta, aoCancelar, aoG
           erro={erros.palavraPasse}
         />
 
-        <div className="flex flex-col gap-3 pt-2 sm:flex-row-reverse sm:justify-start">
-          <Button
-            type="submit"
-            aProcessar={aGuardar}
-            textoAProcessar="A guardar…"
-            className="w-full sm:w-auto"
-          >
-            Guardar
-          </Button>
+        <div className="mt-1 flex flex-col-reverse gap-2.5 border-t border-borda pt-4 sm:flex-row sm:justify-end">
           <Button
             variante="secundario"
             desactivado={aGuardar}
@@ -217,6 +208,14 @@ export function FormularioUtilizador({ utilizador, propriaConta, aoCancelar, aoG
             className="w-full sm:w-auto"
           >
             Cancelar
+          </Button>
+          <Button
+            type="submit"
+            aProcessar={aGuardar}
+            textoAProcessar="A guardar…"
+            className="w-full sm:w-auto"
+          >
+            Guardar
           </Button>
         </div>
       </form>
