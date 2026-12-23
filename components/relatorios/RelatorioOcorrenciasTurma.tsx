@@ -94,8 +94,30 @@ export function RelatorioOcorrenciasTurma() {
   }, []);
 
   useEffect(() => {
-    void buscar(SEM_FILTROS);
-  }, [buscar]);
+    let cancelado = false;
+
+    void pedirJson<Relatorio>(urlRelatorio(SEM_FILTROS))
+      .then((resposta) => {
+        if (cancelado) return;
+        if (resposta.ok && resposta.dados) {
+          setRelatorio(resposta.dados);
+        } else {
+          setErro(resposta.erro ?? ERRO_CARREGAR);
+        }
+      })
+      .catch(() => {
+        if (cancelado) return;
+        setErro(ERRO_CARREGAR);
+      })
+      .finally(() => {
+        if (cancelado) return;
+        setCarregando(false);
+      });
+
+    return () => {
+      cancelado = true;
+    };
+  }, []);
 
   function aplicarFiltros(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
