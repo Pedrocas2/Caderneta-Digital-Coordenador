@@ -1,4 +1,4 @@
-# Sprint 4 — Planeamento
+# Sprint 4 — Planeamento e Acompanhamento
 
 ## 1. Identificação
 
@@ -79,19 +79,19 @@ Uma funcionalidade será considerada concluída quando:
 
 ### 6.3. Histórico do aluno
 
-- O histórico deve permitir consultar as ocorrências associadas ao aluno.
-- Deve apresentar as medidas aplicadas.
-- A consulta deve respeitar as permissões definidas para cada perfil.
-- O histórico não deve eliminar nem alterar os registos originais.
+- O histórico permite consultar as ocorrências associadas ao aluno.
+- Apresenta as medidas aplicadas.
+- A consulta respeita as permissões definidas para cada perfil.
+- O histórico não elimina nem altera os registos originais.
 - A responsabilidade de implementação foi reatribuída de Aricleno para Dário.
 
 ### 6.4. Relatórios por turma
 
 - O relatório básico contempla totais globais e por turma.
-- Os filtros devem respeitar o período seleccionado.
+- Os filtros respeitam o período seleccionado.
 - Os cálculos devem evitar contagens duplicadas de ocorrências.
-- O acesso deve respeitar os perfis autorizados.
-- A funcionalidade foi integrada através da PR #44, sem registo de revisão formal na informação consultada.
+- O acesso respeita os perfis autorizados.
+- A funcionalidade foi integrada através da PR #44.
 
 ## 7. Reunião Diária
 
@@ -100,15 +100,25 @@ Uma funcionalidade será considerada concluída quando:
 #### Dia 1 — 23/12/2026
 
 - **O que fiz:** acompanhei o planeamento da Sprint 4, confirmei as Issues HU10, HU11 e HU12 no GitHub, actualizei a branch de documentação com a `origin/main` e preparei a documentação da Sprint.
-- **O que vou fazer:** concluir o planeamento, acompanhar as PRs de medidas e histórico, actualizar a documentação e preparar os testes.
+- **O que vou fazer:** acompanhar as integrações, actualizar a documentação e verificar os resultados disponíveis.
 - **Impedimentos:** Aricleno não conseguiu avançar nem confirmar a execução do histórico individual do aluno dentro do prazo necessário. A responsabilidade foi reatribuída a Dário.
 
-**Estado das entregas confirmado em 23/12/2026:**
+**Estado inicial das entregas em 23/12/2026:**
 
 - Relatório básico por turma: PR #44 integrada na `main`.
-- Medidas disciplinares: PR de `feat/medidas` aberta.
-- Histórico individual: assumido por Dário, em validação final para abertura da PR.
+- Medidas disciplinares: PR de `feat/medidas` ainda em desenvolvimento/validação.
+- Histórico individual: assumido por Dário, em validação final.
 - Documentação da Sprint 4: em elaboração por Enzo.
+
+**Actualização do estado em 23/12/2026:**
+
+- PR #44 — relatório básico de ocorrências por turma: integrada na `main`.
+- PR #45 — medidas disciplinares (HU10 e HU11): integrada na `main`.
+- PR #47 — histórico individual do aluno (HU12): integrada na `main`.
+- PR #46 — planeamento e documentação da Sprint 4: integrada na `main`.
+- HU10, HU11 e HU12: marcadas como `Concluído` no quadro Scrum.
+- HU10, HU11 e HU12: atribuídas a Dário no quadro Scrum.
+- As quatro PRs estão integradas. Nas consultas realizadas ao GitHub não foram encontrados registos de revisões formais; pedidos de revisão não equivalem a aprovações.
 
 #### Dia 2 — 24/12/2026
 
@@ -120,8 +130,8 @@ Uma funcionalidade será considerada concluída quando:
 
 - **Funcionalidades concluídas:** [Preencher após validação.]
 - **Testes executados:** [Registar testes e resultados.]
-- **Pull Requests integradas:** PR #44 e outras a confirmar.
-- **Revisões formais:** verificar os registos de aprovação das PRs antes de declarar a conclusão.
+- **Pull Requests integradas:** PR #44, #45, #46 e #47.
+- **Revisões formais:** [Registar apenas aprovações efectivamente verificadas no GitHub.]
 - **Demonstração:** [Registar realização e feedback recebido.]
 
 ## 9. Retrospectiva
@@ -135,7 +145,8 @@ Uma funcionalidade será considerada concluída quando:
 - O histórico individual do aluno foi antecipado para a Sprint 4.
 - A responsabilidade pelo histórico foi transferida de Aricleno para Dário.
 - O relatório básico por turma foi incluído no âmbito desta Sprint, sem representar a conclusão integral da HU16.
-- Sílvio ficou confirmado como revisor das PRs de Dário e da documentação de Enzo.
-- A PR #44 foi integrada na `main`; não foi identificada revisão formal registada.
+- Sílvio foi indicado como revisor das PRs de Dário e da documentação de Enzo.
+- As PRs #44, #45, #46 e #47 foram integradas na `main`.
+- Não foram identificadas revisões formais registadas nas consultas realizadas ao GitHub.
 - As contribuições individuais devem ser confirmadas antes do encerramento.
 - A tag `sprint-4` só deve ser criada após a validação do fecho da Sprint.
