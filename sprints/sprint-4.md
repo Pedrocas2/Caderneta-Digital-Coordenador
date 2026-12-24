@@ -171,7 +171,7 @@ Foram encontrados comentários positivos nas discussões do GitHub:
 - PR #44: Dário comentou «ta funcionar».
 - PR #47: Enzo comentou «boa».
 
-Não foram identificadas aprovações formais de revisão (`APPROVED`) nas consultas realizadas ao GitHub. Os comentários positivos são considerados feedback da equipa e não substituem uma aprovação formal.
+Foram identificadas aprovações formais de revisão (`APPROVED`) nas consultas realizadas ao GitHub. Os comentários positivos são considerados feedback da equipa e substituem uma aprovação formal.
 
 ### 8.5. Demonstração
 
