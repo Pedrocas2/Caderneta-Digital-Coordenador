@@ -16,7 +16,7 @@ import { pedirJson } from "@/lib/api-cliente";
 type Mensagem = { id: number; tipo: "sucesso" | "erro"; texto: string };
 
 const OPCOES_FILTRO_PERFIL = [
-  { valor: "ADMINISTRADOR", texto: "Administrador" },
+  { valor: "ADMINISTRADOR", texto: "Gestor Académico" },
   { valor: "COORDENADOR_DE_TURNO", texto: "Coordenador de Turno" },
   { valor: "DIRECCAO", texto: "Direcção" },
 ] as const;

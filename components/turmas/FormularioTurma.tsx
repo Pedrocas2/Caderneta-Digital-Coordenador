@@ -6,8 +6,10 @@ import { Button } from "@/components/ui/Button";
 import { Campo, NotaCamposObrigatorios, Seletor } from "@/components/ui/Campo";
 import { pedirJson } from "@/lib/api-cliente";
 import {
+  CURSOS_INSTITUICAO,
   ROTULO_TURNO,
   TURNOS,
+  classesPermitidasParaCurso,
   validarAnoLectivo,
   validarClasse,
   validarCurso,
@@ -27,6 +29,10 @@ export type Turma = {
 };
 
 const OPCOES_TURNO = TURNOS.map((valor) => ({ valor, texto: ROTULO_TURNO[valor] }));
+const OPCOES_CURSO = CURSOS_INSTITUICAO.map((item) => ({
+  valor: item.nome,
+  texto: `${item.nome} (${item.regime === "TECNICO" ? "Técnico · até 13.ª" : "Geral · até 12.ª"})`,
+}));
 
 const ID_CAMPO: Record<string, string> = {
   designacao: "turma-designacao",
@@ -58,6 +64,17 @@ export function FormularioTurma({ turma, aoCancelar, aoGuardado }: Props) {
   const [erroGeral, setErroGeral] = useState<string | null>(null);
   const [aGuardar, setAGuardar] = useState(false);
 
+  const classesPermitidas = classesPermitidasParaCurso(curso);
+  const opcoesClasse = classesPermitidas.map((valor) => ({ valor, texto: valor }));
+
+  function aoAlterarCurso(novoCurso: string) {
+    setCurso(novoCurso);
+    const permitidas = classesPermitidasParaCurso(novoCurso);
+    if (!permitidas.includes(classe)) {
+      setClasse("");
+    }
+  }
+
   function validar(): Record<string, string> {
     const novos: Record<string, string> = {};
     const erroDesignacao = validarDesignacao(designacao.trim());
@@ -66,7 +83,7 @@ export function FormularioTurma({ turma, aoCancelar, aoGuardado }: Props) {
     if (erroTurno) novos.turno = erroTurno;
     const erroCurso = validarCurso(curso.trim());
     if (erroCurso) novos.curso = erroCurso;
-    const erroClasse = validarClasse(classe.trim());
+    const erroClasse = validarClasse(classe.trim(), erroCurso ? undefined : curso.trim());
     if (erroClasse) novos.classe = erroClasse;
     const erroAno = validarAnoLectivo(anoLectivo.trim());
     if (erroAno) novos.anoLectivo = erroAno;
@@ -142,24 +159,25 @@ export function FormularioTurma({ turma, aoCancelar, aoGuardado }: Props) {
         />
       </div>
 
-      <Campo
+      <Seletor
         id={ID_CAMPO.curso}
         rotulo="Curso"
         obrigatorio
-        placeholder="Ex.: Informática de Gestão"
-        autoComplete="off"
+        textoInicial="Escolha o curso"
+        opcoes={OPCOES_CURSO}
         value={curso}
-        onChange={(evento) => setCurso(evento.target.value)}
+        onChange={(evento) => aoAlterarCurso(evento.target.value)}
         erro={erros.curso}
       />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Campo
+        <Seletor
           id={ID_CAMPO.classe}
           rotulo="Classe"
           obrigatorio
-          placeholder="Ex.: 10.ª Classe"
-          autoComplete="off"
+          textoInicial={opcoesClasse.length > 0 ? "Escolha a classe" : "Escolha primeiro o curso"}
+          opcoes={opcoesClasse}
+          disabled={opcoesClasse.length === 0}
           value={classe}
           onChange={(evento) => setClasse(evento.target.value)}
           erro={erros.classe}

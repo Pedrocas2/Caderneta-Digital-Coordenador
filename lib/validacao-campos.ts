@@ -10,18 +10,27 @@ export const PERFIS_VALIDOS: readonly PerfilUtilizador[] = [
 ];
 
 const FORMATO_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const FORMATO_NOME = /^[\p{L}\s'-]+$/u;
 
 export function normalizarEmail(valor: string): string {
   return valor.trim().toLowerCase();
 }
 
 export function validarNome(nome: string): string | null {
-  return nome.trim() === "" ? "Indique o nome." : null;
+  const limpo = nome.trim();
+  if (limpo === "") return "Indique o nome.";
+  if (limpo.length < 3 || limpo.length > 100) {
+    return "O nome deve ter entre 3 e 100 caracteres.";
+  }
+  if (!FORMATO_NOME.test(limpo) || !/\p{L}/u.test(limpo)) {
+    return "O nome só pode conter letras, espaços, hífen ou apóstrofo.";
+  }
+  return null;
 }
 
 export function validarEmail(email: string): string | null {
   if (email === "") return "Indique o e-mail.";
-  if (!FORMATO_EMAIL.test(email)) {
+  if (email.length > 120 || !FORMATO_EMAIL.test(email)) {
     return "O e-mail não tem um formato válido. Exemplo: nome@escola.ao.";
   }
   return null;
@@ -37,5 +46,5 @@ export function validarPalavraPasse(palavraPasse: string): string | null {
 
 export function validarPerfil(perfil: unknown): string | null {
   const valido = PERFIS_VALIDOS.includes(perfil as PerfilUtilizador);
-  return valido ? null : "Escolha o perfil: Administrador, Coordenador de Turno ou Direcção.";
+  return valido ? null : "Escolha o perfil: Gestor Académico, Coordenador de Turno ou Direcção.";
 }

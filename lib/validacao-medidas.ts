@@ -48,6 +48,9 @@ export function validarDescricaoMedida(valor: unknown): string | null {
   if (!texto) return "Escreva a descrição da medida.";
   if (texto.length < 5) return "A descrição deve ter pelo menos 5 caracteres.";
   if (texto.length > 1000) return "A descrição não pode ter mais de 1000 caracteres. Resuma o texto.";
+  if ((texto.match(/\p{L}/gu) ?? []).length < 3) {
+    return "Escreva uma descrição clara com palavras (não apenas números ou símbolos).";
+  }
   return null;
 }
 
@@ -55,6 +58,11 @@ export function validarDataAplicacao(valor: unknown): string | null {
   if (typeof valor !== "string" || !valor) return "Indique a data de aplicação.";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(valor) || !ehDataValida(valor)) {
     return "Indique uma data de aplicação válida, no formato AAAA-MM-DD.";
+  }
+  const ano = Number(valor.slice(0, 4));
+  const anoLimite = new Date().getUTCFullYear() + 1;
+  if (ano < 2020 || ano > anoLimite) {
+    return `A data de aplicação deve estar entre 2020 e ${anoLimite}.`;
   }
   return null;
 }

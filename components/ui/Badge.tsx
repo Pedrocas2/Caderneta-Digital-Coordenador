@@ -55,7 +55,7 @@ export function Badge({
 type DadosBadge = { texto: string; tom: TomBadge; icone: LucideIcon };
 
 const PERFIS: Record<PerfilUtilizador, DadosBadge> = {
-  ADMINISTRADOR: { texto: "Administrador", tom: "administrador", icone: ShieldCheck },
+  ADMINISTRADOR: { texto: "Gestor Académico", tom: "administrador", icone: ShieldCheck },
   COORDENADOR_DE_TURNO: { texto: "Coordenador de Turno", tom: "coordenador", icone: ClipboardList },
   DIRECCAO: { texto: "Direcção", tom: "direccao", icone: Eye },
 };

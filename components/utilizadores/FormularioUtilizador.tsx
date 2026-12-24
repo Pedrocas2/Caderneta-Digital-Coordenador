@@ -24,7 +24,7 @@ export type Utilizador = {
 };
 
 const ROTULO_PERFIL: Record<PerfilUtilizador, string> = {
-  ADMINISTRADOR: "Administrador",
+  ADMINISTRADOR: "Gestor Académico",
   COORDENADOR_DE_TURNO: "Coordenador de Turno",
   DIRECCAO: "Direcção",
 };

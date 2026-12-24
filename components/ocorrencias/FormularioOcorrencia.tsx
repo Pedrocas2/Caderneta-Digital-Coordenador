@@ -123,7 +123,7 @@ export function FormularioOcorrencia() {
     if (erroCategoria) novos.categoria = erroCategoria;
     const erroData = validarData(corpo.data);
     if (erroData) novos.data = erroData;
-    const erroHora = validarHora(corpo.hora);
+    const erroHora = validarHora(corpo.hora, erroData ? undefined : corpo.data);
     if (erroHora) novos.hora = erroHora;
     const erroLocal = validarLocal(corpo.local);
     if (erroLocal) novos.local = erroLocal;
