@@ -149,7 +149,7 @@ async function main() {
         categoria: "Pontualidade",
         dataHora: new Date("2026-11-13T08:00:00.000Z"),
         local: "Sala da turma 10 A",
-        descricao: "Um aluno chegou atrasado a primeira aula sem justificacao apresentada.",
+        descricao: "Um aluno chegou atrasado à primeira aula sem justificação apresentada.",
         estado: "ABERTA",
         proc: "2026-0102",
         obs: "Aluno identificado no registo de atraso.",
