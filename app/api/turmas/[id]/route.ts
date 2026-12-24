@@ -19,14 +19,13 @@ import {
   respostaCampos,
 } from "@/lib/validacao-utilizadores";
 
-type TurmaActual = { id: number; designacao: string; activa: boolean };
-
-const CAMPOS_TEXTO = [
-  { chave: "designacao", coluna: "designacao", validar: validarDesignacao },
-  { chave: "curso", coluna: "curso", validar: validarCurso },
-  { chave: "classe", coluna: "classe", validar: validarClasse },
-  { chave: "anoLectivo", coluna: "ano_lectivo", validar: validarAnoLectivo },
-] as const;
+type TurmaActual = {
+  id: number;
+  designacao: string;
+  curso: string;
+  classe: string;
+  activa: boolean;
+};
 
 // PATCH: só Coordenador. Edita os campos enviados e activa/desactiva a turma.
 export async function PATCH(request: Request, contexto: { params: Promise<{ id: string }> }) {
@@ -47,7 +46,7 @@ export async function PATCH(request: Request, contexto: { params: Promise<{ id: 
 
     const pool = getPgPool();
     const { rows: existentes } = await pool.query<TurmaActual>(
-      "SELECT id, designacao, activa FROM public.turma WHERE id = $1",
+      "SELECT id, designacao, curso, classe, activa FROM public.turma WHERE id = $1",
       [id],
     );
     const actual = existentes[0];
@@ -63,12 +62,35 @@ export async function PATCH(request: Request, contexto: { params: Promise<{ id: 
       colunas.push(`${coluna} = $${valores.length}`);
     };
 
-    for (const campo of CAMPOS_TEXTO) {
-      if (corpo[campo.chave] === undefined) continue;
-      const valor = textoLimpo(corpo[campo.chave]);
-      const erro = campo.validar(valor);
-      if (erro) campos[campo.chave] = erro;
-      else definir(campo.coluna, valor);
+    if (corpo.designacao !== undefined) {
+      const valor = textoLimpo(corpo.designacao);
+      const erro = validarDesignacao(valor);
+      if (erro) campos.designacao = erro;
+      else definir("designacao", valor);
+    }
+
+    if (corpo.anoLectivo !== undefined) {
+      const valor = textoLimpo(corpo.anoLectivo);
+      const erro = validarAnoLectivo(valor);
+      if (erro) campos.anoLectivo = erro;
+      else definir("ano_lectivo", valor);
+    }
+
+    const cursoEnviado = corpo.curso !== undefined;
+    const classeEnviada = corpo.classe !== undefined;
+    const cursoFinal = cursoEnviado ? textoLimpo(corpo.curso) : actual.curso;
+    const classeFinal = classeEnviada ? textoLimpo(corpo.classe) : actual.classe;
+
+    if (cursoEnviado) {
+      const erroCurso = validarCurso(cursoFinal);
+      if (erroCurso) campos.curso = erroCurso;
+      else definir("curso", cursoFinal);
+    }
+
+    if (classeEnviada || cursoEnviado) {
+      const erroClasse = validarClasse(classeFinal, campos.curso ? undefined : cursoFinal);
+      if (erroClasse) campos.classe = erroClasse;
+      else if (classeEnviada) definir("classe", classeFinal);
     }
 
     if (corpo.turno !== undefined) {

@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import type { PoolClient } from "pg";
 import { getPgPool } from "@/lib/pg";
 import { requireRole, respostaSemAcesso } from "@/lib/rbac";
+import { dataHojeLuanda } from "@/lib/validacao-ocorrencias";
 import {
   parseIdPositivo,
   respostaErroInterno,
@@ -105,8 +106,11 @@ export async function POST(request: NextRequest) {
     client = await getPgPool().connect();
     await client.query("BEGIN");
 
-    const ocorrencia = await client.query(
-      "SELECT id FROM public.ocorrencia WHERE id = $1 FOR SHARE",
+    const ocorrencia = await client.query<{ id: number; data_ocorrencia: string }>(
+      `SELECT id, to_char(data_hora AT TIME ZONE 'Africa/Luanda', 'YYYY-MM-DD') AS data_ocorrencia
+         FROM public.ocorrencia
+        WHERE id = $1
+          FOR SHARE`,
       [ocorrenciaId],
     );
     if (ocorrencia.rows.length === 0) {
@@ -120,6 +124,23 @@ export async function POST(request: NextRequest) {
         },
         { status: 404, headers: SEM_CACHE },
       );
+    }
+
+    const dataOcorrencia = ocorrencia.rows[0].data_ocorrencia;
+    const dataAplicacao = corpo.dataAplicacao as string;
+    if (dataAplicacao < dataOcorrencia) {
+      await client.query("ROLLBACK");
+      return respostaCampos({
+        dataAplicacao: "A data de aplicação não pode ser anterior à data da ocorrência.",
+      });
+    }
+    const hoje = dataHojeLuanda();
+    const limiteSuperior = dataOcorrencia > hoje ? dataOcorrencia : hoje;
+    if (dataAplicacao > limiteSuperior) {
+      await client.query("ROLLBACK");
+      return respostaCampos({
+        dataAplicacao: "A data de aplicação não pode estar no futuro.",
+      });
     }
 
     const envolvido = await client.query(
@@ -146,7 +167,7 @@ export async function POST(request: NextRequest) {
         auth.session.userId,
         corpo.tipo,
         textoLimpo(corpo.descricao as string),
-        `${corpo.dataAplicacao} 00:00`,
+        `${dataAplicacao} 00:00`,
       ],
     );
 

@@ -67,14 +67,28 @@ export async function POST(request: Request) {
     if (erroTurno) campos.turno = erroTurno;
     const erroCurso = validarCurso(curso);
     if (erroCurso) campos.curso = erroCurso;
-    const erroClasse = validarClasse(classe);
+    const erroClasse = validarClasse(classe, erroCurso ? undefined : curso);
     if (erroClasse) campos.classe = erroClasse;
     const erroAno = validarAnoLectivo(anoLectivo);
     if (erroAno) campos.anoLectivo = erroAno;
 
     if (Object.keys(campos).length > 0) return respostaCampos(campos);
 
-    const { rows } = await getPgPool().query(
+    const pool = getPgPool();
+    const duplicada = await pool.query<{ id: number }>(
+      `SELECT id FROM public.turma
+        WHERE LOWER(designacao) = LOWER($1) AND turno = $2 AND ano_lectivo = $3
+        LIMIT 1`,
+      [designacao, corpo.turno, anoLectivo],
+    );
+    if (duplicada.rows.length > 0) {
+      return respostaCampos(
+        { designacao: `Já existe a turma ${designacao} neste turno e ano lectivo.` },
+        409,
+      );
+    }
+
+    const { rows } = await pool.query(
       `INSERT INTO public.turma (designacao, turno, curso, classe, ano_lectivo, activa, criado_em, actualizado_em)
        VALUES ($1, $2, $3, $4, $5, true, NOW(), NOW())
        RETURNING ${COLUNAS_TURMA}`,

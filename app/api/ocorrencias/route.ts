@@ -193,7 +193,7 @@ export async function POST(request: Request) {
     if (erroCategoria) campos.categoria = erroCategoria;
     const erroData = validarData(data);
     if (erroData) campos.data = erroData;
-    const erroHora = validarHora(hora);
+    const erroHora = validarHora(hora, erroData ? undefined : data);
     if (erroHora) campos.hora = erroHora;
     const erroLocal = validarLocal(local);
     if (erroLocal) campos.local = erroLocal;
