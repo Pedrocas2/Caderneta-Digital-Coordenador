@@ -105,7 +105,7 @@ As operações disponíveis dependem das permissões atribuídas a cada perfil.
 
 **Alojamento:** Vercel.
 
-**URL da aplicação:** Pendente de publicação. Será actualizado depois do primeiro deployment de produção na Vercel.
+**URL da aplicação:** https://caderneta-digital-coordenador-tau.vercel.app.
 
 ---
 
@@ -411,7 +411,7 @@ O fecho de cada sprint é identificado através de etiquetas Git (`sprint-1` a `
 | PostgreSQL local | Configuração documentada |
 | Neon PostgreSQL | Preparação documentada |
 | Vercel | Preparação documentada |
-| URL pública | Pendente do primeiro deployment |
+| URL pública | URL pública	https://caderneta-digital-coordenador-tau.vercel.app |
 | Testes em produção | Pendentes |
 
 ---
