@@ -75,7 +75,7 @@ O MVP contempla:
 
 | Perfil | Responsabilidade |
 |---|---|
-| `ADMINISTRADOR` | Gestão e administração do sistema. |
+| `GESTAO` | Gestão e administração do sistema. |
 | `COORDENADOR_DE_TURNO` | Gestão de turmas, alunos e ocorrências. |
 | `DIRECCAO` | Consulta e acompanhamento da informação. |
 
