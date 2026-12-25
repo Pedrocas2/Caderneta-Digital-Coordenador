@@ -109,17 +109,17 @@ As operações disponíveis dependem das permissões atribuídas a cada perfil.
 
 ---
 
-## 6. Como executar localmente — 5 passos
+## 6. Como executar localmente
 
-### Passo 1 — Pré-requisitos e dependências
+### 6.1. Pré-requisitos
 
 Instalar:
 
-- Node.js.
+- Node.js compatível com Next.js 16.5.3.
 - PostgreSQL 18.
 - Git.
 
-Clonar o repositório e entrar na pasta do projecto:
+Clonar o repositório:
 
 ```bash
 git clone https://github.com/Pedrocas2/Caderneta-Digital-Coordenador.git
@@ -132,73 +132,65 @@ Instalar as dependências:
 npm install
 ```
 
-### Passo 2 — Configurar as variáveis de ambiente
+### 6.2. Configurar as variáveis de ambiente
 
 Criar o ficheiro `.env` a partir do `.env.example`.
 
-Configurar as variáveis:
+Configurar:
 
 ```env
-DATABASE_URL="postgresql://postgres:postgres@localhost:5432/caderneta_digital?schema=public"
-
-AUTH_SECRET="substituir-por-segredo-local-com-pelo-menos-16-caracteres"
+DATABASE_URL="postgresql://UTILIZADOR:SENHA@localhost:5432/caderneta_digital?schema=public"
+AUTH_SECRET="substituir-por-segredo-forte"
 ```
 
-- `DATABASE_URL`: endereço de ligação à base de dados PostgreSQL local.
+- `DATABASE_URL`: ligação à base de dados PostgreSQL local.
 - `AUTH_SECRET`: segredo utilizado na autenticação e gestão das sessões.
 
-O `AUTH_SECRET` deve ter pelo menos 16 caracteres.
+Utilizar credenciais próprias do PostgreSQL instalado. Gerar um segredo forte e exclusivo para cada ambiente.
 
-O ficheiro `.env` é local e nunca deve ser enviado para o GitHub. O `.env.example` deve conter apenas valores de exemplo.
+O ficheiro `.env` não deve ser enviado para o GitHub.
 
-### Passo 3 — Criar a base de dados e executar as migrações
+### 6.3. Criar e preparar a base de dados
 
-No PowerShell, criar a base de dados local:
+Criar previamente uma base de dados PostgreSQL vazia, com o nome configurado em `DATABASE_URL`.
 
-```powershell
-$env:PGPASSWORD = "postgres"
-& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -c "CREATE DATABASE caderneta_digital;"
-```
-
-O comando pressupõe a instalação do PostgreSQL 18 no caminho indicado e uma palavra-passe `postgres`. Se a instalação ou as credenciais forem diferentes, ajustar o comando à configuração local.
-
-Executar os comandos do Prisma 8:
+Gerar os contratos Prisma:
 
 ```bash
-npx prisma contract emit
-npx prisma migration plan --from '@empty' --name init_caderneta_digital
-npx prisma db migrate
+npm run contract:emit
 ```
 
-O planeamento da migração inicial é necessário apenas na preparação inicial da base de dados.
+Inicializar a estrutura da base de dados:
 
-### Passo 4 — Confirmar as tabelas e inserir dados fictícios
-
-Confirmar as seis tabelas principais:
-
-- `utilizador`
-- `turma`
-- `aluno`
-- `ocorrencia`
-- `ocorrencia_aluno`
-- `medida`
-
-No PowerShell:
-
-```powershell
-$env:PGPASSWORD = "postgres"
-& "C:\Program Files\PostgreSQL\18\bin\psql.exe" -U postgres -d caderneta_digital -c "\dt"
+```bash
+npx prisma db init --no-advance-ref
 ```
 
-Executar o seed:
+O comando aplica as estruturas declaradas no contrato, utilizando operações aditivas. Recomenda-se consultar previamente as alterações com:
+
+```bash
+npx prisma db init --dry-run --no-advance-ref
+```
+
+Verificar o estado:
+
+```bash
+npx prisma migration status
+```
+
+A instalação inicial deve ser realizada numa base de dados vazia. Não executar estes procedimentos indiscriminadamente numa base de dados com informação existente.
+
+### 6.4. Inserir dados fictícios
+
+Executar:
 
 ```bash
 npx tsx prisma/seed.ts
 ```
 
-O seed é idempotente e utiliza dados fictícios, incluindo contas, turmas, alunos, ocorrências e medidas.
+O seed cria ou actualiza contas de demonstração e dados fictícios de turmas, alunos, ocorrências e medidas.
 
-#### Contas locais de teste
+#### Contas de demonstração
 
 | Nome | Perfil | E-mail | Palavra-passe |
 |---|---|---|---|
@@ -207,9 +199,9 @@ O seed é idempotente e utiliza dados fictícios, incluindo contas, turmas, alun
 | Graça Nogueira | Direcção | `direccao@caderneta.test` | `Direccao@2026` |
 | Paulo Mendes | Coordenador de Turno (inactivo) | `inactivo@caderneta.test` | `Teste@2026` |
 
-Estas contas destinam-se exclusivamente a testes locais e demonstrações com dados fictícios. Não devem ser utilizadas em produção.
+Estas contas destinam-se exclusivamente a testes e demonstrações com dados fictícios. Não devem ser utilizadas em produção.
 
-### Passo 5 — Iniciar a aplicação
+### 6.5. Iniciar a aplicação
 
 Executar:
 
@@ -223,7 +215,17 @@ Abrir no navegador:
 http://localhost:3000
 ```
 
----
+### 6.6. Comandos úteis
+
+| Comando | Finalidade |
+|---|---|
+| `npm run dev` | Iniciar ambiente de desenvolvimento |
+| `npm run build` | Construir a aplicação |
+| `npm run start` | Iniciar a aplicação em produção |
+| `npm run lint` | Executar ESLint |
+| `npx tsc --noEmit` | Verificar tipos TypeScript |
+| `npm run contract:emit` | Gerar contratos Prisma |
+| `npx prisma migration status` | Consultar estado das migrações |
 
 ## 7. Publicação em produção — Neon PostgreSQL + Vercel
 
