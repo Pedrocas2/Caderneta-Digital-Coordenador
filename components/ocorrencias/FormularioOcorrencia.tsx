@@ -51,7 +51,7 @@ function CampoDescricao({
   erro?: string;
 }) {
   const id = ID_CAMPO.descricao;
-  const ids = [`${id}-ajuda`, erro ? `${id}-erro` : ""].filter(Boolean).join(" ");
+  const ids = erro ? `${id}-erro` : `${id}-ajuda`;
   const borda = erro
     ? "border-erro ring-2 ring-erro/15"
     : "border-borda-input hover:border-slate-400";

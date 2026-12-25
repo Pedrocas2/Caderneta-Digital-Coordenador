@@ -20,8 +20,9 @@ type PropsBase = {
 };
 
 function idsDescricao(id: string, ajuda?: string, erro?: string): string | undefined {
-  const ids = [ajuda ? `${id}-ajuda` : "", erro ? `${id}-erro` : ""].filter(Boolean).join(" ");
-  return ids === "" ? undefined : ids;
+  if (erro) return `${id}-erro`;
+  if (ajuda) return `${id}-ajuda`;
+  return undefined;
 }
 
 function classeControlo(comErro: boolean, temIconeEsq = false, temIconeDir = false): string {

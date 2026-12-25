@@ -19,7 +19,7 @@
   /* Tipografia */
   --text-primary: #0f172a;
   --text-secondary: #475569;
-  --text-muted: #64748b;
+  --text-muted: #55657a;
 
   /* Estados Semânticos */
   --status-success-bg: #ecfdf5;
@@ -32,7 +32,7 @@
   --status-purple-text: #6d28d9;
   --status-neutral-bg: #f1f5f9;
   --status-neutral-text: #475569;
-  --status-danger: #dc2626;
+  --status-danger: #b91c1c;
   --status-danger-bg: #fef2f2;
 
   /* Raios Concêntricos */
@@ -61,10 +61,10 @@
 
   --color-texto: #0f172a;
   --color-texto-secundario: #475569;
-  --color-texto-suave: #64748b;
+  --color-texto-suave: #55657a;
 
-  --color-erro: #dc2626;
-  --color-erro-escuro: #b91c1c;
+  --color-erro: #b91c1c;
+  --color-erro-escuro: #991b1b;
   --color-erro-fundo: #fef2f2;
   --color-sucesso: #047857;
   --color-sucesso-fundo: #ecfdf5;

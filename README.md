@@ -413,3 +413,72 @@ O fecho de cada sprint é identificado através de etiquetas Git (`sprint-1` a `
 | Vercel | Preparação documentada |
 | URL pública | Pendente do primeiro deployment |
 | Testes em produção | Pendentes |
+
+---
+
+## 13. Manual do utilizador
+
+> **Nota:** todas as capturas abaixo utilizam exclusivamente **dados fictícios** (Lei n.º 22/11). Na interface, o perfil interno `ADMINISTRADOR` apresenta-se com o nome **Gestor Académico**.
+
+### 13.1. Iniciar sessão (todos os perfis)
+
+1. Abrir o endereço da aplicação (`/login`).
+2. Introduzir o **e-mail** e a **palavra-passe** fornecidos (é possível alternar a visibilidade da palavra-passe no ícone do olho).
+3. Clicar em **Iniciar sessão**. Cada perfil é encaminhado automaticamente para a sua página inicial.
+4. Para sair com segurança, clicar em **Terminar sessão** na barra lateral (ou no botão de **Menu** no telemóvel).
+
+![Ecrã de início de sessão](docs/imagens/manual/01-login.png)
+
+### 13.2. Perfil: Gestor Académico
+
+Acesso exclusivo à gestão de contas de utilizadores em **`/utilizadores`**. Por protecção de privacidade, este perfil não acede a turmas, alunos, ocorrências, medidas nem relatórios.
+
+1. **Criar utilizador:** clicar em **Novo utilizador**, preencher nome, e-mail único, perfil (*Gestor Académico*, *Coordenador de Turno* ou *Direcção*) e palavra-passe inicial (mínimo 8 caracteres com letras e números), e guardar.
+2. **Editar utilizador / redefinir palavra-passe:** clicar no ícone de edição na linha pretendida. Deixar a palavra-passe em branco mantém a actual. Alterações de perfil pedem confirmação.
+3. **Activar / Desactivar conta:** clicar no ícone de estado e confirmar. Contas inactivas deixam de conseguir iniciar sessão. O Gestor Académico não pode desactivar nem alterar o perfil da própria conta.
+
+![Gestão de utilizadores — Gestor Académico](docs/imagens/manual/02-utilizadores.png)
+
+### 13.3. Perfil: Coordenador de Turno
+
+Acesso completo a **Ocorrências**, **Medidas**, **Alunos**, **Turmas** e **Relatórios**.
+
+#### Turmas (`/turmas`)
+1. Clicar em **Nova turma**, preencher designação (ex.: `10.ª A`), turno (*Manhã*, *Tarde* ou *Noite*), **curso** e **classe**.
+   - Cursos do **Ensino Geral** permitem apenas `10.ª` a `12.ª Classe`.
+   - Cursos **Técnico-Profissionais** permitem `10.ª` a `13.ª Classe`.
+2. Indicar o ano lectivo no formato `AAAA/AAAA` com anos consecutivos (ex.: `2026/2027`).
+3. Não é possível desactivar uma turma enquanto existirem alunos activos nela associados.
+
+![Gestão de turmas](docs/imagens/manual/03-turmas.png)
+
+#### Alunos (`/alunos`) e Ficha individual (`/alunos/[id]`)
+1. Utilizar a pesquisa (por nome ou n.º de processo `AAAA-NNNN`) e o filtro por turma; clicar em **Limpar filtros** para repor a lista.
+2. Em **Novo aluno** ou **Editar**, associar sempre a uma turma activa. Passar um aluno a *Inactivo* pede confirmação e preserva todo o histórico disciplinar.
+3. Clicar no nome do aluno para abrir a **ficha individual**, com as ocorrências e apenas as medidas aplicadas a esse aluno, da mais recente para a mais antiga.
+
+![Listagem e filtros de alunos](docs/imagens/manual/04-alunos.png)
+
+![Ficha e histórico individual do aluno](docs/imagens/manual/05-ficha-aluno.png)
+
+#### Ocorrências (`/ocorrencias`, `/ocorrencias/nova`, `/ocorrencias/[id]`)
+1. Em **Ocorrências**, filtrar por intervalo de datas, turma, aluno ou categoria (*Indisciplina*, *Agressão*, *Falta de respeito*, *Pontualidade*, *Assiduidade*, *Outro*).
+2. Para registar uma ocorrência, clicar em **Nova ocorrência**, preencher título, categoria, local, data/hora (sem datas futuras no fuso de Luanda) e descrição, e associar **pelo menos um aluno activo** (com observação individual opcional).
+3. Abrir uma ocorrência para consultar detalhes, actualizar o estado (*Aberta*, *Em acompanhamento*, *Resolvida*) e gerir a secção **Medidas**.
+
+![Listagem de ocorrências com filtros](docs/imagens/manual/06-ocorrencias.png)
+
+![Detalhe da ocorrência e secção Medidas](docs/imagens/manual/07-detalhe-ocorrencia-medidas.png)
+
+#### Medidas (`/medidas`)
+1. No detalhe da ocorrência, clicar em **Adicionar medida**, escolher um dos alunos envolvidos, o tipo (*Advertência*, *Suspensão*, *Outra*), a data de aplicação (igual ou posterior à data da ocorrência) e a descrição.
+2. No ecrã **Medidas** (`/medidas`), filtrar por estado (*Todos*, *Pendente*, *Em cumprimento*, *Cumprida*).
+3. Clicar em **Actualizar estado** para avançar o cumprimento (*Pendente* → *Em cumprimento* → *Cumprida*, ou salto directo para *Cumprida*). Medidas *Cumpridas* ficam bloqueadas como **Estado final**.
+
+![Ecrã global de medidas](docs/imagens/manual/08-medidas.png)
+
+### 13.4. Perfil: Direcção (Só leitura)
+
+Acesso de consulta a **Ocorrências**, **Medidas**, **Alunos** (incluindo ficha individual) e **Relatórios**. Todos os filtros e ligações funcionam normalmente, mas não são apresentados controlos de criação ou edição (o servidor bloqueia qualquer tentativa de escrita com HTTP `403`).
+
+![Vista da Direcção em modo só leitura](docs/imagens/manual/09-direccao-so-leitura.png)
