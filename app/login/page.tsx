@@ -47,9 +47,9 @@ export default async function PaginaLogin({
               <ShieldCheck aria-hidden="true" className="size-3.5" />
               Acesso institucional restrito
             </p>
-            <h2 className="text-xl font-bold leading-snug tracking-tight md:text-2xl">
+            <p className="text-xl font-bold leading-snug tracking-tight md:text-2xl">
               Acompanhamento académico claro e centralizado.
-            </h2>
+            </p>
             <p className="hidden text-sm leading-relaxed text-white/80 md:block">
               Registo de ocorrências, aplicação de medidas e consulta do histórico escolar com
               controlo de acesso por perfil.

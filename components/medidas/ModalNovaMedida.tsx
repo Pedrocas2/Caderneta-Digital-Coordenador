@@ -153,7 +153,7 @@ function FormularioNovaMedida({
           aria-required="true"
           aria-invalid={Boolean(erros.descricao)}
           aria-describedby={
-            erros.descricao ? "medida-descricao-ajuda medida-descricao-erro" : "medida-descricao-ajuda"
+            erros.descricao ? "medida-descricao-erro" : "medida-descricao-ajuda"
           }
         />
         {!erros.descricao && (
