@@ -58,7 +58,7 @@ Estas credenciais destinam-se exclusivamente aos testes com dados fictícios.
 - **Procedimento:**
   1. Introduzir um e-mail inexistente ou uma palavra-passe incorrecta.
   2. Clicar em Entrar.
-- **Resultado esperado:** A ocorrência deve ser criada e apresentar correctamente os três alunos associados, pertencentes a turmas diferentes. As testemunhas e os restantes intervenientes devem permanecer registados na descrição da ocorrência.
+- **Resultado esperado:** O acesso deve ser recusado e deve ser apresentada uma mensagem clara, sem revelar se o e-mail existe.
 
 #### CT03 — Bloqueio de utilizador inactivo
 
@@ -256,7 +256,7 @@ Estas credenciais destinam-se exclusivamente aos testes com dados fictícios.
 
 - **História:** Publicação e integração da Sprint.
 - **Pré-condição:** Existir uma versão publicada e acessível através de HTTPS na Vercel.
-- **Perfil:** Coordenador de Turno, Direcção e Administrador.
+- **Perfil:** Coordenador de Turno, Direcção e Gestor Académico.
 - **Procedimento:**
   1. Abrir o endereço HTTPS publicado.
   2. Testar o login com as contas de teste autorizadas e configuradas na Vercel.
@@ -305,5 +305,102 @@ Estas credenciais destinam-se exclusivamente aos testes com dados fictícios.
 - Todos os dados utilizados nos testes são fictícios.
 - As contas e palavras-passe indicadas destinam-se exclusivamente ao ambiente de testes.
 - As testemunhas e os intervenientes permanecem registados na descrição da ocorrência no âmbito do MVP.
-- A edição completa de ocorrências e a funcionalidade de medidas disciplinares não fazem parte do âmbito aprovado desta Sprint.
+- As funcionalidades adiadas para versões posteriores devem ser identificadas como fora do âmbito da entrega actual. As funcionalidades de medidas implementadas na Sprint 4 devem ser consideradas nos testes de regressão da Sprint 5.
 - Os testes devem ser executados apenas depois de as funcionalidades correspondentes estarem integradas e disponíveis.
+
+
+---
+
+## 8. Auditoria de Acessibilidade e Usabilidade — Sprint 5
+
+### 8.1. Objectivo
+
+Verificar a acessibilidade, usabilidade e responsividade da aplicação, considerando os requisitos RNF04 a RNF09.
+
+A auditoria será realizada em computador (PC) e em dispositivos móveis, utilizando a largura de referência de 360px.
+
+### 8.2. Critérios de auditoria
+
+| Requisito | Critério de verificação |
+|---|---|
+| RNF04 | Contraste mínimo de 4.5:1 para texto normal e 3:1 para texto grande e elementos funcionais. A informação não deve depender exclusivamente da cor. |
+| RNF05 | Imagens com tratamento acessível e botões constituídos apenas por ícones com nomes acessíveis. |
+| RNF06 | Navegação por teclado, ordem lógica, foco visível e utilização adequada de Tab, Shift+Tab, Enter e Esc. |
+| RNF07 | Labels correctamente associados aos campos de entrada, selecção e texto. |
+| RNF08 | Mensagens de erro claras, próximas dos campos e associadas aos respectivos controlos. |
+| RNF09 | Interface adaptada a 360px, sem deslocamento horizontal indevido e com elementos legíveis e utilizáveis. |
+
+### 8.3. Ecrãs abrangidos
+
+A auditoria deverá abranger os seguintes ecrãs:
+
+- `/login`
+- `/utilizadores`
+- `/turmas`
+- `/alunos`
+- `/alunos/[id]`
+- `/ocorrencias`
+- `/ocorrencias/nova`
+- `/ocorrencias/[id]`
+- `/medidas`
+- `/relatorios`
+
+Os testes devem respeitar as permissões dos perfis Gestor Académico, Coordenador de Turno e Direcção.
+
+### 8.4. Matriz de execução da auditoria
+
+Legenda:
+- Pendente: ainda não testado.
+- Aprovado: comportamento verificado e conforme.
+- Falhou: foi identificada uma falha.
+- Parcial: apenas parte do critério foi verificada.
+
+| Ecrã | Critério | PC | Mobile (360px) | Observações |
+|---|---|---|---|---|
+| Login | RNF04 | Aprovado | Pendente | Contraste e legibilidade observados em PC. |
+| Login | RNF05 | Parcial | Pendente | Logo e botões observados; falta confirmar nomes acessíveis. |
+| Login | RNF06 | Aprovado | Pendente | Navegação por Tab e foco visível confirmados. |
+| Login | RNF07 | Parcial | Pendente | Campos identificados; falta verificar associação técnica dos labels. |
+| Login | RNF08 | Parcial | Pendente | Campos obrigatórios; falta verificar mensagens de erro acessíveis. |
+| Login | RNF09 | Pendente | Pendente | Falta testar a 360px. |
+| Utilizadores | RNF04–RNF09 | Pendente | Pendente | |
+| Turmas | RNF04–RNF09 | Pendente | Pendente | |
+| Alunos | RNF04–RNF09 | Pendente | Pendente | |
+| Detalhes do aluno | RNF04–RNF09 | Pendente | Pendente | |
+| Ocorrências | RNF04–RNF09 | Pendente | Pendente | |
+| Nova ocorrência | RNF04–RNF09 | Pendente | Pendente | |
+| Detalhes da ocorrência | RNF04–RNF09 | Pendente | Pendente | |
+| Medidas | RNF04–RNF09 | Pendente | Pendente | |
+| Relatórios | RNF04–RNF09 | Pendente | Pendente | |
+
+### 8.5. Registo de falhas
+
+Cada falha identificada deverá conter:
+
+- Ecrã onde ocorreu.
+- Requisito afectado (RNF04–RNF09).
+- Perfil utilizado.
+- Ambiente (PC ou Mobile).
+- Passos para reproduzir.
+- Resultado esperado.
+- Resultado observado.
+- Evidência, preferencialmente captura de ecrã.
+- Issue criada no GitHub, quando aplicável.
+
+Não devem ser registadas falhas hipotéticas como se fossem problemas confirmados.
+
+### 8.6. Condições de aprovação
+
+A auditoria será considerada concluída quando:
+
+1. Todos os ecrãs previstos tiverem sido verificados.
+2. Os critérios RNF04–RNF09 tiverem sido avaliados em PC e Mobile.
+3. As falhas reais estiverem documentadas.
+4. As correcções necessárias estiverem integradas e verificadas.
+5. Os resultados e evidências estiverem actualizados neste documento.
+
+### 8.7. Protecção de dados
+
+Os testes e as capturas de ecrã devem utilizar exclusivamente dados fictícios.
+
+A documentação e as demonstrações devem respeitar os princípios de protecção de dados pessoais aplicáveis em Angola, incluindo a Lei n.º 22/11, de 17 de Junho.
