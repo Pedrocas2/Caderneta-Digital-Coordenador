@@ -1,6 +1,9 @@
 # Documento de Requisitos — Caderneta Digital do Coordenador de Turno
 
-Este documento regista os actores e perfis de utilizador, a análise priorizada dos 15 pedidos do coordenador de turno (com propostas adicionais e exclusões justificadas), os requisitos funcionais (`RF01`–`RF20`), os requisitos não funcionais (`RNF01`–`RNF12`) e a justificação da ordem da Lista do Produto da **Caderneta Digital do Coordenador de Turno**.
+> **Versão:** Final consolidada — Sprint 5 (25 de Dezembro de 2026)  
+> Preserva a especificação de base definida na Sprint 1 (`RF01`–`RF20`, `RNF01`–`RNF12`, `HU01`–`HU18`) e actualiza-a para reflectir o produto real entregue e os desvios/adiamentos documentados até ao fecho do projecto.
+
+Este documento regista os actores e perfis de utilizador, a análise dos 15 pedidos do coordenador de turno (com propostas adicionais, exclusões justificadas e evolução até à entrega final), os requisitos funcionais (`RF01`–`RF20`), os requisitos não funcionais (`RNF01`–`RNF12`), a ordem da Lista do Produto e a rastreabilidade entre o plano inicial e o produto final da **Caderneta Digital do Coordenador de Turno**.
 
 ---
 
@@ -8,133 +11,146 @@ Este documento regista os actores e perfis de utilizador, a análise priorizada 
 
 ### 1.1 Perfis com acesso ao sistema (autenticação por palavra-passe)
 
-| Perfil | O que pode ver e fazer | Justificação (cenários e pedidos do enunciado) |
+| Perfil na interface (enum interno BD) | O que pode ver e fazer | Justificação (cenários e pedidos do enunciado) |
 | :--- | :--- | :--- |
-| **Administrador** | Gerir contas de utilizadores, redefinir acessos, atribuir/alterar perfis e permissões; consultar registos básicos de configuração. Não altera registos disciplinares sem permissão específica. | Decorre do pedido 1 (*«Gerir utilizadores e permissões»*) e da exigência de segurança mínima com acesso diferenciado por perfil. |
-| **Coordenador de Turno** | Perfil operacional principal. Gerir turnos, cursos, classes, turmas e alunos; registar ocorrências escolares com descrição detalhada e vários alunos associados; registar e acompanhar medidas aplicadas; consultar o histórico individual dos alunos. *(Pós-MVP: gerir encarregados, testemunhas/intervenientes estruturados, contactos, reuniões, notificações e emitir relatórios.)* | Actua directamente nos cenários 1 e 2 (registar a discussão no intervalo com três alunos, acompanhar a medida aplicada e preparar dados para responder à direcção). |
-| **Direcção** | Acesso de consulta/acompanhamento. Consultar o histórico dos alunos, ocorrências e estado das medidas em modo só leitura (sem criar ou apagar ocorrências). *(Pós-MVP: gerar e consultar relatórios e indicadores consolidados por turma.)* | Decorre do cenário 3 (*«No fim do trimestre, a direcção pede ao coordenador um resumo das ocorrências por turma»*) e garante supervisão sem risco de alteração indevida dos registos. |
+| **Gestor Académico** (`ADMINISTRADOR`) | Acesso exclusivo a `/utilizadores`: gerir contas de utilizadores, redefinir palavras-passe, activar/desactivar contas e atribuir/alterar perfis. Não pode desactivar nem alterar o perfil da própria conta. Não acede a turmas, alunos, ocorrências, medidas nem relatórios. | Decorre do pedido 1 (*«Gerir utilizadores e permissões»*) e da exigência de segurança mínima com segregação estrita de acesso por perfil. *(Nota: na Sprint 5 o rótulo visível passou a «Gestor Académico», mantendo o enum `ADMINISTRADOR` na base de dados por estabilidade.)* |
+| **Coordenador de Turno** (`COORDENADOR_DE_TURNO`) | Perfil operacional principal. Gerir **turmas** (`/turmas`, usando turnos, catálogo fixo de 6 cursos e classes validadas), **alunos** (`/alunos`), **ocorrências** (`/ocorrencias`, `/ocorrencias/nova`, `/ocorrencias/[id]`) com vários alunos associados e **medidas** (`/ocorrencias/[id]` e `/medidas`); consultar o **histórico individual** dos alunos (`/alunos/[id]`) e o **relatório de ocorrências por turma** (`/relatorios`). | Actua directamente nos cenários 1, 2 e 3 (registar a discussão no intervalo com três alunos, acompanhar a medida aplicada e consultar o resumo por turma pedido pela direcção). |
+| **Direcção** (`DIRECCAO`) | Acesso exclusivamente de **consulta (só leitura)** a ocorrências (`/ocorrencias` e `/ocorrencias/[id]`), medidas (`/medidas`), alunos e histórico individual (`/alunos` e `/alunos/[id]`) e relatório de ocorrências por turma (`/relatorios`). Não cria, edita nem elimina registos e não acede a `/turmas` nem a `/utilizadores`. | Decorre do cenário 3 (*«No fim do trimestre, a direcção pede ao coordenador um resumo das ocorrências por turma»*) e garante supervisão sem risco de alteração indevida. |
 
-### 1.2 Actores / entidades externas sem login directo na versão inicial
+### 1.2 Actores / entidades externas sem login directo na versão entregue
 
-- **Aluno:** sujeito dos registos escolares e disciplinares; não necessita de conta própria na versão inicial.
-- **Encarregado de Educação:** contactado pelo coordenador para acompanhamento (cenário 2); gerido como registo associado ao aluno na etapa pós-MVP, sem login directo na v1.
-- **Professor / Funcionário (Testemunha ou Interveniente):** referido no cenário 1 como quem presenciou a ocorrência; registado pelo coordenador sem necessidade de acesso próprio ao sistema na v1.
+- **Aluno:** sujeito dos registos escolares e disciplinares; não necessita de conta própria na v1.
+- **Encarregado de Educação:** contactado pelo coordenador para acompanhamento (cenário 2); permanece como evolução pós-MVP, sem login directo na v1.
+- **Professor / Funcionário (Testemunha ou Interveniente):** referido no cenário 1 como quem presenciou a ocorrência; no MVP é registado no campo de descrição da ocorrência, sem necessidade de conta própria na v1.
 
 ---
 
 ## 2. Análise dos 15 pedidos do coordenador de turno
 
-A classificação distingue o que integra o **Produto mínimo** (os 5 módulos obrigatórios exigidos no enunciado), o que fica em **Depois** (ordenado por prioridade de valor e dependências técnicas), o que propomos **Acrescentar** e o que propomos **Rejeitar** para a v1.
+A tabela mantém a decisão inicial da Sprint 1 e assinala o **estado final real na entrega da Sprint 5**.
 
-| N.º | Pedido original do coordenador | Decisão | Ordem pós-MVP / Justificação |
+| N.º | Pedido original do coordenador | Decisão inicial | Estado final (Sprint 5) / Justificação |
 | :---: | :--- | :--- | :--- |
-| 1 | Gerir utilizadores e permissões | **Produto mínimo** | Módulo 1 obrigatório (autenticação por palavra-passe e acesso por perfil). Garante segurança mínima desde o arranque. |
-| 2 | Gerir turnos, cursos, classes e turmas | **Produto mínimo** | Módulo 2 obrigatório. Estrutura indispensável para organizar alunos e permitir futuros resumos por turma (cenário 3). |
-| 3 | Registar e consultar alunos | **Produto mínimo** | Módulo 2 obrigatório. Entidade central do sistema, necessária para ocorrências, medidas e histórico individual. |
-| 4 | Registar e associar encarregados de educação | **Depois** | **1.º na fila pós-MVP.** O enunciado coloca explicitamente os encarregados fora do produto mínimo; é a base necessária para registar contactos (pedido 11) e responder ao cenário 2. |
-| 5 | Registar ocorrências escolares | **Produto mínimo** | Módulo 3 obrigatório. Actividade central da caderneta do coordenador de turno (cenário 1). |
-| 6 | Associar vários alunos a uma ocorrência | **Produto mínimo** | Módulo 3 obrigatório. Exigido expressamente no produto mínimo e no cenário 1 (discussão envolvendo três alunos de turmas diferentes). |
-| 7 | Descrever detalhadamente os acontecimentos | **Produto mínimo** | Parte integrante do Módulo 3. Sem relato detalhado (data, hora, local, descrição), o registo não cumpre o cenário 1 (*«registar o que aconteceu»*). |
-| 8 | Registar testemunhas e intervenientes | **Depois** | **2.º na fila pós-MVP.** Permite estruturar professores e funcionários testemunhas (cenário 1) em entidade própria; no MVP, menções breves podem constar na descrição da ocorrência. |
-| 9 | Registar medidas e decisões | **Produto mínimo** | Módulo 4 obrigatório. Regista a decisão tomada para cada aluno envolvido numa ocorrência. |
-| 10 | Acompanhar o cumprimento das medidas | **Produto mínimo** | Incluído em versão básica no Módulo 4 (estado *Pendente / Em cumprimento / Cumprida* e data de actualização), respondendo directamente ao cenário 2 sem complexidade extra. |
-| 11 | Registar contactos com encarregados | **Depois** | **3.º na fila pós-MVP.** Depende do pedido 4 (encarregados); completa a resposta ao cenário 2 (*«se o encarregado já foi contactado»*). |
-| 12 | Agendar reuniões | **Depois** | **5.º na fila pós-MVP.** Útil após existirem encarregados e registos de contacto; não bloqueia o fluxo principal de ocorrências e medidas. |
-| 13 | Enviar notificações e lembretes | **Depois** | **6.º na fila pós-MVP (lembretes internos na aplicação).** Depende de reuniões e acompanhamento de medidas estarem implementados para gerar alertas relevantes. |
-| 14 | Consultar o histórico individual dos alunos | **Produto mínimo** | Módulo 5 obrigatório. Consolida ocorrências e medidas de um aluno para consulta rápida e acompanhamento contínuo. |
-| 15 | Gerar relatórios e indicadores | **Depois** | **4.º na fila pós-MVP.** Responde ao cenário 3 (resumo trimestral por turma para a direcção); requer base prévia de turmas, alunos, ocorrências e medidas. |
+| 1 | Gerir utilizadores e permissões | **Produto mínimo** | **Entregue.** Autenticação, sessão por cookie seguro e gestão de contas em `/utilizadores` (**Gestor Académico**). |
+| 2 | Gerir turnos, cursos, classes e turmas | **Produto mínimo** | **Entregue com simplificação controlada.** Gestão completa de **turmas** (`/turmas`), com turnos fixos (*Manhã*, *Tarde*, *Noite*), catálogo fixo de **6 cursos** e classes validadas segundo a regra de Angola (Ensino Geral: 10.ª–12.ª; Técnico-Profissional: 10.ª–13.ª). Tabela dinâmica de `Curso` / ecrã `/cursos` **adiado**. |
+| 3 | Registar e consultar alunos | **Produto mínimo** | **Entregue.** Gestão em `/alunos` com pesquisa, filtro por turma e desactivação lógica que preserva o histórico. |
+| 4 | Registar e associar encarregados de educação | **Depois** | **Adiado (pós-MVP — 1.º na fila).** Fora do MVP; pré-requisito para contactos (pedido 11) e reuniões (pedido 12). |
+| 5 | Registar ocorrências escolares | **Produto mínimo** | **Entregue.** Criação, listagem e alteração de estado em `/ocorrencias`, `/ocorrencias/nova` e `/ocorrencias/[id]`. |
+| 6 | Associar vários alunos a uma ocorrência | **Produto mínimo** | **Entregue.** Associação N:N (incluindo alunos de turmas diferentes) com observação individual opcional por aluno. |
+| 7 | Descrever detalhadamente os acontecimentos | **Produto mínimo** | **Entregue.** Título, 6 categorias fixas (incluindo *Pontualidade* e *Assiduidade*), data, hora (fuso `Africa/Luanda`), local e descrição detalhada. |
+| 8 | Registar testemunhas e intervenientes | **Depois** | **Adiado (pós-MVP — 2.º na fila).** No MVP, testemunhas e intervenientes constam no texto da descrição da ocorrência. |
+| 9 | Registar medidas e decisões | **Produto mínimo** | **Entregue.** Registo de medidas por aluno envolvido directamente em `/ocorrencias/[id]`. |
+| 10 | Acompanhar o cumprimento das medidas | **Produto mínimo** | **Entregue.** Estados controlados (*Pendente*, *Em cumprimento*, *Cumprida*) com data de actualização e listagem global filtrável em `/medidas` (E09). |
+| 11 | Registar contactos com encarregados | **Depois** | **Adiado (pós-MVP — 3.º na fila).** Depende do pedido 4 (encarregados). |
+| 12 | Agendar reuniões | **Depois** | **Adiado (pós-MVP — 5.º na fila).** Depende da existência de encarregados e registos de contacto. |
+| 13 | Enviar notificações e lembretes | **Depois** | **Adiado (pós-MVP — 6.º na fila).** Prevista como lembretes internos na aplicação após reuniões e prazos de medidas. |
+| 14 | Consultar o histórico individual dos alunos | **Produto mínimo** | **Entregue.** Ficha individual cronológica em `/alunos/[id]`, exibindo ocorrências e apenas as medidas do próprio aluno. |
+| 15 | Gerar relatórios e indicadores | **Depois** | **Entregue parcialmente (antecipado no MVP final).** Ecrã `/relatorios` implementado com resumo e totais de ocorrências por turma (Coordenador e Direcção em só leitura). Indicadores avançados ou exportação permanecem como evolução futura. |
 
 ### Propostas adicionais e rejeições justificadas
 
-| ID | Item | Decisão | Justificação |
+| ID | Item | Decisão | Estado final / Justificação |
 | :---: | :--- | :--- | :--- |
-| A1 | Registo de auditoria básico (autor e data/hora de criação e alteração em ocorrências e medidas) | **Acrescentar** | Aumenta a fiabilidade e transparência em processos disciplinares, identificando quem registou ou alterou cada decisão. |
-| A2 | Pesquisa e filtragem de alunos e ocorrências (por nome, número, turma, data ou estado da medida) | **Acrescentar** | Essencial para a usabilidade da aplicação (heurísticas de Nielsen) quando o volume de registos aumenta ao longo do trimestre. |
-| R1 | Envio automático de notificações via SMS / WhatsApp pago por gateway externo na v1 | **Rejeitar** | Exige integração paga com serviços externos e credenciais de produção fora do âmbito académico da v1; substitui-se por lembretes internos na aplicação (pedido 13, em *Depois*). |
+| A1 | Registo de auditoria básico (autor e datas de criação e actualização em ocorrências e medidas) | **Acrescentar** | **Entregue.** Identificação de autoria e datas de criação/actualização (`Africa/Luanda`) nos registos de ocorrências e medidas. |
+| A2 | Pesquisa e filtragem de alunos e ocorrências (e medidas por estado) | **Acrescentar** | **Entregue.** Pesquisa/filtros em `/alunos` (nome, processo, turma), `/ocorrencias` (datas, turma, aluno, categoria) e `/medidas` (estado), todos com «Limpar filtros». |
+| R1 | Envio automático de notificações via SMS / WhatsApp pago por gateway externo na v1 | **Rejeitar** | **Mantido fora de âmbito.** Exigiria serviços pagos e credenciais externas; substituível por lembretes internos em etapa pós-MVP (pedido 13). |
 
 ---
 
 ## 3. Requisitos funcionais
 
-*(Cada requisito indica o pedido ou proposta de origem e se integra o **MVP** ou uma fase **Pós-MVP**.)*
+*(Cada requisito indica o pedido/proposta de origem e o estado final real na entrega da Sprint 5.)*
 
 ### Módulo 1 — Autenticação, utilizadores e permissões
-- **RF01 (MVP — Pedido 1):** O sistema deve permitir que os utilizadores se autentiquem com identificador/e-mail e palavra-passe.
-- **RF02 (MVP — Pedido 1):** O sistema deve permitir terminar sessão de forma segura.
-- **RF03 (MVP — Pedido 1):** O sistema deve restringir as funcionalidades e vistas disponíveis de acordo com o perfil do utilizador (Administrador, Coordenador de Turno ou Direcção).
-- **RF04 (MVP — Pedido 1):** O sistema deve permitir ao Administrador criar, editar, activar/desactivar contas de utilizador e atribuir perfis de acesso.
+- **RF01 (MVP — Pedido 1 — Entregue):** O sistema autentica utilizadores por e-mail e palavra-passe, devolvendo mensagem genérica em credenciais inválidas ou conta inactiva (HTTP `401`), sem revelar se o e-mail existe.
+- **RF02 (MVP — Pedido 1 — Entregue):** O sistema permite terminar sessão de forma segura, invalidando o cookie de sessão e redireccionando acessos protegidos para `/login`.
+- **RF03 (MVP — Pedido 1 — Entregue):** O sistema restringe vistas e APIs conforme o perfil (**Gestor Académico**, **Coordenador de Turno** ou **Direcção**), validado no servidor.
+- **RF04 (MVP — Pedido 1 — Entregue):** O sistema permite ao **Gestor Académico** criar, editar, redefinir palavra-passe e activar/desactivar contas em `/utilizadores`, impedindo e-mail duplicado e impedindo que o próprio utilizador desactive ou mude o seu perfil.
 
 ### Módulo 2 — Turnos, cursos, classes, turmas e alunos
-- **RF05 (MVP — Pedido 2):** O sistema deve permitir ao Coordenador de Turno registar, consultar, editar e desactivar turnos, cursos, classes e turmas.
-- **RF06 (MVP — Pedido 3):** O sistema deve permitir ao Coordenador de Turno registar, consultar e editar dados fictícios de alunos (nome, número de processo, turma e estado).
-- **RF07 (MVP — Proposta A2):** O sistema deve permitir pesquisar e filtrar alunos por nome, número de processo ou turma.
+- **RF05 (MVP — Pedido 2 — Entregue com simplificação):** O sistema permite ao Coordenador de Turno criar, consultar, editar e desactivar **turmas** (`/turmas`), utilizando turnos predefinidos (*Manhã*, *Tarde*, *Noite*), catálogo fixo de **6 cursos** e validação de classes segundo o sistema educativo de Angola (**Ensino Geral:** 10.ª–12.ª; **Técnico-Profissional:** 10.ª–13.ª), ano lectivo consecutivo (`AAAA/AAAA`) e bloqueio de desactivação quando existem alunos activos (HTTP `409`).
+- **RF06 (MVP — Pedido 3 — Entregue):** O sistema permite ao Coordenador de Turno criar, consultar, editar e desactivar dados fictícios de alunos (`/alunos`), validando nome completo (mínimo 2 palavras sem números), número de processo único (`AAAA-NNNN`) e associação obrigatória a turma activa. A inactivação preserva o histórico disciplinar.
+- **RF07 (MVP — Proposta A2 — Entregue):** O sistema permite pesquisar e filtrar alunos por nome, número de processo e turma, com botão «Limpar filtros».
 
 ### Módulo 3 — Ocorrências escolares
-- **RF08 (MVP — Pedidos 5 e 7):** O sistema deve permitir ao Coordenador de Turno registar uma ocorrência escolar com título/tipo, data, hora, local e descrição detalhada do acontecimento.
-- **RF09 (MVP — Pedido 6):** O sistema deve permitir associar um ou mais alunos (incluindo de turmas diferentes) à mesma ocorrência escolar.
-- **RF10 (MVP — Proposta A2):** O sistema deve permitir consultar, pesquisar e filtrar ocorrências por data, turma, aluno envolvido ou tipo.
-- **RF11 (MVP — Proposta A1):** O sistema deve registar automaticamente o utilizador autor e a data/hora de criação e última actualização em cada ocorrência e medida.
+- **RF08 (MVP — Pedidos 5 e 7 — Entregue):** O sistema permite ao Coordenador de Turno registar ocorrências escolares (`/ocorrencias/nova`) com título, **6 categorias fixas** (incluindo *Pontualidade* e *Assiduidade*), data e hora (sem datas futuras no fuso `Africa/Luanda`), local e descrição detalhada, bem como actualizar o estado (*Aberta*, *Em acompanhamento*, *Resolvida*).
+- **RF09 (MVP — Pedido 6 — Entregue):** O sistema permite associar um ou mais alunos activos (incluindo de turmas diferentes) à mesma ocorrência, com observação individual opcional por aluno.
+- **RF10 (MVP — Proposta A2 — Entregue):** O sistema permite consultar e filtrar ocorrências (`/ocorrencias`) por intervalo de datas, turma, aluno envolvido e categoria, com modo só leitura para a Direcção.
+- **RF11 (MVP — Proposta A1 — Entregue):** O sistema regista automaticamente a autoria e as datas/horas de criação e última actualização em ocorrências e medidas (apresentadas no fuso `Africa/Luanda`).
 
 ### Módulo 4 — Medidas e decisões aplicadas
-- **RF12 (MVP — Pedido 9):** O sistema deve permitir ao Coordenador de Turno registar uma ou mais medidas/decisões disciplinares associadas a uma ocorrência e ao(s) aluno(s) correspondente(s).
-- **RF13 (MVP — Pedido 10):** O sistema deve permitir actualizar e consultar o estado de cumprimento de cada medida (*Pendente*, *Em cumprimento* ou *Cumprida*) e a respectiva data.
+- **RF12 (MVP — Pedido 9 — Entregue):** O sistema permite ao Coordenador de Turno registar medidas disciplinares no detalhe da ocorrência (`/ocorrencias/[id]`), associadas a um aluno envolvido, com tipo de medida do catálogo, descrição (5 a 1000 caracteres) e `dataAplicacao` igual ou posterior à data da ocorrência (sem data futura).
+- **RF13 (MVP — Pedido 10 — Entregue):** O sistema disponibiliza o ecrã global `/medidas` (E09) com filtro por estado (*Todos*, *Pendente*, *Em cumprimento*, *Cumprida*) e actualização controlada de cumprimento (`RN27`: *Pendente* → *Em cumprimento* → *Cumprida*, ou directo para *Cumprida*, bloqueando *Cumprida* como estado final). Direcção consulta em só leitura.
 
 ### Módulo 5 — Histórico individual do aluno
-- **RF14 (MVP — Pedido 14):** O sistema deve permitir ao Coordenador de Turno e à Direcção (só leitura) consultar o histórico individual completo de um aluno, apresentando por ordem cronológica as ocorrências em que esteve envolvido e as medidas aplicadas com o seu estado.
+- **RF14 (MVP — Pedido 14 — Entregue):** O sistema permite ao Coordenador de Turno e à Direcção (só leitura) consultar a ficha individual do aluno (`/alunos/[id]`), apresentando por ordem cronológica inversa (mais recente primeiro) as ocorrências em que esteve envolvido e apenas as medidas aplicadas a esse aluno.
 
-### Funcionalidades pós-MVP (por ordem de prioridade)
-- **RF15 (Pós-MVP — Pedido 4):** O sistema deve permitir registar encarregados de educação e associá-los a um ou mais alunos.
-- **RF16 (Pós-MVP — Pedido 8):** O sistema deve permitir registar testemunhas e intervenientes estruturados (professores, funcionários ou outros) associados a uma ocorrência.
-- **RF17 (Pós-MVP — Pedido 11):** O sistema deve permitir registar contactos realizados com encarregados de educação (data, meio, resumo e resultado), ligados a uma ocorrência ou medida.
-- **RF18 (Pós-MVP — Pedido 15):** O sistema deve permitir gerar relatórios e indicadores de ocorrências e medidas por turma e por período (ex.: trimestre), acessíveis à Direcção e ao Coordenador de Turno.
-- **RF19 (Pós-MVP — Pedido 12):** O sistema deve permitir agendar, consultar e actualizar o estado de reuniões de acompanhamento com encarregados, alunos ou equipa escolar.
-- **RF20 (Pós-MVP — Pedido 13):** O sistema deve apresentar notificações e lembretes internos sobre reuniões agendadas e medidas pendentes ou próximas do prazo.
+### Funcionalidades pós-MVP e antecipações
+- **RF15 (Pós-MVP — Pedido 4 — Adiado):** Registar encarregados de educação e associá-los a um ou mais alunos.
+- **RF16 (Pós-MVP — Pedido 8 — Adiado):** Registar testemunhas e intervenientes estruturados em entidade própria (no MVP constam na descrição da ocorrência).
+- **RF17 (Pós-MVP — Pedido 11 — Adiado):** Registar contactos realizados com encarregados de educação ligados a uma ocorrência ou medida.
+- **RF18 (Originalmente Pós-MVP — Pedido 15 — Entregue em versão operacional):** Ecrã `/relatorios` implementado com resumo e totais de ocorrências por turma para Coordenador de Turno e Direcção (só leitura). Indicadores consolidados avançados e exportações permanecem como evolução futura.
+- **RF19 (Pós-MVP — Pedido 12 — Adiado):** Agendar, consultar e actualizar reuniões de acompanhamento.
+- **RF20 (Pós-MVP — Pedido 13 — Adiado):** Notificações e lembretes internos sobre reuniões agendadas e medidas pendentes ou próximas do prazo.
 
-*Nota de conformidade: todos os dados utilizados para demonstração, testes e povoamento inicial são exclusivamente fictícios, em cumprimento da Lei n.º 22/11, de 17 de Junho (Lei da Protecção de Dados Pessoais).*
+*Nota de conformidade: todos os dados utilizados em desenvolvimento, seed, testes, demonstrações e capturas de ecrã são exclusivamente fictícios, em cumprimento da **Lei n.º 22/11, de 17 de Junho** (Lei da Protecção de Dados Pessoais de Angola).*
 
 ---
 
 ## 4. Requisitos não funcionais
 
-Os requisitos abaixo definem critérios de qualidade, acessibilidade, segurança e protecção de dados para a Caderneta Digital do Coordenador de Turno (produto mínimo e evoluções futuras).
-
-| ID | Categoria | Requisito | Critério de verificação |
+| ID | Categoria | Requisito | Critério de verificação / Estado na Sprint 5 |
 | :--- | :--- | :--- | :--- |
-| **RNF01** | Usabilidade (Nielsen) | **Visibilidade do estado do sistema:** o sistema deve dar retorno imediato após cada acção do utilizador (guardar, editar, eliminar ou pesquisar). | Exibição de mensagens claras de sucesso/erro e indicação visual de processamento durante o envio de formulários. |
-| **RNF02** | Usabilidade (Nielsen) | **Linguagem do domínio e consistência:** a interface deve usar termos familiares ao contexto escolar (turma, aluno, ocorrência, medida, turno) e manter padrões visuais e menus consistentes em todas as páginas. | Ausência de jargão técnico nas telas do utilizador final e reutilização dos mesmos rótulos e acções em todos os módulos. |
-| **RNF03** | Usabilidade (Nielsen) | **Prevenção de erros:** acções destrutivas ou sensíveis (como eliminar um registo ou alterar permissões) devem pedir confirmação antes de serem executadas, e os formulários devem validar campos obrigatórios antes do envio. | Diálogo de confirmação apresentado antes da eliminação e bloqueio de submissão quando faltam campos obrigatórios. |
-| **RNF04** | Acessibilidade | **Contraste de cores:** o texto e os botões devem ter contraste suficiente em relação ao fundo, e o estado de um elemento (erro, alerta, concluído) não deve depender apenas da cor. | Razão de contraste mínima de 4,5:1 para texto normal (3:1 para texto grande) e uso conjunto de texto ou ícone com a cor. |
-| **RNF05** | Acessibilidade | **Texto alternativo:** imagens informativas, logótipos e botões compostos apenas por ícones devem incluir descrição textual alternativa. | Presença do atributo `alt` adequado nas imagens e rótulos acessíveis (`aria-label` ou texto visível) nos botões de ícone. |
-| **RNF06** | Acessibilidade | **Utilização só por teclado:** todas as funcionalidades essenciais (iniciar sessão, navegar nos menus, preencher formulários e accionar botões) devem funcionar sem rato. | Navegação lógica através de `Tab` / `Shift+Tab`, activação com `Enter` ou `Espaço`, fecho de janelas com `Esc` e indicação visual de foco sempre visível. |
-| **RNF07** | Acessibilidade | **Etiquetas nos campos:** todos os campos de formulário devem ter uma etiqueta (`<label>`) visível e associada ao respectivo campo, sem depender apenas de texto de exemplo (*placeholder*). | Cada `input`, `select` e `textarea` está correctamente ligado à sua etiqueta e continua identificável mesmo após preenchido. |
-| **RNF08** | Acessibilidade | **Mensagens de erro que explicam como corrigir:** quando ocorrer um erro de preenchimento ou submissão, a mensagem deve identificar o campo em causa, explicar o problema e indicar como resolver. | Nenhum aviso genérico (ex.: «Erro inválido»); cada mensagem orienta claramente a acção correctiva (ex.: «A palavra-passe tem de ter pelo menos 8 caracteres»). |
-| **RNF09** | Acessibilidade | **Desenho responsivo:** a interface deve adaptar-se correctamente a ecrãs de computador e de telemóvel, sem texto cortado nem sobreposição de elementos. | Layout funcional e legível desde 360 px de largura (telemóvel) até ecrãs de secretária, sem rolagem horizontal desnecessária. |
-| **RNF10** | Segurança | **Protecção de palavras-passe:** as palavras-passe devem ser ocultadas ao digitar e armazenadas exclusivamente com algoritmo de *hash* seguro (ex.: bcrypt ou Argon2), nunca em texto simples no código ou na base de dados. | Campos do tipo `password` na interface e verificação na base de dados de que nenhuma palavra-passe real fica legível. |
-| **RNF11** | Segurança | **Controlo de acesso por perfil:** cada utilizador autenticado só pode ver e executar as acções permitidas ao seu perfil (Administrador, Coordenador de Turno e Direcção), validado no servidor em cada pedido. | Tentativa de aceder a uma rota ou operação sem sessão iniciada ou sem permissão devolve bloqueio/redireccionamento e não expõe dados. |
-| **RNF12** | Privacidade e Dados | **Dados fictícios (Lei n.º 22/11):** durante todo o desenvolvimento, testes, demonstrações e capturas de ecrã do relatório devem ser utilizados apenas nomes, turmas, ocorrências e contactos fictícios, em conformidade com a Lei n.º 22/11 (Lei da Protecção de Dados Pessoais de Angola). | Revisão do repositório e da base de dados de teste confirmando ausência de dados pessoais reais de alunos ou funcionários. |
+| **RNF01** | Usabilidade (Nielsen) | **Visibilidade do estado do sistema:** retorno imediato após cada acção (guardar, editar, filtrar ou terminar sessão). | Banners de sucesso/erro, estados de carregamento, contadores e estados vazios distintos («sem registos» vs. «sem resultados para o filtro»). |
+| **RNF02** | Usabilidade (Nielsen) | **Linguagem do domínio e consistência:** termos familiares ao contexto escolar angolano e padrões visuais consistentes. | Terminologia uniforme (*Gestor Académico*, *turma*, *aluno*, *ocorrência*, *medida*, *Só leitura*), design system partilhado e ausência de rótulos internos («Administrador») na UI. |
+| **RNF03** | Usabilidade (Nielsen) | **Prevenção de erros:** confirmação antes de acções sensíveis e validação no cliente e no servidor. | Diálogos de confirmação para inactivar utilizador/turma/aluno ou mudar perfil; bloqueio de estados finais (`Cumprida`) e de turmas com alunos activos. |
+| **RNF04** | Acessibilidade | **Contraste de cores:** contraste mínimo 4,5:1 (texto normal) e 3:1 (texto grande), sem depender só da cor. | Badges combinam sempre cor + texto. Na Sprint 5 (`F01` em `app/globals.css`), texto suave (`#55657a`) e cor de erro (`#b91c1c`) foram ajustados para cumprir WCAG AA. |
+| **RNF05** | Acessibilidade | **Texto alternativo:** imagens informativas e botões só com ícone com descrição textual acessível. | Imagens de fundo tratadas como decorativas, ícones com `aria-hidden="true"` e botões só de ícone com `aria-label` descritivo (e texto `sr-only` em acções repetidas). |
+| **RNF06** | Acessibilidade | **Utilização só por teclado:** navegação integral sem rato. | `Tab` / `Shift+Tab` / `Enter` / `Espaço`, foco visível, `Esc` nos modais (`<dialog>` nativo) e gaveta mobile, hierarquia de títulos corrigida em `/login` (`F02`). |
+| **RNF07** | Acessibilidade | **Etiquetas nos campos:** todos os campos com `<label htmlFor>` visível e associado, sem depender de placeholder. | Garantido pelo componente reutilizável `Campo.tsx` e pelos formulários com `<textarea>`/`fieldset` dedicados. |
+| **RNF08** | Acessibilidade | **Mensagens de erro orientadoras:** erro junto ao campo a explicar como corrigir, associado via ARIA. | Ligação por `aria-invalid` e `aria-describedby` corrigida na Sprint 5 (`F03` — sem IDs inexistentes no DOM em estado de erro). |
+| **RNF09** | Acessibilidade | **Desenho responsivo:** adaptação de `360 px` (telemóvel) até computador, sem rolagem horizontal indevida. | Barra superior + gaveta lateral abaixo de `lg`, tabelas convertidas em cartões (ex.: `/medidas`) e modais em folha móvel. Validação final registada em `docs/testes.md`. |
+| **RNF10** | Segurança | **Protecção de palavras-passe:** ocultadas ao digitar (com opção mostrar/ocultar) e guardadas exclusivamente com *hash* seguro. | `CampoPalavraPasse` na UI; nunca há palavras-passe em texto simples nem segredos `.env` no repositório. |
+| **RNF11** | Segurança | **Controlo de acesso por perfil:** validado no servidor em todas as páginas e APIs. | Sessão verificada em cada rota (`getSessionVerificada` / `requireRole` / `lib/acesso.ts`); cookie `httpOnly`, `sameSite: "lax"` e `secure` em produção; respostas `401`/`403` consistentes. |
+| **RNF12** | Privacidade e Dados | **Dados fictícios (Lei n.º 22/11):** apenas nomes, turmas, ocorrências, medidas e capturas fictícias. | Verificado no seed, nos testes e nas 9 capturas do manual em `docs/imagens/manual/`. |
 
 ---
 
-## 5. Justificação da ordem da Lista do Produto
+## 5. Ordem da Lista do Produto e execução real por sprints
 
-A ordem das 18 histórias na vista **«Lista do produto»** (`#10` a `#27`) foi validada pelo Product Owner seguindo três critérios combinados: **dependências técnicas entre módulos**, **entrega prioritária dos 5 módulos obrigatórios do Produto Mínimo (MVP)** e **redução de risco** em sprints de 2 dias reais.
+A ordem das 18 histórias (`#10` a `#27`) manteve a priorização definida pelo Product Owner (dependências técnicas, entrega prioritária do MVP e redução de risco), com os ajustes de execução registados abaixo:
 
-### 5.1 Produto Mínimo (MVP) — Issues `#10` a `#21` (etiqueta `mvp`)
+### 5.1 Produto Mínimo (MVP) — Issues `#10` a `#21` e relatório operacional
 
-1. **Sprint 2 (19–20/12) — Módulo 1: Autenticação, perfis e utilizadores (`#10` HU01, `#11` HU02, `#12` HU03):** vem em primeiro lugar porque protege todas as rotas seguintes desde o arranque e estabelece o controlo de acesso por perfil (`Administrador`, `Coordenador de Turno` e `Direcção`) e a autoria automática dos registos (`RF01`–`RF04`, `RNF11`).
-2. **Sprint 3 (21–22/12) — Módulo 2: Estrutura escolar e alunos (`#13` HU04, `#14` HU05, `#15` HU06):** depende da autenticação já funcional e é pré-requisito directo das ocorrências — não é possível registar incidentes nem histórico sem turnos, cursos, classes, turmas e fichas de alunos (com dados fictícios, Lei n.º 22/11).
-3. **Sprint 4 (23–24/12) — Módulo 3: Ocorrências escolares (`#16` HU07, `#17` HU08, `#18` HU09):** constitui o núcleo operacional da Caderneta Digital, suportando a associação N:N de vários alunos à mesma ocorrência (inclusive de turmas distintas) e a pesquisa/filtragem rápida pelo Coordenador e pela Direcção.
-4. **Sprint 5 (25–26/12) — Módulo 4: Medidas disciplinares e Módulo 5: Histórico individual (`#19` HU10, `#20` HU11, `#21` HU12):** fecha o ciclo completo de acompanhamento disciplinar. As medidas dependem das ocorrências já existentes (`#16`–`#17`), e o histórico individual cronológico do aluno (`#21`) consolida todos os módulos anteriores (ficha do aluno, ocorrências e medidas com estado actualizado).
+1. **Sprint 1 (17–18/12):** Documentação inicial, requisitos, modelo de dados, casos de uso, histórias e backlog no GitHub Projects (`sprint-1`).
+2. **Sprint 2 (19–20/12) — Módulo 1 (`#10` HU01, `#11` HU02, `#12` HU03):** Setup técnico, autenticação, RBAC e gestão de utilizadores (`sprint-2`).
+3. **Sprint 3 (21–22/12) — Módulo 2 (`#13` HU04, `#14` HU05, `#15` HU06):** Estrutura escolar (turmas) e alunos (`sprint-3`).
+4. **Sprint 4 (23–24/12) — Módulo 3 (`#16` HU07, `#17` HU08, `#18` HU09) e base de Medidas/Relatórios:** Ocorrências multi-aluno, APIs e secção de medidas no detalhe da ocorrência (`sprint-4`).
+5. **Sprint 5 (25–26/12) — Conclusão dos Módulos 4 e 5 (`#19`–`#21`), qualidade e entrega (`sprint-5`):**
+   - Ecrã global **E09 (`/medidas`)** (`#20`, PR #55) eliminando o erro 404;
+   - Validações académicas (regra de Angola para 6 cursos e 6 categorias) e rótulo **Gestor Académico** (PR #52);
+   - Documentação técnica no `README.md` (PR #53), plano e auditoria de testes em `docs/testes.md` (PR #54);
+   - Correcções cirúrgicas de acessibilidade WCAG AA (`F01`–`F03`), consolidação de `docs/testes.md` (`CT01`–`CT22`) e **Manual do utilizador** com 9 capturas fictícias (`docs/a11y-e-manual-sprint5`).
 
-### 5.2 Funcionalidades Pós-MVP — Issues `#22` a `#27` (sem sprint atribuída)
+### 5.2 Funcionalidades Pós-MVP — Issues `#22` a `#27`
 
-As histórias pós-MVP permanecem ordenadas abaixo do MVP (apenas com a etiqueta `historia`, sem etiqueta `mvp`) e só entram em sprint se houver capacidade após a conclusão dos 5 módulos obrigatórios:
+| Issue | História | Estado na entrega final |
+| :---: | :--- | :--- |
+| `#22` | `HU13` — Encarregados de educação | **Adiada (pós-MVP)** — 1.ª prioridade futura |
+| `#23` | `HU14` — Testemunhas e intervenientes estruturados | **Adiada (pós-MVP)** — 2.ª prioridade futura |
+| `#24` | `HU15` — Contactos com encarregados | **Adiada (pós-MVP)** — 3.ª prioridade futura |
+| `#25` | `HU16` — Relatórios e indicadores | **Entregue em versão operacional (`/relatorios`)**; indicadores avançados e exportação ficam para evolução futura |
+| `#26` | `HU17` — Reuniões | **Adiada (pós-MVP)** — 5.ª prioridade futura |
+| `#27` | `HU18` — Notificações e lembretes internos | **Adiada (pós-MVP)** — 6.ª prioridade futura |
 
-1. **`#22` (HU13 — Encarregados de educação):** primeira prioridade pós-MVP por ser pré-requisito para o registo de contactos e reuniões.
-2. **`#23` (HU14 — Testemunhas e intervenientes):** enriquece formal e operacionalmente o registo de ocorrências sem depender de novos fluxos de comunicação.
-3. **`#24` (HU15 — Contactos com encarregados):** depende de `#22` e acrescenta rastreabilidade directa ao acompanhamento familiar.
-4. **`#25` (HU16 — Relatórios e indicadores):** entrega valor directo à Direcção sobre os dados já consolidados nos módulos 2 a 4.
-5. **`#26` (HU17 — Reuniões):** depende dos encarregados (`#22`) e complementa os contactos com agendamento formal.
-6. **`#27` (HU18 — Notificações e lembretes internos):** fica por último por depender das datas de reuniões (`#26`) e dos estados de medidas (`#20`), acrescentando automação sobre processos já estáveis.
+---
 
-*Nota de planeamento Scrum:* a atribuição das Sprints 2 a 5 no campo de iteração do GitHub Projects representa uma previsão inicial equilibrada (3 histórias por sprint) e será confirmada ou ajustada no Planeamento de cada sprint de acordo com o débito real da equipa.
+## 6. Registo de desvios, pedidos adiados e dívida técnica (Sprint 1 → Sprint 5)
+
+| Tema | Plano inicial (Sprint 1) | Estado real entregue (Sprint 5) | Motivo / Impacto |
+| :--- | :--- | :--- | :--- |
+| **Nome do perfil administrativo** | «Administrador» em docs e interface | **Gestor Académico** na UI; enum interno `ADMINISTRADOR` mantido na BD | Alinhamento semântico na interface sem risco de migração destrutiva do enum no fecho do projecto. |
+| **Gestão de cursos / turnos / classes** | CRUD para as 4 entidades (`RF05`) | CRUD de **turmas** com catálogo fixo de **6 cursos**, 3 turnos e regra de classes de Angola | Cumpre o fluxo académico real com menor complexidade; tabela dinâmica `Curso` e ecrã `/cursos` **adiados**. |
+| **Relatório por turma (`/relatorios`)** | Classificado como Pós-MVP (`RF18`) | **Entregue** para Coordenador e Direcção (só leitura) | Fecha directamente o cenário 3 (resumo por turma para a direcção). |
+| **Migração `middleware` → `proxy` (Next.js 16)** | Não aplicável na análise inicial | Aviso de descontinuação mantido como **dívida técnica separada** | Evita refacções estruturais durante o congelamento de código da Sprint 5. |
+| **Execução final de testes (`CT01`–`CT22`)** | Plano inicial `CT01`–`CT19` (Sprint 3) | Expandido em `docs/testes.md` até `CT22` e matriz `RNF04`–`RNF09` (com `F01`–`F03` corrigidas) | .
