@@ -194,7 +194,7 @@ O seed cria ou actualiza contas de demonstração e dados fictícios de turmas, 
 
 | Nome | Perfil | E-mail | Palavra-passe |
 |---|---|---|---|
-| Helena Tavares | Administrador | `admin@caderneta.test` | `Admin@2026` |
+| Helena Tavares | Gestor | `admin@caderneta.test` | `Admin@2026` |
 | Mateus Bastos | Coordenador de Turno | `coordenador@caderneta.test` | `Coord@2026` |
 | Graça Nogueira | Direcção | `direccao@caderneta.test` | `Direccao@2026` |
 | Paulo Mendes | Coordenador de Turno (inactivo) | `inactivo@caderneta.test` | `Teste@2026` |
