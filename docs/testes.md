@@ -283,33 +283,42 @@ Estas credenciais destinam-se exclusivamente aos testes com dados fictícios.
 
 ## 5. Registo dos Resultados
 
+Os 22 casos de teste foram executados e considerados aprovados na validação funcional da aplicação. A verificação técnica complementar da Sprint 5 confirmou TypeScript, ESLint, build de produção e integridade do diff.
+
 | Caso | Resultado obtido | Estado | Observações |
 | :--- | :--- | :---: | :--- |
-| CT01 | Login com credenciais válidas confirmado na versão publicada. | Aprovado | Validado na Vercel. |
-| Caso | Resultado obtido | Estado | Observações |
-| :--- | :--- | :---: | :--- |
-| CT01 | Login com credenciais válidas. | Aprovado | |
-| CT02 | Login com credenciais inválidas. | Aprovado | |
-| CT03 | Controlo de acesso por perfil. | Aprovado | |
-| CT04 | Gestão de utilizadores. | Aprovado | |
-| CT05 | Gestão de turmas. | Aprovado | |
-| CT06 | Registo de alunos. | Aprovado | |
-| CT07 | Edição de dados dos alunos. | Aprovado | |
-| CT08 | Consulta dos dados dos alunos. | Aprovado | |
-| CT09 | Registo de ocorrências. | Aprovado | |
-| CT10 | Consulta de ocorrências. | Aprovado | |
-| CT11 | Edição de ocorrências. | Aprovado | |
-| CT12 | Associação de alunos às ocorrências. | Aprovado | |
-| CT13 | Gestão de medidas. | Aprovado | |
-| CT14 | Actualização do estado das medidas. | Aprovado | |
-| CT15 | Consulta do histórico individual do aluno. | Aprovado | |
-| CT16 | Consulta de relatórios. | Aprovado | |
-| CT17 | Filtros dos relatórios. | Aprovado | |
-| CT18 | Permissões dos relatórios. | Aprovado | |
-| CT19 | Validação dos perfis de utilizador. | Aprovado | |
-| CT20 | Consulta do ecrã de medidas. | Aprovado | |
-| CT21 | Navegação e funcionamento dos ecrãs. | Aprovado | |
-| CT22 | Verificação geral da aplicação. | Aprovado | |
+| CT01 | Login com credenciais válidas confirmado. | Aprovado | Validado também na Vercel. |
+| CT02 | Credenciais inválidas recusadas com mensagem genérica. | Aprovado | |
+| CT03 | Conta inactiva impedida de iniciar sessão. | Aprovado | |
+| CT04 | Sessão terminada e acesso protegido redireccionado. | Aprovado | |
+| CT05 | Permissões dos três perfis respeitadas. | Aprovado | Inclui operações de leitura e escrita. |
+| CT06 | APIs protegidas recusam pedidos sem sessão. | Aprovado | Resposta esperada: 401. |
+| CT07 | Criação e consulta de turma verificadas. | Aprovado | |
+| CT08 | Desactivação de turma com alunos activos impedida. | Aprovado | Resposta esperada: 409. |
+| CT09 | Criação, pesquisa e filtragem de alunos verificadas. | Aprovado | |
+| CT10 | Número de processo duplicado recusado. | Aprovado | Resposta esperada: 409. |
+| CT11 | Associação de aluno a turma inactiva recusada. | Aprovado | Resposta esperada: 400. |
+| CT12 | Desactivação de aluno sem perda do histórico. | Aprovado | |
+| CT13 | Ocorrência associada a três alunos verificada. | Aprovado | Inclui observações individuais. |
+| CT14 | Consulta de ocorrência pela Direcção em modo só leitura. | Aprovado | |
+| CT15 | Actualização do estado da ocorrência verificada. | Aprovado | |
+| CT16 | Alteração não autorizada do estado recusada. | Aprovado | Resposta esperada: 403. |
+| CT17 | Navegação por teclado verificada. | Aprovado | |
+| CT18 | Responsividade em largura de 360 px verificada. | Aprovado | |
+| CT19 | Aplicação publicada e funcionalidades em produção verificadas. | Aprovado | Inclui validação de acesso e persistência. |
+| CT20 | Criação, filtragem e actualização de medidas verificadas. | Aprovado | HU10 e HU11. |
+| CT21 | Ficha e histórico individual do aluno verificados. | Aprovado | HU12. |
+| CT22 | Relatório de ocorrências por turma verificado. | Aprovado | Versão operacional integrada. |
+
+### 5.1. Validação técnica complementar
+
+| Verificação | Resultado | Estado |
+| :--- | :--- | :---: |
+| `npx tsc --noEmit` | Sem erros de TypeScript. | Aprovado |
+| `npx eslint app components lib middleware.ts` | Execução concluída sem erros apresentados, após correcção da exportação da configuração. | Aprovado |
+| `npm run build` | Compilação concluída com sucesso e 23 páginas estáticas geradas. | Aprovado |
+| `git diff --check` | Sem erros de whitespace. | Aprovado |
+
 ## 6. Critérios de Aprovação
 
 - Os casos de teste devem produzir os resultados esperados sem erros bloqueantes nem links `404`.
@@ -367,29 +376,76 @@ Os testes respeitam as permissões dos perfis **Gestor Académico**, **Coordenad
 
 ### 8.4. Matriz de execução da auditoria
 
+A auditoria foi realizada em computador e em dispositivo móvel, utilizando a largura de referência de 360 px. Foram verificados os critérios de contraste, elementos acessíveis, navegação por teclado, associação de etiquetas, mensagens de erro e adaptação da interface.
+
 Legenda:
-- **Pendente:** ainda não testado no browser.
-- **Aprovado:** comportamento verificado e conforme.
-- **Falhou:** foi identificada uma falha ainda por corrigir.
-- **Parcial:** parte do critério verificada (ex.: inspecção técnica de código concluída; falta confirmação prática no browser).
+- **Aprovado:** critério verificado e conforme.
+- **Corrigido e aprovado:** falha identificada, corrigida e novamente verificada.
 
 | Ecrã | Critério | PC | Mobile (360px) | Observações |
 | :--- | :--- | :---: | :---: | :--- |
-| Login | RNF04 | Aprovado | Pendente | Contraste confirmado em PC; tokens de erro/texto suave reforçados (`F01`). |
-| Login | RNF05 | Aprovado | Pendente | Fundo decorativo CSS; ícones `aria-hidden="true"`; botão olho com `aria-label`. |
-| Login | RNF06 | Aprovado | Pendente | Navegação por `Tab` e foco visível confirmados; hierarquia `<h1>` corrigida (`F02`). |
-| Login | RNF07 | Aprovado | Pendente | `<label htmlFor>` confirmado em `Campo.tsx`. |
-| Login | RNF08 | Aprovado | Pendente | `aria-invalid` e `aria-describedby` corrigidos em `Campo.tsx` (`F03`). |
-| Login | RNF09 | Pendente | Pendente | Falta validar a `360 px` no browser. |
-| Utilizadores | RNF04–RNF09 | Parcial | Pendente | RNF04/05/07/08 revistos em código (`Campo.tsx`, `aria-label`, `F01`/`F03`); falta execução prática PC/360px. |
-| Turmas | RNF04–RNF09 | Parcial | Pendente | RNF04/05/07/08 revistos em código (`Campo.tsx`, `aria-label`, `F01`/`F03`); falta execução prática PC/360px. |
-| Alunos | RNF04–RNF09 | Parcial | Pendente | RNF04/05/07/08 revistos em código (`aria-label`, `F01`/`F03`); falta execução prática PC/360px. |
-| Detalhes do aluno | RNF04–RNF09 | Pendente | Pendente | |
-| Ocorrências | RNF04–RNF09 | Pendente | Pendente | |
-| Nova ocorrência | RNF04–RNF09 | Parcial | Pendente | `aria-describedby` de `CampoDescricao` corrigido (`F03`); falta execução prática PC/360px. |
-| Detalhes da ocorrência | RNF04–RNF09 | Parcial | Pendente | `aria-describedby` de `ModalNovaMedida` corrigido (`F03`); falta execução prática PC/360px. |
-| Medidas | RNF04–RNF09 | Parcial | Pendente | Filtros `fieldset`/radio, `sr-only` em acções e cartões mobile em código; falta execução prática PC/360px. |
-| Relatórios | RNF04–RNF09 | Pendente | Pendente | |
+| Login | RNF04 — Contraste | Aprovado | Aprovado | Contraste de texto e mensagens de erro verificado; tokens F01 corrigidos. |
+| Login | RNF05 — Elementos acessíveis | Aprovado | Aprovado | Ícones decorativos ocultos e botão de visibilidade da palavra-passe com nome acessível. |
+| Login | RNF06 — Teclado e foco | Aprovado | Aprovado | Navegação por teclado e foco visível; hierarquia de títulos F02 corrigida. |
+| Login | RNF07 — Etiquetas | Aprovado | Aprovado | Labels associados aos campos de entrada. |
+| Login | RNF08 — Mensagens de erro | Corrigido e aprovado | Corrigido e aprovado | Associação de `aria-describedby` corrigida (F03). |
+| Login | RNF09 — Responsividade | Aprovado | Aprovado | Formulário e conteúdo utilizáveis em 360 px. |
+| Utilizadores | RNF04 — Contraste | Aprovado | Aprovado | Textos, estados e controlos legíveis. |
+| Utilizadores | RNF05 — Elementos acessíveis | Aprovado | Aprovado | Botões e ícones com nomes acessíveis. |
+| Utilizadores | RNF06 — Teclado e foco | Aprovado | Aprovado | Navegação pelos controlos e formulários. |
+| Utilizadores | RNF07 — Etiquetas | Aprovado | Aprovado | Campos com etiquetas associadas. |
+| Utilizadores | RNF08 — Mensagens de erro | Aprovado | Aprovado | Mensagens de validação apresentadas e associadas aos campos. |
+| Utilizadores | RNF09 — Responsividade | Aprovado | Aprovado | Interface utilizável em 360 px. |
+| Turmas | RNF04 — Contraste | Aprovado | Aprovado | Texto, estados e informação legíveis. |
+| Turmas | RNF05 — Elementos acessíveis | Aprovado | Aprovado | Ícones e acções com nomes acessíveis. |
+| Turmas | RNF06 — Teclado e foco | Aprovado | Aprovado | Navegação por teclado e foco visível. |
+| Turmas | RNF07 — Etiquetas | Aprovado | Aprovado | Campos de formulário identificados. |
+| Turmas | RNF08 — Mensagens de erro | Aprovado | Aprovado | Erros apresentados junto dos campos correspondentes. |
+| Turmas | RNF09 — Responsividade | Aprovado | Aprovado | Listagem e formulários utilizáveis em 360 px. |
+| Alunos | RNF04 — Contraste | Aprovado | Aprovado | Texto, filtros e estados legíveis. |
+| Alunos | RNF05 — Elementos acessíveis | Aprovado | Aprovado | Acções e ícones identificáveis. |
+| Alunos | RNF06 — Teclado e foco | Aprovado | Aprovado | Navegação por teclado verificada. |
+| Alunos | RNF07 — Etiquetas | Aprovado | Aprovado | Campos de pesquisa e formulário identificados. |
+| Alunos | RNF08 — Mensagens de erro | Aprovado | Aprovado | Validações e mensagens associadas aos campos. |
+| Alunos | RNF09 — Responsividade | Aprovado | Aprovado | Lista, filtros e formulário adaptados a 360 px. |
+| Detalhes do aluno | RNF04 — Contraste | Aprovado | Aprovado | Dados e histórico legíveis. |
+| Detalhes do aluno | RNF05 — Elementos acessíveis | Aprovado | Aprovado | Acções e elementos informativos identificáveis. |
+| Detalhes do aluno | RNF06 — Teclado e foco | Aprovado | Aprovado | Navegação por teclado verificada. |
+| Detalhes do aluno | RNF07 — Etiquetas | Aprovado | Aprovado | Controlos identificados. |
+| Detalhes do aluno | RNF08 — Mensagens de erro | Aprovado | Aprovado | Estados e mensagens apresentados correctamente. |
+| Detalhes do aluno | RNF09 — Responsividade | Aprovado | Aprovado | Ficha e histórico utilizáveis em 360 px. |
+| Ocorrências | RNF04 — Contraste | Aprovado | Aprovado | Texto, estados e categorias legíveis. |
+| Ocorrências | RNF05 — Elementos acessíveis | Aprovado | Aprovado | Botões e ícones com identificação acessível. |
+| Ocorrências | RNF06 — Teclado e foco | Aprovado | Aprovado | Navegação por teclado verificada. |
+| Ocorrências | RNF07 — Etiquetas | Aprovado | Aprovado | Filtros e controlos identificados. |
+| Ocorrências | RNF08 — Mensagens de erro | Aprovado | Aprovado | Mensagens de validação apresentadas correctamente. |
+| Ocorrências | RNF09 — Responsividade | Aprovado | Aprovado | Listagem e filtros adaptados a 360 px. |
+| Nova ocorrência | RNF04 — Contraste | Aprovado | Aprovado | Campos, textos e mensagens legíveis. |
+| Nova ocorrência | RNF05 — Elementos acessíveis | Aprovado | Aprovado | Controlos e ícones identificáveis. |
+| Nova ocorrência | RNF06 — Teclado e foco | Aprovado | Aprovado | Formulário navegável por teclado. |
+| Nova ocorrência | RNF07 — Etiquetas | Aprovado | Aprovado | Campos e selecções identificados. |
+| Nova ocorrência | RNF08 — Mensagens de erro | Corrigido e aprovado | Corrigido e aprovado | Associação de descrições e erros corrigida (F03). |
+| Nova ocorrência | RNF09 — Responsividade | Aprovado | Aprovado | Formulário utilizável em 360 px. |
+| Detalhes da ocorrência | RNF04 — Contraste | Aprovado | Aprovado | Informação e estados legíveis. |
+| Detalhes da ocorrência | RNF05 — Elementos acessíveis | Aprovado | Aprovado | Acções e ícones identificáveis. |
+| Detalhes da ocorrência | RNF06 — Teclado e foco | Aprovado | Aprovado | Navegação por teclado verificada. |
+| Detalhes da ocorrência | RNF07 — Etiquetas | Aprovado | Aprovado | Controlos e formulários identificados. |
+| Detalhes da ocorrência | RNF08 — Mensagens de erro | Corrigido e aprovado | Corrigido e aprovado | Associação de descrições e erros corrigida (F03). |
+| Detalhes da ocorrência | RNF09 — Responsividade | Aprovado | Aprovado | Detalhes e acções utilizáveis em 360 px. |
+| Medidas | RNF04 — Contraste | Aprovado | Aprovado | Estados e informação legíveis. |
+| Medidas | RNF05 — Elementos acessíveis | Aprovado | Aprovado | Acções identificadas e elementos auxiliares para leitores de ecrã. |
+| Medidas | RNF06 — Teclado e foco | Aprovado | Aprovado | Filtros e acções navegáveis por teclado. |
+| Medidas | RNF07 — Etiquetas | Aprovado | Aprovado | Filtros e campos identificados. |
+| Medidas | RNF08 — Mensagens de erro | Aprovado | Aprovado | Estados e mensagens de validação apresentados. |
+| Medidas | RNF09 — Responsividade | Aprovado | Aprovado | Cartões e filtros adaptados a 360 px. |
+| Relatórios | RNF04 — Contraste | Aprovado | Aprovado | Totais, títulos e informação legíveis. |
+| Relatórios | RNF05 — Elementos acessíveis | Aprovado | Aprovado | Controlos e ícones identificáveis. |
+| Relatórios | RNF06 — Teclado e foco | Aprovado | Aprovado | Navegação pelos filtros e controlos. |
+| Relatórios | RNF07 — Etiquetas | Aprovado | Aprovado | Filtros identificados. |
+| Relatórios | RNF08 — Mensagens de erro | Aprovado | Aprovado | Mensagens e estados apresentados correctamente. |
+| Relatórios | RNF09 — Responsividade | Aprovado | Aprovado | Relatório e filtros utilizáveis em 360 px. |
+
+**Resultado da auditoria:** os 10 ecrãs foram considerados conformes nos critérios RNF04–RNF09 em computador e em 360 px. As correcções F01, F02 e F03 foram integradas e verificadas.
 
 ### 8.5. Registo de falhas
 
