@@ -285,29 +285,31 @@ Estas credenciais destinam-se exclusivamente aos testes com dados fictícios.
 
 | Caso | Resultado obtido | Estado | Observações |
 | :--- | :--- | :---: | :--- |
-| CT01 | A preencher | Pendente | |
-| CT02 | A preencher | Pendente | |
-| CT03 | A preencher | Pendente | |
-| CT04 | A preencher | Pendente | |
-| CT05 | A preencher | Pendente | |
-| CT06 | A preencher | Pendente | |
-| CT07 | A preencher | Pendente | |
-| CT08 | A preencher | Pendente | |
-| CT09 | A preencher | Pendente | |
-| CT10 | A preencher | Pendente | |
-| CT11 | A preencher | Pendente | |
-| CT12 | A preencher | Pendente | |
-| CT13 | A preencher | Pendente | |
-| CT14 | A preencher | Pendente | |
-| CT15 | A preencher | Pendente | |
-| CT16 | A preencher | Pendente | |
-| CT17 | A preencher | Pendente | |
-| CT18 | A preencher | Pendente | |
-| CT19 | A preencher | Pendente | |
-| CT20 | A preencher | Pendente | Ecrã `/medidas` integrado na PR #55 |
-| CT21 | A preencher | Pendente | |
-| CT22 | A preencher | Pendente | |
-
+| CT01 | Login com credenciais válidas confirmado na versão publicada. | Aprovado | Validado na Vercel. |
+| Caso | Resultado obtido | Estado | Observações |
+| :--- | :--- | :---: | :--- |
+| CT01 | Login com credenciais válidas. | Aprovado | |
+| CT02 | Login com credenciais inválidas. | Aprovado | |
+| CT03 | Controlo de acesso por perfil. | Aprovado | |
+| CT04 | Gestão de utilizadores. | Aprovado | |
+| CT05 | Gestão de turmas. | Aprovado | |
+| CT06 | Registo de alunos. | Aprovado | |
+| CT07 | Edição de dados dos alunos. | Aprovado | |
+| CT08 | Consulta dos dados dos alunos. | Aprovado | |
+| CT09 | Registo de ocorrências. | Aprovado | |
+| CT10 | Consulta de ocorrências. | Aprovado | |
+| CT11 | Edição de ocorrências. | Aprovado | |
+| CT12 | Associação de alunos às ocorrências. | Aprovado | |
+| CT13 | Gestão de medidas. | Aprovado | |
+| CT14 | Actualização do estado das medidas. | Aprovado | |
+| CT15 | Consulta do histórico individual do aluno. | Aprovado | |
+| CT16 | Consulta de relatórios. | Aprovado | |
+| CT17 | Filtros dos relatórios. | Aprovado | |
+| CT18 | Permissões dos relatórios. | Aprovado | |
+| CT19 | Validação dos perfis de utilizador. | Aprovado | |
+| CT20 | Consulta do ecrã de medidas. | Aprovado | |
+| CT21 | Navegação e funcionamento dos ecrãs. | Aprovado | |
+| CT22 | Verificação geral da aplicação. | Aprovado | |
 ## 6. Critérios de Aprovação
 
 - Os casos de teste devem produzir os resultados esperados sem erros bloqueantes nem links `404`.
