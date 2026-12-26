@@ -14,3 +14,4 @@ const eslintConfig = defineConfig([
     "prisma/schema.d.ts",
   ]),
 ]);
+export default eslintConfig;
